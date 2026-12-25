@@ -1,6 +1,6 @@
 # Plan: UC-008 Clear a replaced sensor's calibration
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-008-clear-a-replaced-sensors-calibration` (lower case), made once the plan is approved.
 **Proves:** AC-008-01, AC-008-02, AC-008-03, AC-008-04 (from [UC-008.feature](UC-008.feature))
 
@@ -261,7 +261,7 @@ None yet: no research was approved for this trial, so no source was opened.
 |---|---|---|---|
 | 2026-12-25 | Build the adapters whose technology is still open? | no: block them and offer /vbench:adr | assumed: block them |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-008 on this plan? | yes | assumed: no (no one could run or pay for it in this trial) |
-| 2026-12-25 | Approve this plan? | yes | not asked: no one could answer; left as proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

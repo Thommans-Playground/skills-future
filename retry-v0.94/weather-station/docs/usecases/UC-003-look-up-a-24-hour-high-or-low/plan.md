@@ -1,6 +1,6 @@
 # Plan: UC-003 Look up a 24-hour high or low
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-003-look-up-a-24-hour-high-or-low` (lower case), made once the plan is approved.
 **Proves:** AC-003-01, AC-003-02, AC-003-03, AC-003-04, AC-003-05, AC-003-06, AC-003-07, AC-003-08 (from [UC-003.feature](UC-003.feature))
 
@@ -266,7 +266,7 @@ None yet: no research was approved for this trial, so no source was opened.
 | 2026-12-25 | Build the shared keypad controller in this plan, the first keypad use case? | yes | assumed: yes |
 | 2026-12-25 | Build the adapters whose technology is still open? | no: block them and offer /vbench:adr | assumed: block them |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-003 on this plan? | yes | assumed: no (no one could run or pay for it in this trial) |
-| 2026-12-25 | Approve this plan? | yes | not asked: no one could answer; left as proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

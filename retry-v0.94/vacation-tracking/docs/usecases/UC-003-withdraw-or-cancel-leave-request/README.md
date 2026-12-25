@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-013]
 realises: [FR-011, FR-012, FR-014, FR-021]
-status: draft
+status: approved
 ---
 
 # UC-003: Withdraw or cancel a leave request
@@ -138,3 +138,4 @@ None.
 | 2026-12-25 | May a RuleRefused request be withdrawn? | no: it waits only for an override, and changes nothing | assumed, not asked: no |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-003 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-003? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

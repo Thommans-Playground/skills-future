@@ -1,6 +1,6 @@
 # Plan: UC-005 Override a rule refusal
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-005-override-rule-refusal` (lower case), made once the plan is approved.
 **Proves:** AC-005-01, AC-005-02, AC-005-03, AC-005-04, AC-005-05, AC-005-06, AC-005-07, AC-005-08, AC-005-09 (from [UC-005.feature](UC-005.feature))
 
@@ -229,7 +229,7 @@ Nobody could be asked in this run; each answer is the recommendation, assumed.
 |---|---|---|---|
 | 2026-12-25 | The adapters are not chosen (OPEN-013): stop before them and plan on in-memory adapters? | yes; `/vbench:adr` for each, later | assumed, not asked: yes, adapters left to a later plan |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-005 on this plan? | no, nobody can answer this run | assumed, not asked: no |
-| 2026-12-25 | Approve this plan? | yes | not asked: left proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

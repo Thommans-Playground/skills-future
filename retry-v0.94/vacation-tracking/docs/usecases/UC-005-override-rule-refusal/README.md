@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-007, REQ-009]
 realises: [FR-018, FR-004, FR-005, FR-013, FR-014, FR-021, NFR-007]
-status: draft
+status: approved
 ---
 
 # UC-005: Override a rule refusal
@@ -141,3 +141,4 @@ In [UC-005.feature](UC-005.feature).
 | 2026-12-25 | Find by what you set: can HR list refused requests by employee? | yes | assumed, not asked: yes, AC-005-01 |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-005 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-005? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

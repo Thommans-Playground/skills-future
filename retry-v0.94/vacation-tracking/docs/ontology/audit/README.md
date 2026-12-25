@@ -1,7 +1,7 @@
 ---
 context: audit
 kind: generic
-status: draft
+status: approved
 ---
 
 # Audit

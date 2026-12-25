@@ -2,7 +2,7 @@
 uid: 01a2abc9-201b-7694-8a5e-75b2b529957e
 type: product
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Plan

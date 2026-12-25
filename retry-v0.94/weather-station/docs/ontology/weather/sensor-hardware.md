@@ -2,7 +2,7 @@
 name: SensorHardware
 context: weather
 type: external-system
-status: draft
+status: approved
 definition: "The physical sensors: the remote temperature, pressure and humidity sensors, and the wind boom with its 16-point vane and its cups that pulse a counter."
 aliases: []
 not_to_be_confused_with: []

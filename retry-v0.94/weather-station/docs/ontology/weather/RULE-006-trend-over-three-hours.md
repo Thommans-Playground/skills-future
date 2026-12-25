@@ -2,7 +2,7 @@
 id: RULE-006
 name: A trend compares now with 3 hours ago
 context: weather
-status: draft
+status: approved
 statement: "A Trend is rising when the value now exceeds the value 3 hours ago by more than its threshold, falling when it is lower by more than the threshold, steady otherwise, and not yet known with under 3 hours of Readings."
 applies_to: [Trend, WeatherCalculator]
 satisfies: [FR-004]

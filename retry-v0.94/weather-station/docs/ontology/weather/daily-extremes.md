@@ -2,7 +2,7 @@
 name: DailyExtremes
 context: weather
 type: aggregate-root
-status: draft
+status: approved
 life_out: [make, remove]
 definition: "The highest and lowest Reading of each primary MeasurementKind over the previous 24 hours, rolling, with when each happened."
 aliases: [24-hour highs and lows]

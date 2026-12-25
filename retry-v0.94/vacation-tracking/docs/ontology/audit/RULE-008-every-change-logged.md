@@ -2,7 +2,7 @@
 id: RULE-008
 name: Every change logged, never altered
 context: audit
-status: draft
+status: approved
 statement: "Every change to a LeaveRequest, LeaveBalance, LeaveRule, an Employee's approval mark or roles adds one ActivityLogEntry in the same save, and no entry is ever changed or removed."
 applies_to: [ActivityLogEntry]
 satisfies: [FR-021, NFR-008]

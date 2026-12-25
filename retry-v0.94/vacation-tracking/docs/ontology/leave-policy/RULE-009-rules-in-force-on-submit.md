@@ -2,7 +2,7 @@
 id: RULE-009
 name: Rules in force on the day of submission
 context: leave-policy
-status: draft
+status: approved
 statement: "A request is checked against the LeaveRules in force on the day it is submitted; a later rule change never changes a request already submitted."
 applies_to: [LeaveRule, LeavePolicy, RulesCheck]
 satisfies: [FR-020]

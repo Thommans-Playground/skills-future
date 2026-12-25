@@ -1,6 +1,6 @@
 # Plan: UC-008 Adjust an employee's leave data
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-008-adjust-employee-leave-data` (lower case), made once the plan is approved.
 **Proves:** AC-008-01, AC-008-02, AC-008-03, AC-008-04, AC-008-05, AC-008-06, AC-008-07, AC-008-08, AC-008-09 (from [UC-008.feature](UC-008.feature))
 
@@ -239,7 +239,7 @@ Nobody could be asked in this run; each answer is the recommendation, assumed.
 |---|---|---|---|
 | 2026-12-25 | The adapters are not chosen (OPEN-013): stop before them and plan on in-memory adapters? | yes; `/vbench:adr` for each, later | assumed, not asked: yes, adapters left to a later plan |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-008 on this plan? | no, nobody can answer this run | assumed, not asked: no |
-| 2026-12-25 | Approve this plan? | yes | not asked: left proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

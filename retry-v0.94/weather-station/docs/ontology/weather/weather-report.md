@@ -2,7 +2,7 @@
 name: WeatherReport
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "Everything the display shows at once: the eight measurements, each possibly missing, and the time and date."
 aliases: [the display]
 not_to_be_confused_with:

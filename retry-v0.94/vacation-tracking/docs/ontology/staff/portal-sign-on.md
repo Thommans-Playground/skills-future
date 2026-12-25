@@ -2,7 +2,7 @@
 name: PortalSignOn
 context: staff
 type: external-system
-status: draft
+status: approved
 definition: "The intranet portal's single sign-on, which tells the application who is signed in."
 aliases: [SSO, portal]
 relations:

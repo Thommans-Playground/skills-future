@@ -12,7 +12,7 @@ extends: UC-001
 needs: [UC-001, UC-002]
 requirement: [REQ-014]
 realises: [FR-015]
-status: draft
+status: approved
 ---
 
 # UC-011: Remind approvers
@@ -124,3 +124,4 @@ In [UC-011.feature](UC-011.feature).
 | 2026-12-25 | Escalate after several reminders? | no: left to OPEN-006 | assumed, not asked: no, left out |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-011 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-011? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

@@ -2,7 +2,7 @@
 name: Override
 context: leave
 type: value-object
-status: draft
+status: approved
 definition: "An HR clerk's or system administrator's decision to let through a request the rules refused, with a reason."
 aliases: [exception]
 relations: []

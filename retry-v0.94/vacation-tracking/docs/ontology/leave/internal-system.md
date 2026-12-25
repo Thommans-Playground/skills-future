@@ -2,7 +2,7 @@
 name: InternalSystem
 context: leave
 type: external-system
-status: draft
+status: approved
 definition: "Another company system, registered by a system administrator, that may ask for a LeaveSummary."
 aliases: [consumer, client system]
 relations:

@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-003]
 realises: [FR-008, NFR-004]
-status: draft
+status: approved
 ---
 
 # UC-003: Look up a 24-hour high or low
@@ -143,3 +143,4 @@ In [UC-003.feature](UC-003.feature).
 | 2026-12-25 | Can the watcher list or filter by anything they set here? | nothing is set here | assumed, not asked: no view needed |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-003 first? | yes | assumed: no (no one could run or pay for it in this trial) |
 | 2026-12-25 | Approve UC-003? | yes | not asked: no one could answer; left as draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

@@ -2,7 +2,7 @@
 name: Calibration
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "The correction a Sensor applies to its raw value, worked out once from a known reference value."
 aliases: [correction]
 not_to_be_confused_with: []

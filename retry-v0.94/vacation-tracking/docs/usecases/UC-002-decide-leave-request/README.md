@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-003, REQ-005]
 realises: [FR-006, FR-007, FR-014, FR-021, NFR-003, NFR-007]
-status: draft
+status: approved
 ---
 
 # UC-002: Decide a leave request
@@ -145,3 +145,4 @@ In [UC-002.feature](UC-002.feature).
 | 2026-12-25 | Find by what you set: can the manager list past decisions? | no, not asked for | assumed, not asked: no |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-002 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-002? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

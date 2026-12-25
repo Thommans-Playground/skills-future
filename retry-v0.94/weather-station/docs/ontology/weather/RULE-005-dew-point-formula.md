@@ -2,7 +2,7 @@
 id: RULE-005
 name: Dew point follows the Magnus approximation
 context: weather
-status: draft
+status: approved
 statement: "Dew point is computed from temperature and relative humidity by the Magnus approximation, within 0.5 °C of a reference table."
 applies_to: [WeatherCalculator]
 satisfies: [FR-003, NFR-003]

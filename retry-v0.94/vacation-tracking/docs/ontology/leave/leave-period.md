@@ -2,7 +2,7 @@
 name: LeavePeriod
 context: leave
 type: value-object
-status: draft
+status: approved
 definition: "The days a request covers: a first and a last date, each a whole day or a half day."
 aliases: [dates]
 relations: []

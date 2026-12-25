@@ -2,7 +2,7 @@
 name: NonVolatileStore
 context: weather
 type: external-system
-status: draft
+status: approved
 definition: "Storage that keeps its contents when the power goes."
 aliases: []
 not_to_be_confused_with: []

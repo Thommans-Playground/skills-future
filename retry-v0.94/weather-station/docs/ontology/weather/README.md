@@ -1,7 +1,7 @@
 ---
 context: weather
 kind: core
-status: draft
+status: approved
 ---
 
 # Weather

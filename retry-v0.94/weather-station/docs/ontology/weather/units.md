@@ -2,7 +2,7 @@
 name: Units
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "Metric or imperial: how values are shown, never how they are kept."
 aliases: []
 not_to_be_confused_with: []

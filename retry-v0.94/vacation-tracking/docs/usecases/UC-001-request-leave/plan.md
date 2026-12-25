@@ -1,6 +1,6 @@
 # Plan: UC-001 Request leave
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-001-request-leave` (lower case), made once the plan is approved.
 **Proves:** AC-001-01, AC-001-02, AC-001-03, AC-001-04, AC-001-05, AC-001-06, AC-001-07, AC-001-08, AC-001-09, AC-001-10, AC-001-11, AC-001-12, AC-001-13, AC-001-14, AC-001-15, AC-001-16 (from [UC-001.feature](UC-001.feature))
 
@@ -368,7 +368,7 @@ Nobody could be asked in this run; each answer is the recommendation, assumed.
 | 2026-12-25 | Seed employees and rules by fixtures until UC-009 and UC-007 are built? | yes | assumed, not asked: yes |
 | 2026-12-25 | The adapters are not chosen (OPEN-013): stop before them and plan on in-memory adapters? | yes; `/vbench:adr` for each, later | assumed, not asked: yes, adapters left to a later plan |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-001 on this plan? | no, nobody can answer this run | assumed, not asked: no |
-| 2026-12-25 | Approve this plan? | yes | not asked: left proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

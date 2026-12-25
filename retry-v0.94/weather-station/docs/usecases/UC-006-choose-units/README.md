@@ -12,7 +12,7 @@ extends:
 needs: [UC-002]
 requirement: [REQ-006, REQ-008]
 realises: [FR-011, FR-013]
-status: draft
+status: approved
 ---
 
 # UC-006: Choose units
@@ -126,3 +126,4 @@ In [UC-006.feature](UC-006.feature).
 | 2026-12-25 | Units at first start? | metric | assumed, not asked: metric |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-006 first? | yes | assumed: no (no one could run or pay for it in this trial) |
 | 2026-12-25 | Approve UC-006? | yes | not asked: no one could answer; left as draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

@@ -2,7 +2,7 @@
 name: ActivityLogEntry
 context: audit
 type: aggregate-root
-status: draft
+status: approved
 definition: "One record of one change made in the application: who, in which role, when, to which record, and the values before and after."
 aliases: [audit entry, log entry, transaction]
 relations:

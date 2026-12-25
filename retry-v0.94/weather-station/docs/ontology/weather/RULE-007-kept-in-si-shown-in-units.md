@@ -2,7 +2,7 @@
 id: RULE-007
 name: Values are kept in SI units and converted only to be shown
 context: weather
-status: draft
+status: approved
 statement: "Every Reading, Extreme and derived value is kept in SI units; only the WeatherReport and the lookup convert to the chosen Units."
 applies_to: [Reading, Extreme, WeatherReport, Units]
 satisfies: [FR-011]

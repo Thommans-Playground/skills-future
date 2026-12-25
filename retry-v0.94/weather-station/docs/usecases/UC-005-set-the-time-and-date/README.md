@@ -12,7 +12,7 @@ extends:
 needs: [UC-002]
 requirement: [REQ-004, REQ-002]
 realises: [FR-010, FR-005, FR-006]
-status: draft
+status: approved
 ---
 
 # UC-005: Set the time and date
@@ -134,3 +134,4 @@ In [UC-005.feature](UC-005.feature).
 | 2026-12-25 | Seconds when the clock is set? | 00 | assumed, not asked: 00 |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-005 first? | yes | assumed: no (no one could run or pay for it in this trial) |
 | 2026-12-25 | Approve UC-005? | yes | not asked: no one could answer; left as draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

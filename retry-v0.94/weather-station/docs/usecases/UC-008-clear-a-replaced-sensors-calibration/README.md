@@ -12,7 +12,7 @@ extends:
 needs: [UC-004]
 requirement: [REQ-010]
 realises: [FR-015, FR-013]
-status: draft
+status: approved
 ---
 
 # UC-008: Clear a replaced sensor's calibration
@@ -128,3 +128,4 @@ In [UC-008.feature](UC-008.feature).
 | 2026-12-25 | Should the station notice a replaced sensor by itself? | no: the hardware cannot tell | assumed, not asked: no |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-008 first? | yes | assumed: no (no one could run or pay for it in this trial) |
 | 2026-12-25 | Approve UC-008? | yes | not asked: no one could answer; left as draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

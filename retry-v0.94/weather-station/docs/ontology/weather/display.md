@@ -2,7 +2,7 @@
 name: Display
 context: weather
 type: external-system
-status: draft
+status: approved
 definition: "The off-the-shelf LCD graphic display."
 aliases: []
 not_to_be_confused_with: []

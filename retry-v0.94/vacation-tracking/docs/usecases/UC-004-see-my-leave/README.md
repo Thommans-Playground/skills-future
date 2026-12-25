@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-001, REQ-004]
 realises: [FR-009, FR-010, NFR-007]
-status: draft
+status: approved
 ---
 
 # UC-004: See my leave
@@ -126,3 +126,4 @@ In [UC-004.feature](UC-004.feature).
 | 2026-12-25 | Show days waiting for a decision apart from days used? | yes | assumed, not asked: yes |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-004 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-004? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

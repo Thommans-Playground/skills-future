@@ -2,7 +2,7 @@
 name: Keypad
 context: weather
 type: external-system
-status: draft
+status: approved
 definition: "The keypad the watcher and the maintainer press."
 aliases: []
 not_to_be_confused_with: []

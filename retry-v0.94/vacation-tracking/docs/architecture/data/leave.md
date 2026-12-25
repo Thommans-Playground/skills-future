@@ -5,7 +5,7 @@ context: leave
 service: vacation-tracking
 database: not chosen (OPEN-013); a relational database with transactions
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Leave: data

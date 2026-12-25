@@ -1,7 +1,7 @@
 ---
 context: leave
 kind: core
-status: draft
+status: approved
 ---
 
 # Leave

@@ -2,7 +2,7 @@
 uid: 01a2abc7-8bc7-7ac8-b06d-bab25eb2193c
 type: product
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Strategy

@@ -2,7 +2,7 @@
 name: WeatherCalculator
 context: weather
 type: domain-service
-status: draft
+status: approved
 definition: "Works out wind chill, dew point and the two Trends from Readings."
 aliases: []
 not_to_be_confused_with: []

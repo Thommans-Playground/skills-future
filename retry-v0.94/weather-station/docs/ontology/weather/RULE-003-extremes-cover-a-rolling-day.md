@@ -2,7 +2,7 @@
 id: RULE-003
 name: Extremes cover exactly the previous 24 hours
 context: weather
-status: draft
+status: approved
 statement: "The high and low of a primary are the highest and lowest non-missing Readings taken in the 24 hours before now; of two equal values the later is kept."
 applies_to: [DailyExtremes, Extreme, Reading]
 satisfies: [FR-006, FR-008]

@@ -2,7 +2,7 @@
 uid: 01a2abce-f25c-7fd6-830e-c738061f132c
 type: architecture
 updated: 2026-12-25
-status: draft
+status: approved
 system: weather station
 release: none yet
 ---

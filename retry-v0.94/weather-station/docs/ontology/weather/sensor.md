@@ -2,7 +2,7 @@
 name: Sensor
 context: weather
 type: aggregate-root
-status: draft
+status: approved
 life_out: [make, see]
 definition: "One measuring device of the station, as the software knows it: what it measures, its calibration and whether it is working."
 aliases: [probe]

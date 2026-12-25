@@ -2,7 +2,7 @@
 uid: 01a2abd3-8ff1-7dae-a5a0-9a1212e997fe
 type: architecture
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Design principles

@@ -12,7 +12,7 @@ extends:
 needs: [UC-009]
 requirement: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-012]
 realises: [FR-001, FR-002, FR-003, FR-004, FR-005, FR-008, FR-013, FR-014, FR-021, NFR-001, NFR-002, NFR-003]
-status: draft
+status: approved
 ---
 
 # UC-001: Request leave
@@ -165,3 +165,4 @@ Nobody could be asked; each answer is the recommendation, assumed.
 | 2026-12-25 | Find by what you set: can the employee list requests by leave type and status? | yes, in UC-004 | assumed, not asked: yes, AC-004-03 |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-001 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-001? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

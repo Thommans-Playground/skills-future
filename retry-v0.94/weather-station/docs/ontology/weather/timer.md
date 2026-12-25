@@ -2,7 +2,7 @@
 name: Timer
 context: weather
 type: external-system
-status: draft
+status: approved
 definition: "The hardware timer that interrupts every 1/60 second."
 aliases: []
 not_to_be_confused_with: []

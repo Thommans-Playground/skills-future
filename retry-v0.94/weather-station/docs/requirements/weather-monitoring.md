@@ -6,31 +6,31 @@ Lets a person read the local weather at a glance, ask for the day's highs and lo
 
 | ID | The system shall … | Priority | Status | From |
 |---|---|---|---|---|
-| FR-001 | The system shall measure temperature, barometric pressure, humidity, wind speed and wind direction on its own, without anyone acting. | Must | Draft | REQ-001, CTX-008 |
-| FR-002 | The system shall derive the wind chill from the current temperature and wind speed. | Must | Draft | REQ-001 |
-| FR-003 | The system shall derive the dew point from the current temperature and humidity. | Must | Draft | REQ-001 |
-| FR-004 | The system shall derive the temperature trend and the barometric pressure trend as rising, steady or falling over the previous 3 hours. | Must | Draft | REQ-001 |
-| FR-005 | The system shall keep the current time and date. | Must | Draft | REQ-002, CTX-006 |
-| FR-006 | The system shall keep, for each of the four primary measurements, the highest and the lowest value over the previous 24 hours as a rolling window, with the time each happened. | Must | Draft | REQ-002, CTX-008 |
-| FR-007 | The system shall show all eight measurements and the time and date together, at all times. | Must | Draft | REQ-002 |
-| FR-008 | When the user asks on the keypad for the 24-hour high or low of one primary measurement, the system shall show that value and the time it happened. | Must | Draft | REQ-003 |
-| FR-009 | The system shall let the maintainer calibrate a sensor against a known reference value, so that later readings from it are corrected. | Must | Draft | REQ-004 |
-| FR-010 | The system shall let the maintainer set the time and date. | Must | Draft | REQ-004 |
-| FR-011 | The system shall let the user choose metric or imperial units for every value shown. | Should | Draft | REQ-006 |
-| FR-012 | If a sensor gives no reading or a reading outside its possible range, then the system shall show that measurement, and every derived value that needs it, as missing. | Should | Draft | REQ-007 |
-| FR-013 | The system shall keep the 24-hour extremes, the calibrations and the chosen units through a loss of power. | Should | Draft | REQ-008, CTX-010 |
-| FR-014 | When it starts, the system shall check that each sensor answers and show each one that does not as missing. | Could | Draft | REQ-009, CTX-011 |
-| FR-015 | When a sensor is replaced, the system shall let the maintainer clear that sensor's calibration. | Should | Draft | REQ-010 |
+| FR-001 | The system shall measure temperature, barometric pressure, humidity, wind speed and wind direction on its own, without anyone acting. | Must | Approved | REQ-001, CTX-008 |
+| FR-002 | The system shall derive the wind chill from the current temperature and wind speed. | Must | Approved | REQ-001 |
+| FR-003 | The system shall derive the dew point from the current temperature and humidity. | Must | Approved | REQ-001 |
+| FR-004 | The system shall derive the temperature trend and the barometric pressure trend as rising, steady or falling over the previous 3 hours. | Must | Approved | REQ-001 |
+| FR-005 | The system shall keep the current time and date. | Must | Approved | REQ-002, CTX-006 |
+| FR-006 | The system shall keep, for each of the four primary measurements, the highest and the lowest value over the previous 24 hours as a rolling window, with the time each happened. | Must | Approved | REQ-002, CTX-008 |
+| FR-007 | The system shall show all eight measurements and the time and date together, at all times. | Must | Approved | REQ-002 |
+| FR-008 | When the user asks on the keypad for the 24-hour high or low of one primary measurement, the system shall show that value and the time it happened. | Must | Approved | REQ-003 |
+| FR-009 | The system shall let the maintainer calibrate a sensor against a known reference value, so that later readings from it are corrected. | Must | Approved | REQ-004 |
+| FR-010 | The system shall let the maintainer set the time and date. | Must | Approved | REQ-004 |
+| FR-011 | The system shall let the user choose metric or imperial units for every value shown. | Should | Approved | REQ-006 |
+| FR-012 | If a sensor gives no reading or a reading outside its possible range, then the system shall show that measurement, and every derived value that needs it, as missing. | Should | Approved | REQ-007 |
+| FR-013 | The system shall keep the 24-hour extremes, the calibrations and the chosen units through a loss of power. | Should | Approved | REQ-008, CTX-010 |
+| FR-014 | When it starts, the system shall check that each sensor answers and show each one that does not as missing. | Could | Approved | REQ-009, CTX-011 |
+| FR-015 | When a sensor is replaced, the system shall let the maintainer clear that sensor's calibration. | Should | Approved | REQ-010 |
 
 ## Non-functional requirements
 
 | ID | Quality | Fit criterion | How to check | Priority | Status | From |
 |---|---|---|---|---|---|---|
-| NFR-001 | Freshness | Every measurement shown is less than 2 s older than the sensor value it came from (suggestion, OPEN-008) | System test with simulated sensors and a controlled clock: change a sensor value, read the display 2 s later | Must | Draft | REQ-002, CTX-003 |
-| NFR-002 | Time budget | The work of every 1/60 s tick finishes before the next tick: no tick is missed in one hour of running (suggestion, OPEN-008) | Timing test on the target machine with every sensor and the display attached, counting missed ticks | Must | Draft | REQ-001, CTX-003 |
-| NFR-003 | Accuracy of derived values | Wind chill and dew point are within 0.5 °C of the reference formulas for the same inputs, across the sensors' ranges (suggestion, OPEN-008) | Unit test against a table of reference values | Must | Draft | REQ-001, CTX-012 |
-| NFR-005 | Sampling rate | Temperature, pressure, humidity and wind direction are each read at least once a second; wind speed is worked out from the cup pulses counted over each second; the keypad is read on every tick (suggestion, OPEN-008) | Integration test with simulated devices, counting reads per device over 60 s | Must | Draft | REQ-001, CTX-003, CTX-004 |
-| NFR-004 | Ease of lookup | A 24-hour high or low is on screen within 3 key presses from the normal display (suggestion, OPEN-008) | Acceptance test counting key presses for each primary, high and low | Should | Draft | REQ-003, CTX-013 |
+| NFR-001 | Freshness | Every measurement shown is less than 2 s older than the sensor value it came from (suggestion, OPEN-008) | System test with simulated sensors and a controlled clock: change a sensor value, read the display 2 s later | Must | Approved | REQ-002, CTX-003 |
+| NFR-002 | Time budget | The work of every 1/60 s tick finishes before the next tick: no tick is missed in one hour of running (suggestion, OPEN-008) | Timing test on the target machine with every sensor and the display attached, counting missed ticks | Must | Approved | REQ-001, CTX-003 |
+| NFR-003 | Accuracy of derived values | Wind chill and dew point are within 0.5 °C of the reference formulas for the same inputs, across the sensors' ranges (suggestion, OPEN-008) | Unit test against a table of reference values | Must | Approved | REQ-001, CTX-012 |
+| NFR-005 | Sampling rate | Temperature, pressure, humidity and wind direction are each read at least once a second; wind speed is worked out from the cup pulses counted over each second; the keypad is read on every tick (suggestion, OPEN-008) | Integration test with simulated devices, counting reads per device over 60 s | Must | Approved | REQ-001, CTX-003, CTX-004 |
+| NFR-004 | Ease of lookup | A 24-hour high or low is on screen within 3 key presses from the normal display (suggestion, OPEN-008) | Acceptance test counting key presses for each primary, high and low | Should | Approved | REQ-003, CTX-013 |
 
 ## Requests
 

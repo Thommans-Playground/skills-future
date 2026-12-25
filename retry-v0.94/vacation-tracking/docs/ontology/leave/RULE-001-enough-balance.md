@@ -2,7 +2,7 @@
 id: RULE-001
 name: Enough balance
 context: leave
-status: draft
+status: approved
 statement: "A request is refused when its days would take the employee's balance of its leave type, for the year of its first day, below the lowest balance the policy allows (zero unless a LeaveRule says otherwise), counting their Pending and Approved requests."
 applies_to: [LeaveRequest, LeaveBalance]
 satisfies: [FR-002, FR-003]

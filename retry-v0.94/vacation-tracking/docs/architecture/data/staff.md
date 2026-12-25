@@ -5,7 +5,7 @@ context: staff
 service: vacation-tracking
 database: not chosen (OPEN-013)
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Staff: data

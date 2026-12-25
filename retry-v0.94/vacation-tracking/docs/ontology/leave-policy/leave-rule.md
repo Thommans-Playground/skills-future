@@ -3,7 +3,7 @@ name: LeaveRule
 context: leave-policy
 type: entity
 aggregate: LeavePolicy
-status: draft
+status: approved
 definition: "One checkable condition of a LeavePolicy, of a known kind with its own values, in force from one date until it is retired."
 aliases: [policy rule]
 not_to_be_confused_with:

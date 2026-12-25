@@ -2,7 +2,7 @@
 uid: 01a2abd3-8ff0-7d92-b5a9-04dc41712068
 type: architecture
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Interfaces

@@ -2,7 +2,7 @@
 name: Reading
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "One corrected value of one MeasurementKind, at one moment, or the fact that it is missing."
 aliases: [observation, sample]
 not_to_be_confused_with:
