@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100vh; font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; color: #1f2328; background: #f5f6f7; }
+nav { overflow: auto; padding: 20px 12px; background: #fff; border-right: 1px solid #e1e4e8; }
+nav h1 { font-size: 18px; padding: 0 8px 8px; }
+nav h2 { font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #c8102e; padding: 18px 8px 6px; }
+nav a { display: block; padding: 5px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+nav a[aria-current] { background: #1f2328; color: #fff; }
+main { overflow: auto; display: flex; flex-direction: column; }
+section { flex: 1; display: flex; flex-direction: column; }
+section[hidden] { display: none; }
+header { padding: 14px 32px; border-bottom: 1px solid #e1e4e8; background: #fff; color: #5a6170; }
+header b { color: #1f2328; margin-right: 10px; }
+header a { float: right; color: #c8102e; }
+article { padding: 24px 32px 48px; max-width: 900px; }
+article > * { margin-bottom: 12px; }
+article h3 { margin-top: 28px; }
+ul, ol { padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #c9cdd6; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f1f2f4; }
+pre.mermaid[data-processed] { text-align: center; }
+pre { background: #fff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 12px; overflow: auto; font-size: 13px; }
+iframe { flex: 1; width: 100%; border: 0; min-height: 320px; }
+@media (max-width: 640px) { body { grid-template-columns: 1fr; height: auto; } iframe { min-height: 70vh; } }
+</style>
+</head>
+<body>
+<nav>
+<h1>Product</h1>
+<h2>Thinking</h2>
+<a href="#discover">Discovery</a>
+</nav>
+<main>
+<section id="s-discover" hidden>
+<header><b>Discovery</b>nobody yet · 2026-12-25</header>
+<article>
+<h2>Discovery: vacation tracking in the intranet</h2>
+<h3>At a glance</h3>
+<table><tr><th></th><th></th></tr><tr><td>The idea</td><td>Employees ask for leave in the intranet; rules check it, and at most the immediate manager approves (REQ-001 to REQ-003).</td></tr><tr><td>The pain</td><td>Employees wait days for an answer, through a clerk&#x27;s check and two approvals (REQ-002, REQ-003). Unconfirmed.</td></tr><tr><td>What is special</td><td>Nothing unique found; an instant rule answer and one approval are better than today, not new.</td></tr><tr><td>Quick win</td><td>Say why before submitting: the balance and the rule verdict, in plain words.</td></tr><tr><td>Biggest potential</td><td>Show the manager who else is away when approving; needs team or project membership, which the HR data may lack.</td></tr><tr><td>Question to take forward</td><td>How might we give employees a trustworthy answer to a leave request the same day, without HR checking it?</td></tr></table>
+<h3>The problem</h3>
+<p>Employees asking for leave wait days for an answer, because a clerk checks each request against policy after the manager approves it (REQ-002, REQ-003), which delays their plans (guess).</p>
+<p><strong>Opportunity:</strong> we can shorten the wait for employees by having rules check each request and at most one person approve, leading to answers the same day where no approval is needed.</p>
+<p><strong>Why chain:</strong> waiting days ← an HR clerk checks each request ← the policy is held by people, not written as rules (guess) ← it varies by site and leave type (guess, OPEN-001)</p>
+<p><strong>Who feels it most:</strong> employees whose plans depend on the answer: travel booked ahead (guess).</p>
+<pre class="mermaid">flowchart LR
+  A[&quot;Employee asks&quot;] --&gt; B[&quot;Manager approves&quot;] --&gt; C[&quot;HR clerk checks policy&quot;] --&gt; D[&quot;Days later: answer&quot;]</pre>
+<h3>People</h3>
+<table><tr><th></th><th>Employee</th><th>Manager</th></tr><tr><td>Who</td><td>staff on several projects (REQ-001)</td><td>immediate manager, approving direct reports (REQ-003)</td></tr><tr><td>Today</td><td>asks, then waits for two approvals</td><td>approves without seeing the policy check</td></tr><tr><td>Practical job</td><td>get leave decided and planned</td><td>keep the team covered</td></tr><tr><td>Emotional job</td><td>not to chase anyone (guess)</td><td>not to be the bottleneck (guess)</td></tr><tr><td>Pains</td><td>waiting; not knowing the balance (guess)</td><td>losing track of who is away (REQ-001 Why)</td></tr><tr><td>Gains</td><td>a clear answer, soon</td><td>one decision, with what it needs to know</td></tr><tr><td>In their words</td><td>none yet</td><td>none yet</td></tr></table>
+<p>All guesses about people are from the HR and IT leads&#x27; brief only; no employee or manager has been asked.</p>
+<h3>Who has a say</h3>
+<table><tr><th>Who</th><th>Influence</th><th>Interest</th><th>What we do</th></tr><tr><td>HR lead</td><td>high</td><td>high</td><td>owns the rules and balances: decide OPEN-001, OPEN-004</td></tr><tr><td>IT lead</td><td>high</td><td>medium</td><td>portal, single sign-on, middleware: confirm the constraints</td></tr><tr><td>HR clerks</td><td>low</td><td>high</td><td>leave the request chain; still keep the data (REQ-011)</td></tr><tr><td>Employees, managers</td><td>low</td><td>high</td><td>the users: ask a few about their last request</td></tr></table>
+<h3>What is good and unique</h3>
+<table><tr><th>Strength</th><th>Verdict</th><th>Evidence</th></tr><tr><td>a rule check instead of a clerk</td><td>better</td><td>REQ-002; only if the policy can be written as rules (OPEN-001)</td></tr><tr><td>at most one approval, none for some senior staff</td><td>better</td><td>REQ-003; still waits on the manager (OPEN-006)</td></tr><tr><td>e-mail, log, history, data feeds, summary service</td><td>ordinary</td><td>REQ-004 to REQ-006, REQ-009, REQ-010</td></tr><tr><td>easy to use</td><td>unproven</td><td>REQ-012 has no measure yet</td></tr></table>
+<h3>Top 5 possibilities</h3>
+<table><tr><th>Idea</th><th>What it would open up</th><th>Value</th><th>Effort (guess)</th><th>Evidence</th><th>Think about</th></tr><tr><td>Say why before submitting: balance and rule verdict</td><td>self-service without knowing policy</td><td>high</td><td>small</td><td>REQ-001, REQ-002, REQ-012</td><td>can every rule explain itself?</td></tr><tr><td>No request left hanging: cancel, change, remind, fall back</td><td>trust that a request ends</td><td>medium</td><td>small</td><td>OPEN-006</td><td>who decides the timeout?</td></tr><tr><td>Team availability when approving</td><td>the brief&#x27;s own reason, which no request serves</td><td>medium</td><td>medium</td><td>REQ-001 Why</td><td>is project membership known anywhere?</td></tr><tr><td>Decide from the e-mail</td><td>managers answer in one step</td><td>medium</td><td>small</td><td>REQ-003, REQ-005</td><td>does single sign-on carry through a link?</td></tr><tr><td>Check an existing HR module or product first</td><td>avoid a second set of balances</td><td>medium</td><td>unknown</td><td>REQ-010, OPEN-004</td><td>has anyone looked?</td></tr></table>
+<h3>Top 3 issues</h3>
+<table><tr><th>Issue</th><th>What we claim, and where</th><th>Why it may not hold</th><th>Cheapest check</th></tr><tr><td>The days are the clerk&#x27;s fault</td><td>the problem above</td><td>the wait may be the manager, or a queue</td><td>ask the clerk where the days go</td></tr><tr><td>Policy can be written as rules</td><td>REQ-002</td><td>much may need judgement</td><td>HR writes the rule behind a sample of recent requests</td></tr><tr><td>Employees do not know what they may take</td><td>REQ-001</td><td>one brief from two leads stands for all staff</td><td>ask a few employees about their last request</td></tr></table>
+<h3>What to find out</h3>
+<table><tr><th>Guess</th><th>Method</th><th>Whom to ask</th></tr><tr><td>policy can be written as rules</td><td>walk through a sample of recent requests, rule by rule</td><td>HR lead and a clerk</td></tr><tr><td>where the days go</td><td>request timestamps, or the clerk&#x27;s account</td><td>HR clerk</td></tr><tr><td>managers want a team view</td><td>short interviews</td><td>three managers</td></tr></table>
+<h3>How might we</h3>
+<ol><li><strong>How might we give employees a trustworthy answer to a leave request the same day, without HR checking it?</strong> — names the person and the outcome, and the brief&#x27;s two facts support it.</li><li>How might we let an employee know what they may take before they ask?</li><li>How might we let a manager see who else is away when deciding?</li></ol>
+<h3>Set aside</h3>
+<ul><li>One cause behind waiting and not knowing: struck by the sceptic; no record links them.</li><li>Approve by exception: struck; it goes beyond REQ-003 and nobody asked.</li><li>Which pain is right: unconfirmed; the HR lead was not available to choose.</li></ul>
+</article>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+// Diagrams are drawn when their page is first shown: Mermaid cannot measure a hidden one. Offline, the source stays.
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+function show() {
+  const wanted = location.hash.slice(1);
+  const current = links.find(a => a.hash === '#' + wanted) || links[0];
+  if (!current) return;
+  for (const a of links) {
+    a.toggleAttribute('aria-current', a === current);
+    const section = document.getElementById('s-' + a.hash.slice(1));
+    section.hidden = a !== current;
+    const frame = section.querySelector('iframe');
+    if (frame && a === current && !frame.src) frame.src = frame.dataset.src;
+    if (window.mermaid && a === current) mermaid.run({ nodes: section.querySelectorAll('pre.mermaid') }).catch(() => {});
+  }
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
