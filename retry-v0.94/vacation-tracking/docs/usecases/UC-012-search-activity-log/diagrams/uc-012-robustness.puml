@@ -1,0 +1,16 @@
+@startuml uc-012-robustness
+title UC-012 Search the activity log: robustness (analysis) (draft)
+
+actor "HR clerk" as A
+boundary "Activity log page" as B1
+control "Search the log" as C1
+entity "ActivityLogEntry" as E1
+
+A -- B1
+B1 -- C1 : searchActivityLog
+C1 -- E1 : query only
+
+note bottom of B1 : driving adapter web + inbound port audit.SearchLog
+note bottom of C1 : application service SearchLogService (core)
+note bottom of E1 : read through port audit.LogEntries
+@enduml

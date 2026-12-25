@@ -1,0 +1,30 @@
+@startuml uc-004-sequence
+!include ../../../diagrams/_style.puml
+title UC-004 See my leave (draft)
+
+actor "Employee" as A
+participant "Vacation tracking" as S
+participant "PortalSignOn" as P <<external>>
+
+A -> S : 1. open My leave
+activate S
+S -> P : who is signed in?
+P --> S : Ana
+alt has requests
+  S --> A : 2. balances per leave type; requests, newest first
+else 2a. none in the window
+  S --> A : balances; You have no leave requests yet.
+end
+deactivate S
+A -> S : 3. filter by type, status, year
+activate S
+alt matches
+  S --> A : matching requests; that year's balances
+else 3b. none match
+  S --> A : No requests match.
+end
+deactivate S
+legend right
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

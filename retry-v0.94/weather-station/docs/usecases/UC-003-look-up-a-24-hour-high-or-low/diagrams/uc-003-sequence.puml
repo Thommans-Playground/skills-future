@@ -1,0 +1,53 @@
+@startuml uc-003-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-003 Look up a 24-hour high or low (draft)
+
+actor "Weather watcher" as W
+participant "Keypad" as KP <<external>>
+participant "Weather station" as S
+participant "Display" as DI <<external>>
+
+W -> KP : 1. HIGH
+KP -> S : HIGH
+activate S
+S -> DI : 2. "HIGH: PICK"
+alt 3. measurement key within 5 s
+  W -> KP : 3. TEMP
+  KP -> S : TEMP
+  S -> S : 4. find the high and its time
+  activate S
+  deactivate S
+  alt 4. Readings in the window
+    S -> DI : 4. "TEMP HIGH 24.1 C 14:32" (AC-003-01)
+    note over S : 4a. WIND adds the direction (AC-003-02)
+  else #FBE3D6 4b. no Reading in 24 h
+    S -[#B34A00]> DI : "TEMP HIGH NO DATA" (AC-003-03)
+  end
+  alt 5. 10 s pass, or CANCEL
+    ... 10 seconds later ...
+    S -> DI : 5. clear the message line (AC-003-06)
+  else 4c. HIGH or LOW again
+    W -> KP : LOW
+    KP -> S : LOW
+    S -> DI : back to step 2
+  end
+else #FBE3D6 3a. no key within 5 s
+  ... 5 seconds later ...
+  S -[#B34A00]> DI : clear the prompt (AC-003-07)
+else 3b. another key
+  W -> KP : ENTER
+  KP -> S : ENTER
+  S -> S : ignored (AC-003-04)
+  activate S
+  deactivate S
+end
+deactivate S
+
+note over KP #FFF4A8 : OPEN-012: the keys are assumed
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

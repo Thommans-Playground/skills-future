@@ -1,0 +1,52 @@
+@startuml uc-001-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Request leave: design sequence (draft)
+
+actor "Employee" as A
+participant "RequestLeavePage" as DA <<driving adapter>>
+participant "leave.RequestLeave" as IP <<port>>
+participant "RequestLeaveService" as S <<application>>
+participant "AccessPolicy" as AP <<domain>>
+participant "leave.StaffDirectory" as SD <<port>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "leave.RulesCheck" as RCP <<port>>
+participant "LeaveRequest" as R <<domain>>
+participant "audit.ActivityLog" as LOG <<port>>
+participant "DbLeaveRequests" as DB <<driven adapter>>
+
+A -> DA : 2. submit form
+activate DA
+DA -> IP : submitLeaveRequest(leaveType, period, submitKey)
+IP -> S : submitLeaveRequest(leaveType, period, submitKey)
+activate S
+S -> AP : allows(actor, "request", own)
+AP --> S : yes
+S -> SD : employee(actorId)
+SD --> S : site, approver, needsApproval
+S -> LRP : findBySubmitKey(employee, submitKey)
+LRP -> DB : findBySubmitKey(employee, submitKey)
+DB --> S : none
+S -> LRP : lockEmployee(employee)
+S -> RCP : check(request, site, today)
+RCP --> S : verdict: breaches
+S -> R : 3. submit(verdict, needsApproval, approver)
+activate R
+alt rules accept, approval needed
+  R --> S : Pending, approver set
+else 3a. rules refuse
+  R --> S #pink : RuleRefused, breaches kept
+else 4a. no approval needed
+  R --> S : Approved
+else 4b. no approver on record
+  R --> S #pink : Refused(no-approver)
+end
+deactivate R
+S -> LRP : 4. save(request, statusChanged)
+LRP -> DB : save(request, statusChanged)
+S -> LOG : append(entry)
+S --> DA : the request, or Refused(code, message)
+deactivate S
+DA --> A : 5. what the employee sees
+deactivate DA
+@enduml

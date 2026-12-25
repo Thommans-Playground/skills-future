@@ -1,0 +1,45 @@
+@startuml uc-007-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-007 Maintain the leave rules: design sequence (draft)
+
+actor "HR clerk" as A
+participant "RulesPage" as DA <<driving adapter>>
+participant "policy.MaintainRules" as IP <<port>>
+participant "MaintainRulesService" as S <<application>>
+participant "policy.Clock" as CL <<port>>
+participant "policy.LeavePolicies" as REP <<port>>
+participant "LeavePolicy" as PO <<domain>>
+participant "LeaveRule" as RU <<domain>>
+participant "audit.ActivityLog" as LOG <<port>>
+
+A -> DA : 3. save a new rule
+activate DA
+DA -> IP : addRule(scope, kind, values, leaveType, inForceFrom, plainWords)
+IP -> S : addRule(scope, kind, values, leaveType, inForceFrom, plainWords)
+activate S
+S -> CL : today()
+CL --> S : 2027-03-01
+S -> REP : forScope(scope)
+REP --> S : LeavePolicy, or none (made new)
+S -> PO : addRule(kind, values, leaveType, inForceFrom, plainWords, today)
+activate PO
+alt fits, no clash
+  PO -> RU : create(...)
+  PO --> S : rule, Scheduled or InForce
+else #pink 3c. clash
+  PO --> S : Refused(rule.clash)
+else #pink 3d, 3e. past date or wrong values
+  PO --> S : Refused(rule.invalid)
+end
+deactivate PO
+S -> REP : save(policy)
+alt #pink *c. version changed meanwhile
+  REP --> S : stale
+  S --> DA : Refused(rule.changed)
+end
+S -> LOG : append(entry with before and after)
+S --> DA : the rule
+deactivate S
+DA --> A : 4. the rule in the list
+deactivate DA
+@enduml

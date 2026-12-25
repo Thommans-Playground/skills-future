@@ -1,0 +1,44 @@
+@startuml uc-007-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-007 Start up the station: robustness (analysis) (draft)
+
+actor "Power" as PW
+boundary "power-on" as B1
+control "Start up the station" as C1
+control "Schedule" as C2
+entity "Sensor" as E1
+entity "Calibration" as E2
+entity "DailyExtremes" as E3
+entity "StationSettings" as E4
+entity "KeypadMode" as E5
+boundary "keep a record" as B2
+boundary "read a device" as B3
+boundary "the time" as B4
+boundary "show" as B5
+actor "NonVolatileStore" as NV
+actor "SensorHardware" as SH
+actor "Clock" as CL
+actor "Display" as DI
+
+PW -- B1
+B1 -- C1 : 1. start
+C1 -- B2 : 1. load
+C1 -- E1 : 1. restore; 3. check
+E1 -- E2 : has
+C1 -- E3 : 1. restore; 2. roll
+C1 -- E4 : 1. restore
+C1 -- B4 : 2. now
+C1 -- B3 : 3. read
+C1 -- B5 : 4. show
+C1 -- E5 : 5. Normal
+C1 -- C2 : 5. start the beat
+B2 -- NV
+B3 -- SH
+B4 -- CL
+B5 -- DI
+
+note bottom of B1 : driving adapter (start-up adapter) + inbound port weather.PowerOn
+note bottom of C1 : application service StartupService (core)
+note bottom of B2 : outbound port weather.StorePort + store adapter
+note bottom of B3 : outbound port weather.SensorPort + sensor adapters
+@enduml

@@ -1,0 +1,15 @@
+@startuml uc-006-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-006 Choose units: how the KeypadMode moves (draft)
+
+state "Normal" as Normal <<draft>>
+state "ChoosingUnits" as ChoosingUnits <<draft>>
+
+[*] --> Normal
+Normal --> ChoosingUnits : steps 1-2 MODE, UNITS, ENTER
+ChoosingUnits --> Normal : step 4 ENTER, saved
+ChoosingUnits --> Normal : 3a CANCEL or 30 s
+
+note right of ChoosingUnits : AC-006-02
+@enduml

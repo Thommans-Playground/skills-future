@@ -1,0 +1,57 @@
+@startuml uc-005-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-005 Set the time and date: design sequence (draft)
+
+actor "Maintainer" as M
+participant "keypad adapter" as KA <<driving adapter>>
+participant "weather.KeyInput" as KI <<port>>
+participant "KeypadController" as KC <<application>>
+participant "KeypadMode" as KM <<domain>>
+participant "SetClockService" as CS <<application>>
+participant "DailyExtremes" as DE <<domain>>
+participant "weather.ClockPort" as CP <<port>>
+participant "weather.DisplayPort" as DP <<port>>
+participant "clock adapter" as CA <<driven adapter>>
+participant "LCD adapter" as LA <<driven adapter>>
+
+M -> KA : 2. ENTER at CLOCK
+activate KA
+KA -> KI : keyPressed(ENTER)
+KI -> KC : keyPressed(ENTER)
+activate KC
+KC -> CS : begin()
+activate CS
+CS -> CP : now()
+CP -> CA : now()
+CA --> CS : 2026-12-25 14:32
+CS -> KM : show(SettingClock)
+CS -> DP : message("SET 2026-12-25 14:32")
+DP -> LA : message(text)
+deactivate CS
+deactivate KC
+deactivate KA
+M -> KA : 5. ENTER at the minute
+activate KA
+KA -> KI : keyPressed(ENTER)
+KI -> KC : keyPressed(ENTER)
+activate KC
+KC -> CS : commit(entered)
+activate CS
+alt real date
+  CS -> CP : set(entered)
+  CP -> CA : set(entered)
+  CS -> DE : roll(entered)
+  activate DE
+  DE --> CS : window re-cut
+  deactivate DE
+  CS -> KM : show(Normal)
+  CS -> DP : message("CLOCK SET")
+else 5a. impossible date
+  CS -> DP : message("INVALID DATE")
+end
+deactivate CS
+deactivate KC
+deactivate KA
+note over KC : 3a. CANCEL here, or 30 s on the tick (Schedule), sets Normal with the Clock unchanged
+@enduml

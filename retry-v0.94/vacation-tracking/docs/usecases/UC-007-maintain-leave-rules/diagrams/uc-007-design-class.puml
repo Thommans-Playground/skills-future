@@ -1,0 +1,85 @@
+@startuml uc-007-design-class
+title UC-007 Maintain the leave rules: ports and adapters (design) (draft)
+
+package "core" {
+  class "MaintainRulesService" as S <<application>> {
+    + listRules(scope, state) : RuleView[*]
+    + addRule(scope, kind, values, leaveType, inForceFrom, plainWords) : RuleView
+    + changeRule(ruleId, values, inForceFrom, plainWords) : RuleView
+    + retireRule(ruleId, retiredFrom) : RuleView
+  }
+  class "ActivateRulesService" as AS <<application>> {
+    + activateDueRules() : integer
+  }
+  class "LeavePolicy" as PO <<domain>> {
+    - rules : LeaveRule[*]
+    - version : integer
+    --
+    + addRule(kind, values, leaveType, from, words, today) : LeaveRule
+    + activateDue(today) : LeaveRule[*]
+  }
+  class "LeaveRule" as RU <<domain>> {
+    - state : State
+    --
+    + change(values, from, words, today) : void
+    + retire(from, today) : void
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "policy.MaintainRules" as IP <<port>> {
+  + listRules(scope, state) : RuleView[*]
+  + addRule(scope, kind, values, leaveType, inForceFrom, plainWords) : RuleView
+  + changeRule(ruleId, values, inForceFrom, plainWords) : RuleView
+  + retireRule(ruleId, retiredFrom) : RuleView
+}
+interface "policy.ActivateRules" as IA <<port>> {
+  + activateDueRules() : integer
+}
+interface "policy.LeavePolicies" as REP <<port>> {
+  + forScope(scope) : LeavePolicy
+  + all() : LeavePolicy[*]
+  + save(policy) : void
+}
+interface "policy.Clock" as CL <<port>> {
+  + today() : date
+}
+interface "audit.ActivityLog" as LOG <<port>> {
+  + append(entry) : void
+}
+class "RulesPage" as DA <<driving adapter>> {
+  + handle(form) : Response
+}
+class "DailyScheduler" as SCH <<driving adapter>> {
+  + at0005() : void
+}
+class "DbLeavePolicies" as DB <<driven adapter>> {
+  + forScope(scope) : LeavePolicy
+  + all() : LeavePolicy[*]
+  + save(policy) : void
+}
+class "SystemClock" as SC <<driven adapter>> {
+  + today() : date
+}
+class "DbActivityLog" as DBL <<driven adapter>> {
+  + append(entry) : void
+}
+S ..|> IP : implements
+AS ..|> IA : implements
+DA ..> IP : calls
+SCH ..> IA : calls
+S ..> PO : uses
+S ..> AP : uses
+AS ..> PO : uses
+PO *-- RU : contains
+S ..> REP : needs
+S ..> CL : needs
+S ..> LOG : needs
+AS ..> REP : needs
+AS ..> CL : needs
+DB ..|> REP : implements
+SC ..|> CL : implements
+DBL ..|> LOG : implements
+note bottom of SCH : scheduler not chosen: waits for an ADR (OPEN-013)
+@enduml

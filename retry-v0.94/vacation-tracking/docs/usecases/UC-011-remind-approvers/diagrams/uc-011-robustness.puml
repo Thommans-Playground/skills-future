@@ -1,0 +1,20 @@
+@startuml uc-011-robustness
+title UC-011 Remind approvers: robustness (analysis) (draft)
+
+boundary "Daily timer" as B0
+control "Remind approvers" as C1
+entity "LeaveRequest" as E1
+entity "Employee" as E2
+boundary "E-mail out" as B1
+actor "CompanyEmail" as X
+
+B0 -- C1 : remindApprovers
+C1 -- E1 : due requests; lastRemindedOn
+C1 -- E2 : approver's e-mail
+C1 -- B1 : one e-mail per approver
+B1 -- X
+
+note bottom of B0 : driving adapter scheduler + inbound port leave.RemindApprovers
+note bottom of E2 : read through port leave.StaffDirectory
+note bottom of B1 : outbound port leave.Mailer + driven adapter email
+@enduml

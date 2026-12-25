@@ -1,0 +1,64 @@
+@startuml uc-005-design-class
+title UC-005 Override a rule refusal: ports and adapters (design) (draft)
+
+package "core" {
+  class "OverrideRefusalService" as S <<application>> {
+    + listRefusedRequests(employee) : RequestView[*]
+    + overrideRefusal(requestId, reason) : RequestView
+  }
+  class "LeaveRequest" as R <<domain>> {
+    - status : Status
+    --
+    + override(by, role, reason, needsApproval, approver) : Status
+  }
+  class "Override" as OV <<domain>> {
+    - reason : text
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "leave.OverrideRefusal" as IP <<port>> {
+  + listRefusedRequests(employee) : RequestView[*]
+  + overrideRefusal(requestId, reason) : RequestView
+}
+interface "leave.StaffDirectory" as SD <<port>> {
+  + employee(id) : EmployeeView
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + find(id) : LeaveRequest
+  + refused(employee) : LeaveRequest[*]
+  + lockEmployee(employee) : void
+  + save(request, event) : void
+}
+interface "audit.ActivityLog" as LOG <<port>> {
+  + append(entry) : void
+}
+class "RefusedRequestsPage" as DA <<driving adapter>> {
+  + handleOverride(form) : Response
+}
+class "StaffCall" as SC <<driven adapter>> {
+  + employee(id) : EmployeeView
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + find(id) : LeaveRequest
+  + refused(employee) : LeaveRequest[*]
+  + lockEmployee(employee) : void
+  + save(request, event) : void
+}
+class "DbActivityLog" as DBL <<driven adapter>> {
+  + append(entry) : void
+}
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> R : uses
+S ..> AP : uses
+R *-- OV : contains
+S ..> SD : needs
+S ..> LRP : needs
+S ..> LOG : needs
+SC ..|> SD : implements
+DB ..|> LRP : implements
+DBL ..|> LOG : implements
+note bottom of DB : database not chosen: waits for an ADR (OPEN-013)
+@enduml

@@ -1,0 +1,69 @@
+@startuml uc-002-design-class
+title UC-002 Decide a leave request: ports and adapters (design) (draft)
+
+package "core" {
+  class "DecideRequestService" as S <<application>> {
+    + listWaitingRequests() : RequestView[*]
+    + showRequest(requestId) : RequestDetail
+    + decideLeaveRequest(requestId, outcome, comment) : RequestView
+  }
+  class "LeaveRequest" as R <<domain>> {
+    - status : Status
+    - approver : EmployeeId
+    --
+    + decide(by, outcome, comment) : Status
+  }
+  class "ManagerDecision" as MD <<domain>> {
+    - outcome : Outcome
+    - comment : text
+  }
+  class "BalanceCalculator" as BC <<domain>> {
+    + leftAfter(balance, requests, request) : decimal
+  }
+}
+
+interface "leave.DecideRequest" as IP <<port>> {
+  + listWaitingRequests() : RequestView[*]
+  + showRequest(requestId) : RequestDetail
+  + decideLeaveRequest(requestId, outcome, comment) : RequestView
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + find(id) : LeaveRequest
+  + waitingFor(approver) : LeaveRequest[*]
+  + save(request, event) : void
+}
+interface "leave.LeaveBalances" as LBP <<port>> {
+  + balances(employee, year) : LeaveBalance[*]
+}
+interface "audit.ActivityLog" as LOG <<port>> {
+  + append(entry) : void
+}
+
+class "DecidePage" as DA <<driving adapter>> {
+  + handleDecision(form) : Response
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + find(id) : LeaveRequest
+  + waitingFor(approver) : LeaveRequest[*]
+  + save(request, event) : void
+}
+class "DbLeaveBalances" as DBB <<driven adapter>> {
+  + balances(employee, year) : LeaveBalance[*]
+}
+class "DbActivityLog" as DBL <<driven adapter>> {
+  + append(entry) : void
+}
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> R : uses
+S ..> BC : uses
+R *-- MD : contains
+S ..> LRP : needs
+S ..> LBP : needs
+S ..> LOG : needs
+DB ..|> LRP : implements
+DBB ..|> LBP : implements
+DBL ..|> LOG : implements
+note bottom of DB : database not chosen: waits for an ADR (OPEN-013)
+@enduml

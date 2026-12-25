@@ -1,0 +1,40 @@
+@startuml uc-012-design-class
+title UC-012 Search the activity log: ports and adapters (design) (draft)
+
+package "core" {
+  class "SearchLogService" as S <<application>> {
+    + searchActivityLog(employee, requestId, from, to, page) : LogPage
+  }
+  class "LogQuery" as Q <<domain>> {
+    + of(employee, requestId, from, to) : LogQuery
+  }
+  class "ActivityLogEntry" as E <<domain>> {
+    + shownTo(role) : ActivityLogEntry
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "audit.SearchLog" as IP <<port>> {
+  + searchActivityLog(employee, requestId, from, to, page) : LogPage
+}
+interface "audit.LogEntries" as REP <<port>> {
+  + append(entry) : void
+  + query(logQuery, page) : ActivityLogEntry[*]
+}
+class "ActivityLogPage" as DA <<driving adapter>> {
+  + search(form) : Response
+}
+class "DbLogEntries" as DB <<driven adapter>> {
+  + append(entry) : void
+  + query(logQuery, page) : ActivityLogEntry[*]
+}
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> Q : uses
+S ..> E : uses
+S ..> AP : uses
+S ..> REP : needs
+DB ..|> REP : implements
+note bottom of DB : the database user may insert and select only (NFR-008); database not chosen (OPEN-013)
+@enduml

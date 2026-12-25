@@ -1,0 +1,63 @@
+@startuml uc-002-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-002 Show the weather: design sequence (draft)
+
+participant "tick adapter" as TA <<driving adapter>>
+participant "weather.Tick" as TP <<port>>
+participant "Schedule" as SC <<application>>
+participant "ReportService" as RS <<application>>
+participant "weather.ClockPort" as CP <<port>>
+participant "WeatherCalculator" as WC <<domain>>
+participant "StationSettings" as ST <<domain>>
+participant "WeatherReport" as WR <<domain>>
+participant "weather.DisplayPort" as DP <<port>>
+participant "LCD adapter" as LA <<driven adapter>>
+participant "Display" as DI <<external>>
+
+TA -> TP : onTick()
+activate TA
+TP -> SC : onTick()
+activate SC
+SC -> RS : refresh(now)
+activate RS
+RS -> CP : now()
+CP --> RS : now
+RS -> WC : 2. windChill(temperature, windSpeed)
+activate WC
+alt cold and windy
+  WC --> RS : value
+else 2a. warm or calm
+  WC --> RS : the temperature
+else 2b. an input missing
+  WC --> RS #pink : missing
+end
+deactivate WC
+RS -> WC : 3. dewPoint(temperature, humidity)
+WC --> RS : value, or missing
+RS -> WC : 4. trend(now, threeHoursAgo)
+activate WC
+alt 3 hours of history
+  WC --> RS : rising, steady or falling
+else 4a. under 3 hours
+  WC --> RS : not yet known
+end
+deactivate WC
+RS -> ST : 5. units()
+ST --> RS : Units
+RS -> WR : build(values, units, now)
+activate WR
+WR --> RS : report
+deactivate WR
+RS -> DP : 6. show(report)
+DP -> LA : show(report)
+activate LA
+LA -> DI : draw changed fields
+LA --> RS : drawn
+deactivate LA
+RS --> SC : done
+deactivate RS
+SC --> TA : done
+deactivate SC
+deactivate TA
+@enduml

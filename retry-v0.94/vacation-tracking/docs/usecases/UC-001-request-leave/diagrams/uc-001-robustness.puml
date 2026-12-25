@@ -1,0 +1,33 @@
+@startuml uc-001-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-001 Request leave: robustness (analysis) (draft)
+
+actor "Employee" as A
+boundary "Ask for leave page" as B1
+control "Request leave" as C1
+control "Check the rules" as C2
+entity "Employee" as E0
+entity "LeaveRequest" as E1
+entity "LeaveBalance" as E2
+entity "LeavePolicy" as E3
+entity "ActivityLogEntry" as E4
+boundary "E-mail out" as B2
+actor "CompanyEmail" as X
+
+A -- B1
+B1 -- C1 : 1. showRequestForm, 2. submitLeaveRequest
+C1 -- E0 : site, approver, mark
+C1 -- C2 : 3. judge
+C2 -- E2 : days left
+C2 -- E3 : rules in force
+C1 -- E1 : 4. make, set status
+C1 -- E4 : log
+C1 -- B2 : 4. tell the manager
+B2 -- X
+
+note bottom of B1 : driving adapter web + inbound port leave.RequestLeave
+note bottom of C1 : application service RequestLeaveService (core)
+note bottom of C2 : leave-policy's RulesCheck, through port leave.RulesCheck
+note bottom of E1 : domain object (core)
+note bottom of B2 : outbound port leave.Mailer + driven adapter email
+@enduml

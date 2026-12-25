@@ -1,0 +1,68 @@
+@startuml uc-001-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+' Numbers are written by hand, to match the use case.
+!include ../../../diagrams/_style.puml
+title UC-001 Sample the sensors (draft)
+
+participant "Timer" as TI <<external>>
+participant "Weather station" as S
+participant "Clock" as CL <<external>>
+participant "SensorHardware" as SH <<external>>
+participant "NonVolatileStore" as NV <<external>>
+
+TI -> S : 1. tick
+activate S
+S -> CL : 1. time now?
+activate CL
+CL --> S : time
+deactivate CL
+' Proves AC-001-11: all of this tick's work finishes inside the tick.
+group within 1/60 s (AC-001-11)
+  loop each Sensor due on this tick (each once a second, AC-001-01)
+    S -> SH : 2. read
+    activate SH
+    alt answer in range
+      SH --> S : raw value
+      deactivate SH
+      S -> S : 3. correct by Calibration, keep Reading, Sensor Working (AC-001-02)
+      activate S
+      deactivate S
+      opt 3b. Sensor was Failed
+        S -> S : Sensor Working again (AC-001-04)
+        activate S
+        deactivate S
+      end
+      opt primary
+        S -> S : 4. add to DailyExtremes, drop older than 24 h (AC-001-05, AC-001-06)
+        activate S
+        deactivate S
+        note over S : 4a. wind keeps the direction (AC-001-09)\n4b. ties keep the later (AC-001-07)\n4c. old extreme drops out (AC-001-06)
+      end
+    else #FBE3D6 3a. no answer, or out of range
+      SH -[#B34A00]-> S : nothing, or impossible value
+      deactivate SH
+      S -[#B34A00]> S : Reading missing; Sensor Failed; not counted (AC-001-03, AC-001-08)
+      note over S : the last saved extremes stay as they were
+    end
+  end
+  opt once a minute
+    S -> NV : 5. save DailyExtremes whole
+    activate NV
+    alt saved
+      NV --> S : done
+    else #FBE3D6 5a. power cut mid-save
+      NV -[#B34A00]-> S : (power lost)
+      note over NV : the last whole copy stays (AC-001-10)
+    end
+    deactivate NV
+  end
+end
+deactivate S
+
+note over SH #FFF4A8 : OPEN-010: wind speed from the cups may need a per-boom factor
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

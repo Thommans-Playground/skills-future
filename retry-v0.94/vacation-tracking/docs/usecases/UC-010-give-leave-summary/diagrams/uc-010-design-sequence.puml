@@ -1,0 +1,35 @@
+@startuml uc-010-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-010 Give a leave summary: design sequence (draft)
+
+participant "InternalSystem" as A <<external>>
+participant "SummaryApi" as DA <<driving adapter>>
+participant "leave.GiveLeaveSummary" as IP <<port>>
+participant "GiveLeaveSummaryService" as S <<application>>
+participant "leave.StaffDirectory" as SD <<port>>
+participant "leave.LeaveBalances" as LBP <<port>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "leave.RulesCheck" as RCP <<port>>
+participant "LeaveSummary" as SU <<domain>>
+
+A -> DA : GET summary
+activate DA
+DA -> DA : check the service credential
+DA -> IP : getLeaveSummary(employeeNumber, year)
+IP -> S : getLeaveSummary(employeeNumber, year)
+activate S
+S -> SD : byNumber(employeeNumber)
+alt #pink 1b. unknown
+  SD --> S : none
+  S --> DA : Refused(employee.not-found)
+end
+S -> LBP : balances(employee, year)
+S -> RCP : entitlement(site, leaveType, year)
+S -> LRP : approvedFor(employee, windowStart)
+S -> SU : forOutsideSystem(balances, entitlement, requests)
+SU --> S : summary, sick leave as absent
+S --> DA : LeaveSummary
+deactivate S
+DA --> A : 2. the summary as JSON
+deactivate DA
+@enduml

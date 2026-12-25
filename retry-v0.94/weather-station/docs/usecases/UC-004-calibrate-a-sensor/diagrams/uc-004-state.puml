@@ -1,0 +1,18 @@
+@startuml uc-004-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-004 Calibrate a sensor: how the KeypadMode and the Sensor move (draft)
+
+state "Normal" as Normal <<draft>>
+state "Calibrating" as Calibrating <<draft>>
+state "Working" as Working <<draft>>
+
+[*] --> Normal
+Normal --> Calibrating : steps 1-3 MODE, ENTER, measurement key
+Calibrating --> Normal : step 6 ENTER, saved
+Calibrating --> Normal : 5a CANCEL or 30 s, nothing saved
+Calibrating --> Calibrating : 6a OUT OF RANGE
+Working --> Working : step 6 Calibration replaced
+
+note right of Calibrating : 4a no Reading: ENTER does nothing (AC-004-03)
+@enduml

@@ -1,0 +1,43 @@
+@startuml uc-001-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-001 Sample the sensors: the words (analysis) (draft)
+
+entity "Sensor" as SE <<draft>> <<entity>> {
+  + kind : MeasurementKind
+  + state : Unchecked | Working | Failed
+  + possibleRange : low..high
+}
+class "Calibration" as CA <<draft>> <<value-object>> <<(V,white)>> {
+  + offset : number
+  + setAt : datetime
+}
+class "Reading" as RE <<draft>> <<value-object>> <<(V,white)>> {
+  + kind : MeasurementKind
+  + value : number or missing
+  + takenAt : datetime
+}
+class "MeasurementKind" as MK <<draft>> <<value-object>> <<(V,white)>> {
+  + name : text
+  + primary : boolean
+}
+entity "DailyExtremes" as DE <<draft>> <<entity>> {
+  + window : Readings of the last 24 hours
+}
+class "Extreme" as EX <<draft>> <<value-object>> <<(V,white)>> {
+  + which : high | low
+  + value : number
+  + at : datetime
+  + windDirection : compass point
+}
+
+SE "1" *-- "0..1" CA : has
+SE "1" --> "1" MK : measures
+SE "1" --> "0..*" RE : produces
+RE "0..*" --> "1" MK : is of
+DE "1" *-- "8" EX : keeps
+DE "1" --> "0..*" RE : holds in its window
+
+note bottom of CA : RULE-001: Reading = raw + offset
+note bottom of RE : RULE-002: no answer or out of range is missing
+note bottom of DE : RULE-003: exactly the previous 24 hours; ties keep the later
+@enduml

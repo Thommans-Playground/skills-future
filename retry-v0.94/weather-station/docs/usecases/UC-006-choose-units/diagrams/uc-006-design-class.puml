@@ -1,0 +1,81 @@
+@startuml uc-006-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-006 Choose units: ports and adapters (design) (draft)
+
+package "core" {
+  class "KeypadController" as KC <<application>> {
+    --
+    + keyPressed(key : Key) : void
+  }
+  class "Schedule" as SC <<application>> {
+    --
+    + onTick() : void
+  }
+  class "ChooseUnitsService" as CU <<application>> {
+    - shown : Units
+    --
+    + begin() : void
+    + toggle() : void
+    + commit(units : Units) : void
+    + expire(now : datetime) : void
+  }
+  class "KeypadMode" as KM <<domain>> {
+    --
+    + show(mode : Mode) : void
+  }
+  class "StationSettings" as ST <<domain>> {
+    - units : Units
+    --
+    + units() : Units
+    + choose(units : Units) : void
+  }
+}
+
+interface "weather.KeyInput" as KI <<port>> {
+  + keyPressed(key : Key) : void
+}
+interface "weather.Tick" as TP <<port>> {
+  + onTick() : void
+}
+interface "weather.StorePort" as STP <<port>> {
+  + save(record : Record) : void
+}
+interface "weather.DisplayPort" as DP <<port>> {
+  + message(text : String) : void
+}
+
+class "keypad adapter" as KA <<driving adapter>> {
+  + onScan() : void
+}
+class "tick adapter" as TA <<driving adapter>> {
+  + onInterrupt() : void
+}
+class "store adapter" as STA <<driven adapter>> {
+  + save(record : Record) : void
+}
+class "LCD adapter" as LA <<driven adapter>> {
+  + message(text : String) : void
+}
+class "Keypad" as KP <<external>>
+class "NonVolatileStore" as NV <<external>>
+class "Display" as DI <<external>>
+
+KC ..|> KI : implements
+SC ..|> TP : implements
+KA ..> KI : calls
+TA ..> TP : calls
+KP --> KA : key codes
+KC ..> KM : uses
+KC ..> CU : passes keys to
+SC ..> CU : time-out
+CU ..> ST : uses
+CU ..> KM : uses
+CU ..> STP : needs
+CU ..> DP : needs
+STA ..|> STP : implements
+LA ..|> DP : implements
+STA --> NV : talks to
+LA --> DI : talks to
+
+note bottom of STA : medium waits for an ADR (Choices still open)
+@enduml

@@ -1,0 +1,24 @@
+@startuml uc-010-sequence
+!include ../../../diagrams/_style.puml
+title UC-010 Give a leave summary (draft)
+
+participant "InternalSystem" as A <<external>>
+participant "Vacation tracking" as S
+
+A -> S : 1. summary of <number> for <year>, with credential
+activate S
+alt valid
+  S --> A : 2. days left per type; approved leave; sick leave as absent
+else #FBE3D6 1a. no or bad credential
+  S -[#B34A00]-> A : unauthorised
+else #FBE3D6 1b. unknown number
+  S -[#B34A00]-> A : not found
+else #FBE3D6 1c. year outside the window
+  S -[#B34A00]-> A : bad request
+end
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml
