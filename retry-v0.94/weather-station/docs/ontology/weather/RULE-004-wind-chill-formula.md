@@ -2,7 +2,7 @@
 id: RULE-004
 name: Wind chill follows the standard formula, in cold and wind only
 context: weather
-status: draft
+status: approved
 statement: "Wind chill is computed by the North American wind chill index when the temperature is at most 10 °C and the wind speed above 4.8 km/h; otherwise it equals the temperature."
 applies_to: [WeatherCalculator]
 satisfies: [FR-002, NFR-003]

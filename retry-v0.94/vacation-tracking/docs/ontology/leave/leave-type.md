@@ -2,7 +2,7 @@
 name: LeaveType
 context: leave
 type: value-object
-status: draft
+status: approved
 definition: "The kind of leave asked for: vacation, sick leave or personal time."
 aliases: [absence type]
 relations: []

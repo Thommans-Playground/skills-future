@@ -1,6 +1,6 @@
 # Plan: UC-006 Award personal time
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-006-award-personal-time` (lower case), made once the plan is approved.
 **Proves:** AC-006-01, AC-006-02, AC-006-03, AC-006-04, AC-006-05, AC-006-06, AC-006-07, AC-006-08 (from [UC-006.feature](UC-006.feature))
 
@@ -239,7 +239,7 @@ Nobody could be asked in this run; each answer is the recommendation, assumed.
 |---|---|---|---|
 | 2026-12-25 | The adapters are not chosen (OPEN-013): stop before them and plan on in-memory adapters? | yes; `/vbench:adr` for each, later | assumed, not asked: yes, adapters left to a later plan |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-006 on this plan? | no, nobody can answer this run | assumed, not asked: no |
-| 2026-12-25 | Approve this plan? | yes | not asked: left proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

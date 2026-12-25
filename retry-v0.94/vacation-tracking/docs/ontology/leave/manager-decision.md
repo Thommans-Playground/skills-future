@@ -2,7 +2,7 @@
 name: ManagerDecision
 context: leave
 type: value-object
-status: draft
+status: approved
 definition: "The approving manager's answer to a request: approve or refuse, who, when, and an optional comment."
 aliases: [approval, decision]
 relations: []

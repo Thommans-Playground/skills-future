@@ -2,7 +2,7 @@
 name: Employee
 context: staff
 type: aggregate-root
-status: draft
+status: approved
 definition: "A member of staff as HR's legacy systems describe them, with their site, approving manager and whether they need approval, plus the roles granted in this application."
 aliases: [staff member, person, user]
 relations:

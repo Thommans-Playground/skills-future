@@ -14,16 +14,16 @@ flowchart LR
 
 | ID | The system shall … | Priority | Status | From |
 |---|---|---|---|---|
-| FR-023 | The system shall take in, from HR's legacy systems, new employees, leavers, and changes to an employee's site or approving manager. | Must | Draft | REQ-011, CTX-009 |
-| FR-024 | If a record from HR's legacy systems cannot be read or names an unknown site or manager, then the system shall leave that employee unchanged and alert the system administrator. | Must | Draft | REQ-011, REQ-015 |
-| FR-025 | The system shall answer an authorised internal system's request for an employee's leave summary: their balance of each leave type and their approved leave from the first day of the previous calendar year onwards. | Should | Draft | REQ-010, CTX-011 |
+| FR-023 | The system shall take in, from HR's legacy systems, new employees, leavers, and changes to an employee's site or approving manager. | Must | Approved | REQ-011, CTX-009 |
+| FR-024 | If a record from HR's legacy systems cannot be read or names an unknown site or manager, then the system shall leave that employee unchanged and alert the system administrator. | Must | Approved | REQ-011, REQ-015 |
+| FR-025 | The system shall answer an authorised internal system's request for an employee's leave summary: their balance of each leave type and their approved leave from the first day of the previous calendar year onwards. | Should | Approved | REQ-010, CTX-011 |
 
 ## Non-functional requirements
 
 | ID | Quality | Fit criterion | How to check | Priority | Status | From |
 |---|---|---|---|---|---|---|
-| NFR-004 | Freshness of employee data | A change made in HR's legacy systems is in the application by 07:00 the next working day | integration test with a dated change; the feed's run log in the pilot | Must | Draft | REQ-011, CTX-009 |
-| NFR-005 | Speed of the summary service | 95% of summary requests are answered within 1 second | load test at the expected call rate (OPEN-009, OPEN-012) | Should | Draft | REQ-010, CTX-011 |
+| NFR-004 | Freshness of employee data | A change made in HR's legacy systems is in the application by 07:00 the next working day | integration test with a dated change; the feed's run log in the pilot | Must | Approved | REQ-011, CTX-009 |
+| NFR-005 | Speed of the summary service | 95% of summary requests are answered within 1 second | load test at the expected call rate (OPEN-009, OPEN-012) | Should | Approved | REQ-010, CTX-011 |
 
 ## Requests
 

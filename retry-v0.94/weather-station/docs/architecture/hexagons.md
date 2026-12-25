@@ -2,7 +2,7 @@
 uid: 01a2abd7-e0c2-77d7-bad7-c3d9f4bf280f
 type: architecture
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Hexagons: one per bounded context

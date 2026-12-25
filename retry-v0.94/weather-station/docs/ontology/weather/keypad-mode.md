@@ -2,7 +2,7 @@
 name: KeypadMode
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "What the keypad's keys mean right now: normal, looking up an extreme, calibrating, setting the clock or choosing units."
 aliases: [mode]
 not_to_be_confused_with:

@@ -2,7 +2,7 @@
 name: StationSettings
 context: weather
 type: aggregate-root
-status: draft
+status: approved
 life_out: [make, remove]
 definition: "The station's choices that outlive a power cut: the chosen Units."
 aliases: [settings]

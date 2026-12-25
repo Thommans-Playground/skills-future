@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-004]
 realises: [FR-009, FR-013]
-status: draft
+status: approved
 ---
 
 # UC-004: Calibrate a sensor
@@ -150,3 +150,4 @@ In [UC-004.feature](UC-004.feature).
 | 2026-12-25 | Can someone find or list Sensors by their Calibration? | no | assumed, not asked: no view needed |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-004 first? | yes | assumed: no (no one could run or pay for it in this trial) |
 | 2026-12-25 | Approve UC-004? | yes | not asked: no one could answer; left as draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

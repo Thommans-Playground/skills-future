@@ -2,7 +2,7 @@
 id: RULE-001
 name: A calibration corrects every reading
 context: weather
-status: draft
+status: approved
 statement: "Every Reading from a Sensor with a Calibration equals its raw value plus the Calibration offset; a Sensor with none gives its raw value."
 applies_to: [Sensor, Calibration, Reading]
 satisfies: [FR-009, FR-015]

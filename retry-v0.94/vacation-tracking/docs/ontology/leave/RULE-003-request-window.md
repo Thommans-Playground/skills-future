@@ -2,7 +2,7 @@
 id: RULE-003
 name: Request window
 context: leave
-status: draft
+status: approved
 statement: "A request is refused when any of its days is more than eighteen months after today or before the first day of the previous calendar year."
 applies_to: [LeaveRequest, LeavePeriod]
 satisfies: [FR-008, FR-009]

@@ -2,7 +2,7 @@
 name: Site
 context: staff
 type: value-object
-status: draft
+status: approved
 definition: "A company location, by its HR code and name; it decides which site LeavePolicy applies to an employee."
 aliases: [location, office]
 relations: []

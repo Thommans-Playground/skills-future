@@ -2,7 +2,7 @@
 id: RULE-006
 name: Award within limits
 context: leave
-status: draft
+status: approved
 statement: "A manager's award is refused when it would take the personal time they have awarded to that employee in the year above the award limit in the LeavePolicy, or when the employee is not one they approve for."
 applies_to: [BalanceEntry, LeaveBalance, LeavePolicy]
 satisfies: [FR-019]

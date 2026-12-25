@@ -2,7 +2,7 @@
 id: RULE-002
 name: A failed sensor gives a missing value, and so does all that depends on it
 context: weather
-status: draft
+status: approved
 statement: "A Reading with no value, or a value outside its Sensor's possible range, is missing; every derived value that needs a missing Reading is missing too."
 applies_to: [Sensor, Reading, WeatherCalculator, WeatherReport]
 satisfies: [FR-012, FR-014]

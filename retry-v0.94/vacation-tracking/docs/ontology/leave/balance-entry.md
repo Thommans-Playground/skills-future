@@ -3,7 +3,7 @@ name: BalanceEntry
 context: leave
 type: entity
 aggregate: LeaveBalance
-status: draft
+status: approved
 definition: "One change to a balance that is not a request: an HR adjustment or a manager's award, with its days and reason."
 aliases: [adjustment, award]
 relations:

@@ -2,7 +2,7 @@
 name: LeaveRequestStatusChanged
 context: leave
 type: domain-event
-status: draft
+status: approved
 definition: "A LeaveRequest moved to a new status; published as leave-request.status-changed."
 aliases: []
 relations:

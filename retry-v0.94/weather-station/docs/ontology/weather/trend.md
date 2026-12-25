@@ -2,7 +2,7 @@
 name: Trend
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "Whether temperature or pressure is rising, steady or falling over the previous 3 hours."
 aliases: [tendency]
 not_to_be_confused_with: []

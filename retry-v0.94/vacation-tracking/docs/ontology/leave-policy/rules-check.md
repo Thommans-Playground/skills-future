@@ -2,7 +2,7 @@
 name: RulesCheck
 context: leave-policy
 type: domain-service
-status: draft
+status: approved
 definition: "Judges one LeaveRequest against the rules in force for the employee's site and the leave type on the day it is submitted, and returns every RuleBreach found."
 aliases: [rule engine, policy check]
 relations:

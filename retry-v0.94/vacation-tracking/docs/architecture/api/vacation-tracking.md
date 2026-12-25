@@ -4,7 +4,7 @@ type: architecture
 service: vacation-tracking
 contract: not written yet; the OpenAPI file comes with the service scaffold
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Vacation tracking: endpoints and errors

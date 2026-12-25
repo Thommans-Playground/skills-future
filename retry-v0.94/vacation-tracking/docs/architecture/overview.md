@@ -2,7 +2,7 @@
 uid: 01a2abd3-8ff0-7b3d-ab76-8cba37631a6f
 type: architecture
 updated: 2026-12-25
-status: draft
+status: approved
 system: vacation-tracking
 release: none yet
 ---

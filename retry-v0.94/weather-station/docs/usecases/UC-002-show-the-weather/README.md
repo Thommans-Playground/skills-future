@@ -12,7 +12,7 @@ extends: UC-001
 needs: [UC-001]
 requirement: [REQ-001, REQ-002]
 realises: [FR-002, FR-003, FR-004, FR-005, FR-007, FR-012, NFR-001, NFR-003]
-status: draft
+status: approved
 ---
 
 # UC-002: Show the weather
@@ -130,3 +130,4 @@ No state changes here: this use case has no state diagram.
 | 2026-12-25 | Trend threshold for the criteria? | 1 °C and 1 hPa over 3 hours | assumed, not asked: as recommended (OPEN-003) |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-002 first? | yes | assumed: no (no one could run or pay for it in this trial) |
 | 2026-12-25 | Approve UC-002? | yes | not asked: no one could answer; left as draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

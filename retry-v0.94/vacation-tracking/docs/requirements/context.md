@@ -1,6 +1,6 @@
 ---
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # System context

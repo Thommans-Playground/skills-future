@@ -12,7 +12,7 @@ extends:
 needs: []
 requirement: [REQ-011, REQ-015]
 realises: [FR-023, FR-024, FR-004, FR-021, NFR-004, NFR-010]
-status: draft
+status: approved
 ---
 
 # UC-009: Take in employee changes from HR
@@ -151,3 +151,4 @@ In [UC-009.feature](UC-009.feature).
 | 2026-12-25 | A joiner's first-year entitlement: whole or pro rata? | the yearly entitlement rule decides; pro rata is a rule value HR sets | assumed, not asked: the rule decides |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-009 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-009? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

@@ -2,7 +2,7 @@
 name: CompanyEmail
 context: leave
 type: external-system
-status: draft
+status: approved
 definition: "The company's e-mail service, reached through the existing middleware, which delivers the application's e-mails."
 aliases: [mail server]
 relations:

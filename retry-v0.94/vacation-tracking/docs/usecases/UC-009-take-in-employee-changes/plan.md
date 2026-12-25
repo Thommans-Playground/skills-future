@@ -1,6 +1,6 @@
 # Plan: UC-009 Take in employee changes from HR
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-009-take-in-employee-changes` (lower case), made once the plan is approved.
 **Proves:** AC-009-01, AC-009-02, AC-009-03, AC-009-04, AC-009-05, AC-009-06, AC-009-07, AC-009-08, AC-009-09, AC-009-10, AC-009-11 (from [UC-009.feature](UC-009.feature))
 
@@ -297,7 +297,7 @@ Nobody could be asked in this run; each answer is the recommendation, assumed.
 | 2026-12-25 | Until the legacy format is known (OPEN-003), plan the HR feed on a fake that gives staff records? | yes | assumed, not asked: yes |
 | 2026-12-25 | The adapters are not chosen (OPEN-013): stop before them and plan on in-memory adapters? | yes; `/vbench:adr` for each, later | assumed, not asked: yes, adapters left to a later plan |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-009 on this plan? | no, nobody can answer this run | assumed, not asked: no |
-| 2026-12-25 | Approve this plan? | yes | not asked: left proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

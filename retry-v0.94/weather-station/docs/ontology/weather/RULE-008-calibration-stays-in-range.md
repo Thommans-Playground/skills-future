@@ -2,7 +2,7 @@
 id: RULE-008
 name: A calibration may not push a reading out of its range
 context: weather
-status: draft
+status: approved
 statement: "A Calibration is accepted only when the reference value entered is inside its Sensor's possible range."
 applies_to: [Sensor, Calibration]
 satisfies: [FR-009]

@@ -1,6 +1,6 @@
 # Plan: UC-010 Give a leave summary
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-010-give-leave-summary` (lower case), made once the plan is approved.
 **Proves:** AC-010-01, AC-010-02, AC-010-03, AC-010-04, AC-010-05, AC-010-06 (from [UC-010.feature](UC-010.feature))
 
@@ -236,7 +236,7 @@ Nobody could be asked in this run; each answer is the recommendation, assumed.
 |---|---|---|---|
 | 2026-12-25 | The adapters are not chosen (OPEN-013): stop before them and plan on in-memory adapters? | yes; `/vbench:adr` for each, later | assumed, not asked: yes, adapters left to a later plan |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-010 on this plan? | no, nobody can answer this run | assumed, not asked: no |
-| 2026-12-25 | Approve this plan? | yes | not asked: left proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-010]
 realises: [FR-025, NFR-005, NFR-013]
-status: draft
+status: approved
 ---
 
 # UC-010: Give a leave summary
@@ -125,3 +125,4 @@ In [UC-010.feature](UC-010.feature).
 | 2026-12-25 | Include waiting requests in the summary? | no, approved leave only (FR-025) | assumed, not asked: no |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-010 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-010? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

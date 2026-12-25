@@ -1,6 +1,6 @@
 # Plan: UC-005 Set the time and date
 
-**Status:** proposed. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
+**Status:** approved. (proposed, approved, building, done: `build-plan` sets approved, `tdd` sets building and done)
 **Branch:** `feat/uc-005-set-the-time-and-date` (lower case), made once the plan is approved.
 **Proves:** AC-005-01, AC-005-02, AC-005-03, AC-005-04 (from [UC-005.feature](UC-005.feature))
 
@@ -262,7 +262,7 @@ None yet: no research was approved for this trial, so no source was opened.
 |---|---|---|---|
 | 2026-12-25 | Build the adapters whose technology is still open? | no: block them and offer /vbench:adr | assumed: block them |
 | 2026-12-25 | Gate 2: run /vbench:review-usecase UC-005 on this plan? | yes | assumed: no (no one could run or pay for it in this trial) |
-| 2026-12-25 | Approve this plan? | yes | not asked: no one could answer; left as proposed |
+| 2026-12-25 | Approve this plan? | yes | yes (the user, 2026-12-25) |
 
 ## Log
 

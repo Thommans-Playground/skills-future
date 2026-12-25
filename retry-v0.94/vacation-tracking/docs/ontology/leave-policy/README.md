@@ -1,7 +1,7 @@
 ---
 context: leave-policy
 kind: core
-status: draft
+status: approved
 ---
 
 # Leave policy

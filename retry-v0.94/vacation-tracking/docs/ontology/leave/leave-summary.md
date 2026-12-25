@@ -2,7 +2,7 @@
 name: LeaveSummary
 context: leave
 type: value-object
-status: draft
+status: approved
 definition: "What another internal system is given about one employee: their balance of each leave type and their approved leave in the window."
 aliases: [summary]
 relations:

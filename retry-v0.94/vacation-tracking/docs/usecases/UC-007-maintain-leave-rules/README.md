@@ -12,7 +12,7 @@ extends:
 needs: []
 requirement: [REQ-006, REQ-009]
 realises: [FR-020, FR-021, NFR-007]
-status: draft
+status: approved
 ---
 
 # UC-007: Maintain the leave rules
@@ -150,3 +150,4 @@ In [UC-007.feature](UC-007.feature).
 | 2026-12-25 | Find by what you set: list rules by scope and state? | yes | assumed, not asked: yes, AC-007-01 |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-007 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-007? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

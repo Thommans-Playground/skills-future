@@ -2,7 +2,7 @@
 name: LeaveRequest
 context: leave
 type: aggregate-root
-status: draft
+status: approved
 definition: "An employee's ask for one LeaveType over one LeavePeriod, with its rules result, the manager's decision and its status."
 aliases: [request, leave application]
 not_to_be_confused_with:

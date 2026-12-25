@@ -2,7 +2,7 @@
 id: RULE-002
 name: No overlap
 context: leave
-status: draft
+status: approved
 statement: "A request is refused when any of its days falls on a day already covered by one of the employee's own Pending or Approved requests."
 applies_to: [LeaveRequest]
 satisfies: [FR-002, FR-003]

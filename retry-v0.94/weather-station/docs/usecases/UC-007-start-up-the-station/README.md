@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-008, REQ-009]
 realises: [FR-013, FR-014]
-status: draft
+status: approved
 ---
 
 # UC-007: Start up the station
@@ -126,3 +126,4 @@ In [UC-007.feature](UC-007.feature).
 | 2026-12-25 | Who starts and stops the station? | the power; no one else | assumed, not asked: as recommended (CTX-011) |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-007 first? | yes | assumed: no (no one could run or pay for it in this trial) |
 | 2026-12-25 | Approve UC-007? | yes | not asked: no one could answer; left as draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

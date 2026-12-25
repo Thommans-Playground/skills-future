@@ -2,7 +2,7 @@
 name: MeasurementKind
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "What is measured or derived: temperature, pressure, humidity, wind speed, wind direction, wind chill, dew point, temperature trend or pressure trend."
 aliases: [measurement, observed property]
 not_to_be_confused_with:

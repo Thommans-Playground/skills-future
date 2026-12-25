@@ -2,7 +2,7 @@
 id: RULE-005
 name: Override with a reason, never one's own
 context: leave
-status: draft
+status: approved
 statement: "Only an HR clerk or a system administrator may override, only a RuleRefused request, only with a reason of at least 10 characters, and never their own request."
 applies_to: [LeaveRequest, Override]
 satisfies: [FR-018, FR-021, NFR-007]

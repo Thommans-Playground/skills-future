@@ -12,7 +12,7 @@ extends: UC-007
 needs: []
 requirement: [REQ-001, REQ-002, REQ-007, REQ-008]
 realises: [FR-001, FR-006, FR-012, FR-013, NFR-002, NFR-005]
-status: draft
+status: approved
 ---
 
 # UC-001: Sample the sensors
@@ -145,3 +145,4 @@ In [UC-001.feature](UC-001.feature).
 | 2026-12-25 | What else runs at the same time? | everything on one tick, one job at a time | assumed, not asked: the tick schedule mechanism |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-001 first? | yes | assumed: no (no one could run or pay for it in this trial) |
 | 2026-12-25 | Approve UC-001? | yes | not asked: no one could answer; left as draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

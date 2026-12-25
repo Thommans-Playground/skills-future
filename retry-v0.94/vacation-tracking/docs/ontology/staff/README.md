@@ -1,7 +1,7 @@
 ---
 context: staff
 kind: supporting
-status: draft
+status: approved
 ---
 
 # Staff

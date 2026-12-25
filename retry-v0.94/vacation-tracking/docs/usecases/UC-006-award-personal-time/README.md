@@ -12,7 +12,7 @@ extends:
 needs: [UC-009]
 requirement: [REQ-008, REQ-009]
 realises: [FR-019, FR-021, NFR-007]
-status: draft
+status: approved
 ---
 
 # UC-006: Award personal time
@@ -136,3 +136,4 @@ In [UC-006.feature](UC-006.feature).
 | 2026-12-25 | Examples under REQ-008: an award of 1 day, an award past the limit? | adopt both | assumed, not asked: adopt, AC-006-01 and AC-006-03 |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-006 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-006? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

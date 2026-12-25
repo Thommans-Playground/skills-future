@@ -1,3 +1,8 @@
+---
+uid: 01a2abef-b55c-7181-9cf0-3ed4b1f6a15d
+type: review
+---
+
 # Retry on v0.94.0 compared with the book's chapter 12
 
 A blind run: a fresh agent ran VBench v0.94.0's Plan from the brief alone, without the book, the answer key or the
@@ -9,8 +14,8 @@ author, not VBench. Everything is still draft: nothing here is approved.
 
 | # | Item (short) | First | Retry | Why it moved |
 |---|---|---|---|---|
-| 1 | Four actors incl. System Admin | ½ | 1 | who runs it (FR-137): system administrators run the application |
-| 2 | Manager is an Employee | ½ | 1 | roles (FR-139): every manager and HR clerk is also an employee |
+| 1 | Four actors incl. System Admin | ½ | 1 | who runs it: system administrators run the application |
+| 2 | Manager is an Employee | ½ | 1 | roles: every manager and HR clerk is also an employee |
 | 3 | Two roles, two logins | 0 | ½ | roles: one person may hold two roles, never acting on their own request |
 | 7 | Hours, title, calendar | 0 | ½ | whole or half days |
 | 10 | Refusal needs a reason | 1 | ½ | the retry made the manager's comment optional |

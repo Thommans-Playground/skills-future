@@ -2,7 +2,7 @@
 name: RuleBreach
 context: leave-policy
 type: value-object
-status: draft
+status: approved
 definition: "One rule a request breaks: which rule, and the plain words that tell the employee why."
 aliases: [refusal reason]
 relations:

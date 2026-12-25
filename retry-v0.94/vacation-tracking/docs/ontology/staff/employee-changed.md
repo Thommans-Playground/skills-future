@@ -2,7 +2,7 @@
 name: EmployeeChanged
 context: staff
 type: domain-event
-status: draft
+status: approved
 definition: "An employee joined or left, or their site or approving manager changed, in HR's records; published as employee.changed."
 aliases: []
 relations:

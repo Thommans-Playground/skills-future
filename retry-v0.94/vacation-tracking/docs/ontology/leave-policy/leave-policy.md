@@ -2,7 +2,7 @@
 name: LeavePolicy
 context: leave-policy
 type: aggregate-root
-status: draft
+status: approved
 definition: "The leave rules of the whole company or of one site, kept by HR, each rule with the date it takes effect."
 aliases: [policy, site policy]
 relations:

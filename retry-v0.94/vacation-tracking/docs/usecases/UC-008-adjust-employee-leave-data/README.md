@@ -12,7 +12,7 @@ extends:
 needs: [UC-009]
 requirement: [REQ-006, REQ-003, REQ-009]
 realises: [FR-016, FR-017, FR-021, NFR-007]
-status: draft
+status: approved
 ---
 
 # UC-008: Adjust an employee's leave data
@@ -140,3 +140,4 @@ In [UC-008.feature](UC-008.feature).
 | 2026-12-25 | Find by what you set: find employees by name or number? | yes | assumed, not asked: yes, AC-008-01 |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-008 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-008? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

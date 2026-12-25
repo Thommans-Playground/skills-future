@@ -15,29 +15,29 @@ flowchart LR
 
 | ID | The system shall … | Priority | Status | From |
 |---|---|---|---|---|
-| FR-001 | The system shall let an employee ask for leave of one leave type (vacation, sick leave or personal time) for a period of whole or half days. | Must | Draft | REQ-001 |
-| FR-002 | When an employee submits a leave request, the system shall check it against the leave rules for the employee's site and the leave type. | Must | Draft | REQ-002, CTX-002 |
-| FR-003 | If the leave rules refuse a request, then the system shall tell the employee, in plain words, each rule the request breaks. | Must | Draft | REQ-002, REQ-012 |
-| FR-004 | When the leave rules accept a request from an employee who needs approval, the system shall put it before the employee's approving manager. | Must | Draft | REQ-003 |
-| FR-005 | When the leave rules accept a request from an employee who needs no approval, the system shall approve it at once. | Must | Draft | REQ-003 |
-| FR-006 | The system shall show a manager the requests waiting for their decision. | Must | Draft | REQ-003 |
-| FR-007 | The system shall let the approving manager approve or refuse a waiting request, with an optional comment. | Must | Draft | REQ-003 |
-| FR-008 | If a request includes a day more than eighteen months after today, then the system shall refuse it. | Must | Draft | REQ-004 |
-| FR-009 | The system shall show an employee their own requests, with their status, from the first day of the previous calendar year onwards. | Must | Draft | REQ-004 |
-| FR-010 | The system shall show an employee their balance of each leave type. | Must | Draft | REQ-001 |
-| FR-011 | The system shall let an employee withdraw their own request while it waits for a decision. | Must | Draft | REQ-013 |
-| FR-012 | The system shall let an employee cancel their own approved request before its first day. | Must | Draft | REQ-013 |
-| FR-013 | When a request starts waiting for a manager, the system shall e-mail that manager a link to decide it. | Must | Draft | REQ-005, CTX-010 |
-| FR-014 | When a request's status changes, the system shall e-mail the employee the new status. | Must | Draft | REQ-005, CTX-010 |
-| FR-015 | If a request has waited for its manager for two working days, then the system shall remind the manager by e-mail, once each working day. | Could | Draft | REQ-014 |
+| FR-001 | The system shall let an employee ask for leave of one leave type (vacation, sick leave or personal time) for a period of whole or half days. | Must | Approved | REQ-001 |
+| FR-002 | When an employee submits a leave request, the system shall check it against the leave rules for the employee's site and the leave type. | Must | Approved | REQ-002, CTX-002 |
+| FR-003 | If the leave rules refuse a request, then the system shall tell the employee, in plain words, each rule the request breaks. | Must | Approved | REQ-002, REQ-012 |
+| FR-004 | When the leave rules accept a request from an employee who needs approval, the system shall put it before the employee's approving manager. | Must | Approved | REQ-003 |
+| FR-005 | When the leave rules accept a request from an employee who needs no approval, the system shall approve it at once. | Must | Approved | REQ-003 |
+| FR-006 | The system shall show a manager the requests waiting for their decision. | Must | Approved | REQ-003 |
+| FR-007 | The system shall let the approving manager approve or refuse a waiting request, with an optional comment. | Must | Approved | REQ-003 |
+| FR-008 | If a request includes a day more than eighteen months after today, then the system shall refuse it. | Must | Approved | REQ-004 |
+| FR-009 | The system shall show an employee their own requests, with their status, from the first day of the previous calendar year onwards. | Must | Approved | REQ-004 |
+| FR-010 | The system shall show an employee their balance of each leave type. | Must | Approved | REQ-001 |
+| FR-011 | The system shall let an employee withdraw their own request while it waits for a decision. | Must | Approved | REQ-013 |
+| FR-012 | The system shall let an employee cancel their own approved request before its first day. | Must | Approved | REQ-013 |
+| FR-013 | When a request starts waiting for a manager, the system shall e-mail that manager a link to decide it. | Must | Approved | REQ-005, CTX-010 |
+| FR-014 | When a request's status changes, the system shall e-mail the employee the new status. | Must | Approved | REQ-005, CTX-010 |
+| FR-015 | If a request has waited for its manager for two working days, then the system shall remind the manager by e-mail, once each working day. | Could | Approved | REQ-014 |
 
 ## Non-functional requirements
 
 | ID | Quality | Fit criterion | How to check | Priority | Status | From |
 |---|---|---|---|---|---|---|
-| NFR-001 | Ease of use | At least 9 of 10 first-time employees submit a vacation request, unaided, within 3 minutes | usability test with 10 employees who have not seen the application | Must | Draft | REQ-012, CTX-001 |
-| NFR-002 | Speed of the rules check | 95% of submitted requests show the rules' result within 2 seconds | load test at the expected peak (OPEN-012) | Must | Draft | REQ-002, CTX-005 |
-| NFR-003 | E-mail promptness | 95% of approval and status e-mails are handed to the company e-mail service within 5 minutes of the change | read the activity log and the e-mail service's log in the pilot | Should | Draft | REQ-005, CTX-010 |
+| NFR-001 | Ease of use | At least 9 of 10 first-time employees submit a vacation request, unaided, within 3 minutes | usability test with 10 employees who have not seen the application | Must | Approved | REQ-012, CTX-001 |
+| NFR-002 | Speed of the rules check | 95% of submitted requests show the rules' result within 2 seconds | load test at the expected peak (OPEN-012) | Must | Approved | REQ-002, CTX-005 |
+| NFR-003 | E-mail promptness | 95% of approval and status e-mails are handed to the company e-mail service within 5 minutes of the change | read the activity log and the e-mail service's log in the pilot | Should | Approved | REQ-005, CTX-010 |
 
 ## Requests
 

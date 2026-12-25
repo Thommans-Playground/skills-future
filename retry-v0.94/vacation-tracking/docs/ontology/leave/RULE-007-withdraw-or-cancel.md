@@ -2,7 +2,7 @@
 id: RULE-007
 name: Withdraw while waiting, cancel before it starts
 context: leave
-status: draft
+status: approved
 statement: "Only the employee a request is for may take it back: withdraw it while it is Pending, or cancel it while it is Approved and today is before its first day."
 applies_to: [LeaveRequest]
 satisfies: [FR-011, FR-012]

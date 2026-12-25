@@ -17,13 +17,13 @@ flowchart LR
 
 | ID | The system shall … | Priority | Status | From |
 |---|---|---|---|---|
-| FR-016 | The system shall let an HR clerk adjust an employee's balance of a leave type, with a reason. | Must | Draft | REQ-006 |
-| FR-017 | The system shall let an HR clerk mark an employee as needing no manager approval, or remove the mark. | Must | Draft | REQ-003 |
-| FR-018 | The system shall let an HR clerk or a system administrator override the leave rules' refusal of a request, with a reason. | Should | Draft | REQ-007 |
-| FR-019 | The system shall let a manager award personal time to an employee they approve for, within the award limits in the leave rules. | Should | Draft | REQ-008 |
-| FR-020 | The system shall let an HR clerk change the leave rules of a site or of the whole company, taking effect for requests submitted from the date the change takes effect, without a software release. | Must | Draft | REQ-002, CTX-002 |
-| FR-021 | The system shall record in the activity log every change to a leave request, balance, award, rule, approval mark or override, with who made it, when, and the values before and after. | Must | Draft | REQ-009 |
-| FR-022 | The system shall let an HR clerk or a system administrator find activity log entries by employee, by request and by date range. | Must | Draft | REQ-009 |
+| FR-016 | The system shall let an HR clerk adjust an employee's balance of a leave type, with a reason. | Must | Approved | REQ-006 |
+| FR-017 | The system shall let an HR clerk mark an employee as needing no manager approval, or remove the mark. | Must | Approved | REQ-003 |
+| FR-018 | The system shall let an HR clerk or a system administrator override the leave rules' refusal of a request, with a reason. | Should | Approved | REQ-007 |
+| FR-019 | The system shall let a manager award personal time to an employee they approve for, within the award limits in the leave rules. | Should | Approved | REQ-008 |
+| FR-020 | The system shall let an HR clerk change the leave rules of a site or of the whole company, taking effect for requests submitted from the date the change takes effect, without a software release. | Must | Approved | REQ-002, CTX-002 |
+| FR-021 | The system shall record in the activity log every change to a leave request, balance, award, rule, approval mark or override, with who made it, when, and the values before and after. | Must | Approved | REQ-009 |
+| FR-022 | The system shall let an HR clerk or a system administrator find activity log entries by employee, by request and by date range. | Must | Approved | REQ-009 |
 
 ## Non-functional requirements
 

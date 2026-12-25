@@ -5,7 +5,7 @@ context: weather
 service: the station program
 database: the NonVolatileStore (medium not chosen: Choices still open)
 updated: 2026-12-25
-status: draft
+status: approved
 ---
 
 # Weather: data

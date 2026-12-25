@@ -2,7 +2,7 @@
 name: Extreme
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "The highest or lowest value of one primary MeasurementKind in the window, with the time it happened."
 aliases: [high, low]
 not_to_be_confused_with: []

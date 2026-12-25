@@ -2,7 +2,7 @@
 name: Clock
 context: weather
 type: external-system
-status: draft
+status: approved
 definition: "The hardware clock that gives the time and date."
 aliases: []
 not_to_be_confused_with: []

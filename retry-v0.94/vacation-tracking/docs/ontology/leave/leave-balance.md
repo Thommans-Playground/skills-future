@@ -2,7 +2,7 @@
 name: LeaveBalance
 context: leave
 type: aggregate-root
-status: draft
+status: approved
 definition: "How much of one LeaveType an employee has in one leave year: the policy's entitlement plus HR adjustments and manager awards, less the days of their Pending and Approved requests."
 aliases: [balance, quota, allowance]
 not_to_be_confused_with:

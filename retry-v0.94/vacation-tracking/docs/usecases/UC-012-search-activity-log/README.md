@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-009]
 realises: [FR-022, NFR-008, NFR-007, NFR-013]
-status: draft
+status: approved
 ---
 
 # UC-012: Search the activity log
@@ -128,3 +128,4 @@ In [UC-012.feature](UC-012.feature).
 | 2026-12-25 | Export the log? | no: not asked for | assumed, not asked: no, left out |
 | 2026-12-25 | Gate 1: run /vbench:review-usecase UC-012 first? | no, nobody can answer this run | assumed, not asked: no |
 | 2026-12-25 | Approve UC-012? | yes | not asked: left draft |
+| 2026-12-25 | Approve this use case? | yes | yes (the user, 2026-12-25) |

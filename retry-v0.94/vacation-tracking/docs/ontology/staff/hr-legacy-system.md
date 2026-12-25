@@ -2,7 +2,7 @@
 name: HrLegacySystem
 context: staff
 type: external-system
-status: draft
+status: approved
 definition: "HR's existing systems, which hold employee information and its changes and give them to this application."
 aliases: [HR system, legacy HR]
 relations:
