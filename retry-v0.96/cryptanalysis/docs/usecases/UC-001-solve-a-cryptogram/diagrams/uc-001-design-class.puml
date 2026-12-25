@@ -1,0 +1,90 @@
+@startuml uc-001-design-class
+' Design class (reference/ooad.md).
+title UC-001 Solve a cryptogram: ports and adapters (design) (draft)
+
+package "solving core" {
+  class "SolveCryptogramService" as S <<application>> {
+    - limit : integer
+    --
+    + solve(ciphertext : Ciphertext, hints : Hint[]) : SolveResult
+  }
+  class "Cryptogram" as CR <<domain>> {
+    - ciphertext : Ciphertext
+    - hints : Hint[]
+    - assumptions : Assumption[]
+    - conclusions : Conclusion[]
+    - key : Key
+    - state : CryptogramState
+    --
+    + open(ciphertext : Ciphertext, hints : Hint[]) : Cryptogram
+    + view() : CryptogramView
+    + assume(s : Substitution, heuristic : string, restsOn : Belief[]) : Assumption
+    + conclude(s : Substitution, heuristic : string, restsOn : Belief[]) : Conclusion
+    + retract(a : Assumption, because : string) : Belief[]
+    + latestAssumption() : Assumption
+    + latestAssumptionOf(c : Contradiction) : Assumption
+    + isFullyKeyed() : boolean
+    + plaintext() : Plaintext
+    + end(state : CryptogramState) : void
+  }
+  class "Key" as K <<domain>> {
+    - pairs : Substitution[]
+    --
+    + with(s : Substitution) : Key
+    + without(s : Substitution[]) : Key
+  }
+  class "Assumption" as A <<domain>> {
+    - order : integer
+    - substitution : Substitution
+    - suggestedBy : string
+    - restsOn : Belief[]
+    - state : InForce | Retracted
+  }
+  class "Conclusion" as C <<domain>> {
+    - substitution : Substitution
+    - drawnBy : string
+    - restsOn : Assumption[]
+    - state : InForce | Retracted
+  }
+  class "Reasoner" as R <<domain>> {
+    --
+    + decide(cr : Cryptogram, suggestions : Suggestion[], conclusions : Conclusion[], contradictions : Contradiction[], allWordsKnown : boolean) : Step
+  }
+}
+
+interface "solving.Solve" as IP <<port>> {
+  + solve(ciphertext : Ciphertext, hints : Hint[]) : SolveResult
+}
+interface "solving.Knowledge" as OP <<port>> {
+  + consider(view : CryptogramView) : Findings
+  + check(h : WordHypothesis, view : CryptogramView) : boolean
+  + allWordsKnown(view : CryptogramView) : boolean
+}
+
+class "cli/solve" as DA <<driving adapter>> {
+  + main(args : string[]) : exit code
+}
+class "knowledge/in_process" as DR <<driven adapter>> {
+  - consider : english_knowledge.Consider
+  --
+  + consider(view : CryptogramView) : Findings
+  + check(h : WordHypothesis, view : CryptogramView) : boolean
+  + allWordsKnown(view : CryptogramView) : boolean
+}
+class "english_knowledge.Consider" as EK <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> CR : uses
+S ..> R : uses
+S ..> OP : needs
+R ..> CR : works on
+CR *-- K
+CR *-- A
+CR *-- C
+DR ..|> OP : implements
+DR --> EK : talks to
+
+note bottom of DR : a plain call into the English knowledge hexagon, same process (shared kernel: no translation)
+note bottom of S : mechanisms: one solve at a time, refusals, ending a solve (limit set here, OPEN-001)
+@enduml

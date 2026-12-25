@@ -1,0 +1,11 @@
+@startuml uc-006-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-006 Take a track section out of service: how TrackSection moves (draft)
+
+state InService
+state OutOfService
+InService --> OutOfService : UC-006 step 2 take out
+OutOfService --> InService : UC-006 step 6 return
+note right of OutOfService : 2a: closing again is refused (AC-006-03)
+@enduml

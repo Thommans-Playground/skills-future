@@ -1,0 +1,85 @@
+' Colour and straight lines only: shapes, fonts and layout are PlantUML's own. Include with: !include _style.puml
+' Each colour has one meaning, in every diagram (plantuml.md, Colour). A word or a line style says it too.
+'   <<approved>>  agreed, not yet built: blue, prints «approved»
+'   <<implemented>> built: light green, prints «implemented»
+'   <<draft>>     written, not yet agreed: amber, prints «draft»
+'   <<proposed>>  not written or not built: white, dashed, prints «proposed»
+'   <<external>>  a system we do not own: grey, prints «external»
+'   a failure path: vermillion, numbered (2a)      an open question: `note ... #FFF4A8 : OPEN-003: ...`, yellow
+
+skinparam linetype polyline
+skinparam ArrowColor #444444
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BackgroundColor<<external>> #E4E4E4
+}
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BackgroundColor<<approved>> #D5E8F7
+  BorderColor<<approved>> #005A8C
+  BackgroundColor<<implemented>> #A5D6A7
+  BorderColor<<implemented>> #2E7D32
+  BackgroundColor<<draft>> #FCEBC5
+  BorderColor<<draft>> #8A5A00
+  BorderColor<<proposed>> #666666
+  BorderStyle<<proposed>> dashed
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BackgroundColor<<approved>> #D5E8F7
+  BorderColor<<approved>> #005A8C
+  BackgroundColor<<implemented>> #A5D6A7
+  BorderColor<<implemented>> #2E7D32
+  BackgroundColor<<draft>> #FCEBC5
+  BorderColor<<draft>> #8A5A00
+  BorderColor<<proposed>> #666666
+  BorderStyle<<proposed>> dashed
+  BorderThickness<<core>> 2
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #666666
+}
+skinparam cloud {
+  BackgroundColor<<external>> #E4E4E4
+}
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam participant {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BackgroundColor<<external>> #E4E4E4
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BackgroundColor<<approved>> #D5E8F7
+  BorderColor<<approved>> #005A8C
+  BackgroundColor<<draft>> #FCEBC5
+  BorderColor<<draft>> #8A5A00
+  BackgroundColor<<implemented>> #A5D6A7
+  BorderColor<<implemented>> #2E7D32
+  BorderColor<<proposed>> #666666
+  BackgroundColor<<external>> #E4E4E4
+}
+' skinparam cannot dash a class border; a style block can.
+<style>
+classDiagram {
+  .proposed {
+    LineStyle 5
+  }
+}
+</style>
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #7A6400
+}
+
+hide <<core>> stereotype
+hide empty members

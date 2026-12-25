@@ -1,0 +1,87 @@
+@startuml uc-003-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-003 Warn users of an untrustworthy signal: design sequence (draft)
+
+actor "Monitoring station" as A
+participant "StationDataAdapter" as DA <<driving adapter>>
+participant "MonitorSignal" as IP <<port>>
+participant "MonitorSignalService" as S <<application>>
+participant "IntegrityAlert" as D0 <<domain>>
+participant "SignalObservation" as D1 <<domain>>
+participant "IntegrityThreshold" as D2 <<domain>>
+participant "BroadcastMessages" as OP0 <<port>>
+participant "HealthFlag" as OP1 <<port>>
+participant "IntegrityAlerts" as OP2 <<port>>
+participant "EventPublisher" as OP3 <<port>>
+participant "AlertSink" as OP4 <<port>>
+participant "AuditTrail" as OP5 <<port>>
+participant "IcdMessageReader" as DR0 <<driven adapter>>
+participant "HealthFlagClient" as DR1 <<driven adapter>>
+participant "AlertStore" as DR2 <<driven adapter>>
+participant "BrokerPublisher" as DR3 <<driven adapter>>
+participant "OperationsAlertClient" as DR4 <<driven adapter>>
+participant "OperationsAuditClient" as DR5 <<driven adapter>>
+
+A -> DA : 1. observation
+activate DA
+DA -> IP : observe(observation)
+IP -> S : observe(observation)
+activate S
+S -> OP0 : current(satellite)
+OP0 -> DR0 : current(satellite)
+activate DR0
+DR0 --> S : message
+deactivate DR0
+S -> D2 : exceededBy(observation)
+D2 --> S : true
+S -> D0 : 2. raise(observation, threshold)
+D0 --> S : Raised
+S -> OP2 : save(alert)
+OP2 -> DR2 : save(alert)
+activate DR2
+DR2 --> S : done
+deactivate DR2
+S -> OP1 : 3. setUnusable(satellite)
+OP1 -> DR1 : 3. setUnusable(satellite)
+activate DR1
+DR1 --> S : flag uploaded
+deactivate DR1
+S -> D0 : 4. markBroadcast()
+D0 --> S : Broadcast
+S -> OP3 : publish(alertRaised)
+OP3 -> DR3 : publish(alertRaised)
+activate DR3
+DR3 --> S : done
+deactivate DR3
+S -> OP4 : raise(satelliteUnusable)
+OP4 -> DR4 : raise(satelliteUnusable)
+activate DR4
+DR4 --> S : done
+deactivate DR4
+alt main scenario
+  S --> DA : done
+else 6a. breach again
+  S -> D0 : markBroadcast()
+  D0 --> S #pink : Broadcast
+else 7a or 7b. refused
+  S -> D0 : confirm(supervisor)
+  D0 --> S #pink : refused
+else 8. confirmed
+  S -> D0 : confirm(supervisor)
+  D0 --> S #pink : Cleared
+  S -> OP1 : setUsable(satellite)
+  OP1 -> DR1 : setUsable(satellite)
+  activate DR1
+  DR1 --> S : done
+  deactivate DR1
+  S -> OP5 : record(confirmation)
+  OP5 -> DR5 : record(confirmation)
+  activate DR5
+  DR5 --> S : done
+  deactivate DR5
+end
+S --> DA : alert handled
+deactivate S
+DA --> A : flag in the signal
+deactivate DA
+@enduml

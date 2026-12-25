@@ -1,0 +1,20 @@
+@startuml uc-008-robustness
+title UC-008 Adjust an employee's leave data: robustness (analysis) (draft)
+
+actor "HR clerk" as A
+boundary "Employee leave page" as B1
+control "Adjust leave data" as C1
+entity "LeaveBalance" as E1
+entity "Employee" as E2
+entity "ActivityLogEntry" as E3
+
+A -- B1
+B1 -- C1 : 1. findEmployeeLeave, 3. adjustBalance, 3a. setApprovalMark
+C1 -- E1 : add adjustment
+C1 -- E2 : set the mark
+C1 -- E3 : log
+
+note bottom of B1 : driving adapter web + inbound port leave.AdjustLeaveData
+note bottom of C1 : application service AdjustLeaveDataService (core)
+note bottom of E2 : changed through port leave.StaffDirectory (staff.SetApprovalMark)
+@enduml

@@ -1,0 +1,76 @@
+@startuml uc-015-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-015 Record a crew duty: ports and adapters (design) (draft)
+
+package "core" {
+  class "DutyService" as S <<application>> {
+    --
+    + signOn(staffId, trainIds) : CrewDuty
+    + signOff(dutyId) : CrewDuty
+    + correctDuty(dutyId, times, trainIds, reason) : CrewDuty
+    + showDuties(staffId, period) : list
+    + flagOpenDuties() : void
+  }
+  class "CrewDuty" as CD <<domain>> {
+    --
+    + signOn(staffId, trainIds, at, flags) : CrewDuty
+    + signOff(at) : void
+    + correct(times, trainIds, reason, by, at) : CrewDuty
+    + flagIfOpenPast(limit, now) : void
+  }
+}
+interface "payroll.Duty" as ID <<port>> {
+  + signOn(staffId, trainIds) : CrewDuty
+  + signOff(dutyId) : CrewDuty
+  + correctDuty(dutyId, times, trainIds, reason) : CrewDuty
+  + showDuties(staffId, period) : list
+}
+interface "payroll.DutyWatch" as IW <<port>> {
+  + flagOpenDuties() : void
+}
+interface "payroll.DutyStore" as OD <<port>> {
+  + openFor(staffId) : CrewDuty
+  + find(dutyId) : CrewDuty
+  + forPeriod(staffId, period) : list
+  + add(duty) : void
+  + save(duty) : void
+}
+interface "payroll.StaffStore" as OS <<port>> {
+  + find(staffId) : StaffMember
+}
+interface "tracking.Positions" as OT <<port>> {
+  + isTrainKnown(trainId) : yes or no
+}
+interface "operations.Log" as OL <<port>> {
+  + write(entry) : void
+}
+interface "Clock" as OK <<port>> {
+  + now() : time
+}
+class "console/crew" as DC <<driving adapter>>
+class "console/payroll" as DP <<driving adapter>>
+class "timer" as DTM <<driving adapter>>
+class "store" as DS <<driven adapter>>
+class "tracking-client" as DTC <<driven adapter>>
+class "log-client" as DL <<driven adapter>>
+class "gps-time" as DT <<driven adapter>>
+
+S ..|> ID : implements
+S ..|> IW : implements
+DC ..> ID : calls
+DP ..> ID : calls
+DTM ..> IW : calls
+S ..> CD : uses
+S ..> OD : needs
+DS ..|> OD : implements
+S ..> OS : needs
+DS ..|> OS : implements
+S ..> OT : needs
+DTC ..|> OT : implements
+S ..> OL : needs
+DL ..|> OL : implements
+S ..> OK : needs
+DT ..|> OK : implements
+note bottom of DTC : 200 ms timeout, at most 10 calls a second (NFR-019)
+note bottom of DS : technology not chosen: Choices still open on the hexagons page
+@enduml

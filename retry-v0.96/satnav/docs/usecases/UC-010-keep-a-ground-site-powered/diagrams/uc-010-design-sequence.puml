@@ -1,0 +1,89 @@
+@startuml uc-010-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-010 Keep a ground site powered: design sequence (draft)
+
+actor "Power monitor" as A
+participant "PowerMonitorAdapter" as DA <<driving adapter>>
+participant "KeepSitePowered" as IP <<port>>
+participant "KeepSitePoweredService" as S <<application>>
+participant "GroundSite" as D0 <<domain>>
+participant "PowerControl" as OP0 <<port>>
+participant "GroundSites" as OP1 <<port>>
+participant "Clock" as OP2 <<port>>
+participant "EventPublisher" as OP3 <<port>>
+participant "AlertSink" as OP4 <<port>>
+participant "SwitchgearAdapter" as DR0 <<driven adapter>>
+participant "GroundStore" as DR1 <<driven adapter>>
+participant "ClockAdapter" as DR2 <<driven adapter>>
+participant "BrokerPublisher" as DR3 <<driven adapter>>
+participant "OperationsAlertClient" as DR4 <<driven adapter>>
+participant "Site switchgear and generator" as X0 <<external>>
+
+A -> DA : 1. power fails
+activate DA
+DA -> IP : reportPowerLoss(site)
+IP -> S : reportPowerLoss(site)
+activate S
+S -> OP1 : find(site)
+OP1 -> DR1 : find(site)
+activate DR1
+DR1 --> S : GroundSite
+deactivate DR1
+S -> D0 : 3. powerLost()
+D0 --> S : switch to backup
+S -> OP0 : switchTo(site, backup)
+OP0 -> DR0 : switchTo(site, backup)
+activate DR0
+DR0 -> X0 : start generator; switch
+X0 --> DR0 : done
+DR0 --> S : on backup
+deactivate DR0
+S -> OP1 : save(site)
+OP1 -> DR1 : save(site)
+activate DR1
+DR1 --> S : done
+deactivate DR1
+S -> OP4 : raise(onBackup)
+OP4 -> DR4 : raise(onBackup)
+activate DR4
+DR4 --> S : done
+deactivate DR4
+S -> OP2 : 5. now()
+OP2 -> DR2 : 5. now()
+activate DR2
+DR2 --> S : time
+deactivate DR2
+S -> D0 : powerStable(since, now)
+D0 --> S : switch back
+S -> OP0 : switchTo(site, purchased)
+OP0 -> DR0 : switchTo(site, purchased)
+activate DR0
+DR0 -> X0 : switch; stop generator
+X0 --> DR0 : done
+DR0 --> S : on purchased
+deactivate DR0
+alt main scenario
+  S --> DA : done
+else 3a or 3c. fuel low or generator fails
+  S -> OP4 : raise(powerRisk)
+  OP4 -> DR4 : raise(powerRisk)
+  activate DR4
+  DR4 --> S : done
+  deactivate DR4
+else 3b. fuel exhausted
+  S -> OP3 : publish(faultDetected)
+  OP3 -> DR3 : publish(faultDetected)
+  activate DR3
+  DR3 --> S : done
+  deactivate DR3
+  S -> OP4 : raise(siteUnpowered)
+  OP4 -> DR4 : raise(siteUnpowered)
+  activate DR4
+  DR4 --> S : done
+  deactivate DR4
+end
+S --> DA : site supply
+deactivate S
+DA --> A : switch done
+deactivate DA
+@enduml

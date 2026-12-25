@@ -1,0 +1,41 @@
+@startuml uc-013-sequence
+!include ../../../diagrams/_style.puml
+title UC-013 Review leave for compliance (draft)
+
+actor "Compliance auditor" as A
+participant "Vacation tracking" as S
+
+A -> S : 1. employee number or name, site, dates
+activate S
+alt filters fit
+  alt matches
+    S --> A : 2. requests, newest first, 50 a page; sick leave as "absent" (2b)
+  else 2a. none
+    S --> A : No requests match.
+  end
+else #FBE3D6 1a. no filter
+  S -[#B34A00]-> A : Give an employee, a site or dates.
+else #FBE3D6 1b. range ends before it starts
+  S -[#B34A00]-> A : The range cannot end before it starts.
+else #FBE3D6 1c. unknown employee number
+  S -[#B34A00]-> A : No employee has that number.
+end
+deactivate S
+A -> S : 3. pick a request
+activate S
+alt a manager decided
+  S --> A : 4. request, rules broken, decision (who, when), override (who, role, when, why)
+else 4a. no approval needed
+  S --> A : 4. request; Approved at once: no approval needed.
+end
+deactivate S
+alt #FBE3D6 *c. the auditor tries any change
+  A -> S : approve, cancel, override, award, adjust, change a rule
+  activate S
+  S -[#B34A00]-> A : You cannot do this. (nothing changes)
+  deactivate S
+end
+legend right
+  |<#FBE3D6> failure path, numbered |
+endlegend
+@enduml

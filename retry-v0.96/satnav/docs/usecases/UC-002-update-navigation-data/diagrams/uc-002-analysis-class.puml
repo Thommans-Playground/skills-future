@@ -1,0 +1,50 @@
+@startuml uc-002-analysis-class
+title UC-002 Update the navigation data on the satellites: the words (analysis) (draft)
+
+entity "NavigationMessage" as W0 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + issueOfData : integer
+  + validFrom : time
+  + validUntil : time
+  + orbitClock : OrbitClockSolution
+  + systemTime : SystemTime
+}
+class "OrbitClockSolution" as W1 <<draft>> <<value-object>> <<(V,white)>> {
+  + satellite : Satellite
+  + epoch : time
+  + ephemeris : orbit
+  + clockBias : seconds
+  + clockDrift : seconds
+  + expectedError : metres
+}
+class "RangingMeasurement" as W2 <<draft>> <<value-object>> <<(V,white)>> {
+  + station : GroundEquipment
+  + satellite : Satellite
+  + time : time
+  + pseudorange : metres
+  + carrierPhase : cycles
+}
+class "SystemTime" as W3 <<draft>> <<value-object>> <<(V,white)>> {
+  + epoch : time
+  + offsetToUtc : seconds
+}
+entity "Satellite" as W4 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+class "TimeLaboratory" as W5 <<draft>> <<external-system>> {
+}
+class "NavigationMessageRejected" as W6 <<draft>> <<domain-event>> <<(V,white)>> {
+  + satellite : Satellite
+  + issueOfData : integer
+  + reason : text
+}
+
+W0 "1" *-- "1" W1 : carries
+W0 "1" *-- "1" W3 : carries
+W0 "1" ..> "1..*" W2 : is computed from
+W5 "1" --> "0..*" W3 : provides the reference for
+@enduml

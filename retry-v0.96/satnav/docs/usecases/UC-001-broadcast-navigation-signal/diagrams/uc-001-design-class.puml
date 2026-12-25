@@ -1,0 +1,77 @@
+@startuml uc-001-design-class
+title UC-001 Broadcast the navigation signal: ports and adapters (design) (draft)
+
+package "core" {
+  class "BroadcastSignalService" as S <<application>> {
+    --
+    + switchMessage(satellite, issueOfData) : void
+    + broadcastFrame(satellite) : Frame
+    + expireMessage(satellite, issueOfData) : void
+  }
+  class "NavigationMessage" as D0 <<domain>> {
+    - issueOfData : integer
+    - validUntil : time
+    - health : Health
+    - state : State
+    --
+    + switchIn() : void
+    + supersede() : void
+    + expire(now) : void
+    + frame(systemTime) : Frame
+  }
+}
+
+interface "BroadcastSignal" as IP <<port>> {
+  + switchMessage(satellite, issueOfData) : void
+  + broadcastFrame(satellite) : Frame
+  + expireMessage(satellite, issueOfData) : void
+}
+interface "NavigationMessages" as OP0 <<port>> {
+  + current(satellite) : NavigationMessage
+  + find(satellite, issueOfData) : NavigationMessage
+  + save(message) : void
+}
+interface "SignalTransmitter" as OP1 <<port>> {
+  + transmit(frame) : void
+}
+interface "Clock" as OP2 <<port>> {
+  + now() : time
+}
+interface "AlertSink" as OP3 <<port>> {
+  + raise(alert) : void
+}
+
+class "OnBoardScheduler" as DA <<driving adapter>> {
+  + tick(time) : void
+}
+class "OnBoardMessageStore" as DR0 <<driven adapter>> {
+  + current(satellite) : NavigationMessage
+  + find(satellite, issueOfData) : NavigationMessage
+  + save(message) : void
+}
+class "PayloadDriver" as DR1 <<driven adapter>> {
+  + transmit(frame) : void
+}
+class "OnBoardClock" as DR2 <<driven adapter>> {
+  + now() : time
+}
+class "TelemetryAlertRelay" as DR3 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "Navigation payload (hardware)" as X0 <<external>>
+class "Telemetry downlink" as X1 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+DR1 --> X0 : talks to
+DR3 --> X1 : talks to
+@enduml

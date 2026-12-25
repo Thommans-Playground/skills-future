@@ -1,0 +1,17 @@
+@startuml control-centre-states
+!include ../../../diagrams/_style.puml
+title ControlCentre lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+Prime -down-> Lost : UC-014 step 2 centre lost
+Standby -down-> TakingOver : UC-014 step 3 start takeover
+TakingOver -down-> Prime : UC-014 step 6 control confirmed
+Lost -down-> Standby : UC-014 6b restored and in step
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

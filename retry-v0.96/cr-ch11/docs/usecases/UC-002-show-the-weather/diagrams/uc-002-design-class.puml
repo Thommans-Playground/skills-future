@@ -1,0 +1,76 @@
+@startuml uc-002-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-002 Show the weather: ports and adapters (design) (draft)
+
+package "core" {
+  class "Schedule" as SC <<application>> {
+    --
+    + onTick() : void
+  }
+  class "ReportService" as RS <<application>> {
+    --
+    + refresh(now : datetime) : void
+  }
+  class "WeatherCalculator" as WC <<domain>> {
+    --
+    + windChill(temperature : Reading, windSpeed : Reading) : Value
+    + dewPoint(temperature : Reading, humidity : Reading) : Value
+    + trend(now : Reading, threeHoursAgo : Reading) : Trend
+  }
+  class "StationSettings" as ST <<domain>> {
+    - units : Units
+    --
+    + units() : Units
+  }
+  class "RainfallTotal" as RT <<domain>> {
+    --
+    + total() : Millimetres
+  }
+  class "WeatherReport" as WR <<domain>> {
+    - values : nine values, rainfall included
+    - time : datetime
+    --
+    + build(values : Values, units : Units, now : datetime) : WeatherReport
+  }
+}
+
+interface "weather.Tick" as TP <<port>> {
+  + onTick() : void
+}
+interface "weather.ClockPort" as CP <<port>> {
+  + now() : datetime
+}
+interface "weather.DisplayPort" as DP <<port>> {
+  + show(report : WeatherReport) : void
+}
+
+class "tick adapter" as TA <<driving adapter>> {
+  + onInterrupt() : void
+}
+class "clock adapter" as CA <<driven adapter>> {
+  + now() : datetime
+}
+class "LCD adapter" as LA <<driven adapter>> {
+  - lastShown : WeatherReport
+  --
+  + show(report : WeatherReport) : void
+}
+class "Clock" as CL <<external>>
+class "Display" as DI <<external>>
+
+SC ..|> TP : implements
+TA ..> TP : calls
+SC ..> RS : runs
+RS ..> CP : needs
+RS ..> RT : uses
+RS ..> WC : uses
+RS ..> ST : uses
+RS ..> WR : makes
+RS ..> DP : needs
+CA ..|> CP : implements
+LA ..|> DP : implements
+CA --> CL : talks to
+LA --> DI : talks to
+
+note bottom of LA : redraws only fields that changed; driver waits for an ADR (Choices still open)
+@enduml

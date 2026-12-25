@@ -1,0 +1,21 @@
+@startuml conflict-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Conflict lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Warned
+state Intervened
+state Cleared
+
+[*] -down-> Warned : UC-008 step 3 predict
+Warned -down-> Intervened : UC-008 5a braking point reached
+Warned -down-> Cleared : UC-008 step 5 clear
+Intervened -down-> Cleared : UC-008 step 5 clear
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

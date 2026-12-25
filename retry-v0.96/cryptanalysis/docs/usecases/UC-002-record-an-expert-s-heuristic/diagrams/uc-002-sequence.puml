@@ -1,0 +1,36 @@
+@startuml uc-002-sequence
+!include ../../../diagrams/_style.puml
+title UC-002 Record an expert's heuristic (draft)
+
+actor "Knowledge engineer" as KE
+actor "Expert solver" as EX
+participant "Cryptogram solver" as S
+
+EX -> KE : solves cryptograms aloud (recorded session)
+KE -> KE : 1. write the heuristic with its kind and source
+KE -> S : 2. list the heuristics
+activate S
+S -> S : 3. load and check the catalogue
+activate S
+deactivate S
+alt every heuristic has a source and a unique name
+  S --> KE : 3. one line per heuristic: name, kind, sources
+else #FBE3D6 3a. a heuristic names no source
+  S -[#B34A00]-> KE : "Heuristic <name> names no source."
+  note over S : does not start; no solve runs
+else #FBE3D6 3b. two heuristics share a name
+  S -[#B34A00]-> KE : "Two heuristics are named <name>."
+  note over S : does not start; no solve runs
+end
+deactivate S
+KE -> S : 4. solve a cryptogram (UC-001)
+activate S
+S --> KE : the plaintext or report, the record naming the new heuristic
+deactivate S
+
+note right of EX #FFF4A8 : OPEN-005: who the expert solvers are
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

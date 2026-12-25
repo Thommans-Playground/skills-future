@@ -1,0 +1,10 @@
+@startuml uc-014-state
+!include ../../../diagrams/_style.puml
+title UC-014 Take over control at the standby control centre: how ControlCentre moves (draft)
+
+Prime --> Lost : UC-014 step 2
+Standby --> TakingOver : UC-014 step 3
+TakingOver --> Prime : UC-014 step 6
+Lost --> Standby : UC-014 6b
+note right of Standby : 3b: refused while the other centre holds control (AC-014-07)
+@enduml

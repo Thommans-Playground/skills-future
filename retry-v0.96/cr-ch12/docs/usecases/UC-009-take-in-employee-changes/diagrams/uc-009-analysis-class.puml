@@ -1,0 +1,32 @@
+@startuml uc-009-analysis-class
+title UC-009 Take in employee changes from HR: the words (analysis) (draft)
+
+entity "Employee" as EM <<draft>> <<aggregate-root>> {
+  + number : text
+  + site : Site
+  + approvingManager : EmployeeId
+  + status : Active | Left
+}
+class "Site" as SI <<draft>> <<value-object>> <<(V,white)>>
+class "EmployeeChanged" as EC <<draft>> <<domain-event>> {
+  + changed : joined | site | approving manager | left
+}
+class "HrLegacySystem" as HR <<draft>> <<external>>
+entity "LeaveBalance" as LB <<draft>> <<aggregate-root>>
+entity "LeaveRequest" as LR <<draft>> <<aggregate-root>> {
+  + approver : EmployeeId
+  + status : Pending | Withdrawn
+}
+entity "ActivityLogEntry" as AL <<draft>> <<aggregate-root>>
+class "LeaveRequestStatusChanged" as EV <<draft>> <<domain-event>>
+
+HR ..> EM : is the source of
+EM --> SI : works at
+EM "0..*" --> "0..1" EM : is approved by
+EM ..> EC : publishes
+EC ..> LB : makes, for a joiner
+EC ..> LR : moves, for a new approver
+LR ..> EV : publishes
+AL ..> EM : records
+note bottom of EM : the site and manager must be known before a change is taken in
+@enduml

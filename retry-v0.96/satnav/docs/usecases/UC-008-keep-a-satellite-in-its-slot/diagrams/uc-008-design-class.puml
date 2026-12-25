@@ -1,0 +1,144 @@
+@startuml uc-008-design-class
+title UC-008 Keep a satellite in its orbital slot: ports and adapters (design) (draft)
+
+package "core" {
+  class "KeepStationService" as S <<application>> {
+    --
+    + predictDrift() : Satellite[]
+    + planManoeuvre(satellite) : Manoeuvre
+    + changeManoeuvre(manoeuvre, burnTime) : void
+    + approveManoeuvre(manoeuvre, approver) : void
+    + commandBurn(manoeuvre) : void
+    + confirmOrbit(manoeuvre) : void
+    + cancelManoeuvre(manoeuvre, reason) : void
+  }
+  class "Manoeuvre" as D0 <<domain>> {
+    - burnTime : time
+    - deltaV : number
+    - fuel : kg
+    - state : State
+    --
+    + plan(satellite, slot) : Manoeuvre
+    + approve(approver) : void
+    + start() : void
+    + complete(orbit) : void
+    + cancel(reason) : void
+  }
+  class "Satellite" as D1 <<domain>> {
+    - state : State
+    - controlMode : Mode
+    --
+    + markUnusable() : void
+    + restore() : void
+  }
+  class "OrbitalSlot" as D2 <<domain>> {
+    - tolerance : km
+    --
+    + contains(orbit) : boolean
+  }
+}
+
+interface "KeepStation" as IP <<port>> {
+  + predictDrift() : Satellite[]
+  + planManoeuvre(satellite) : Manoeuvre
+  + changeManoeuvre(manoeuvre, burnTime) : void
+  + approveManoeuvre(manoeuvre, approver) : void
+  + commandBurn(manoeuvre) : void
+  + confirmOrbit(manoeuvre) : void
+  + cancelManoeuvre(manoeuvre, reason) : void
+}
+interface "SatelliteLink" as OP0 <<port>> {
+  + command(satellite, telecommand) : Result
+  + track(satellite) : orbit
+}
+interface "HealthFlag" as OP1 <<port>> {
+  + setUnusable(satellite) : void
+  + setUsable(satellite) : void
+}
+interface "Manoeuvres" as OP2 <<port>> {
+  + save(manoeuvre) : void
+  + find(id) : Manoeuvre
+}
+interface "Satellites" as OP3 <<port>> {
+  + find(id) : Satellite
+  + save(satellite) : void
+}
+interface "EventPublisher" as OP4 <<port>> {
+  + publish(event) : void
+}
+interface "NoticePublisher" as OP5 <<port>> {
+  + publish(notice) : void
+  + change(notice) : void
+  + cancel(notice) : void
+  + listNotices() : ServiceNotice[]
+}
+interface "Clock" as OP6 <<port>> {
+  + now() : time
+}
+interface "AlertSink" as OP7 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP8 <<port>> {
+  + record(entry) : void
+}
+
+class "SatelliteConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "TelemetryCommandAdapter" as DR0 <<driven adapter>> {
+  + command(satellite, telecommand) : Result
+  + track(satellite) : orbit
+}
+class "HealthFlagClient" as DR1 <<driven adapter>> {
+  + setUnusable(satellite) : void
+  + setUsable(satellite) : void
+}
+class "ConstellationStore" as DR2 <<driven adapter>> {
+  + save(manoeuvre) : void
+  + find(id) : Manoeuvre
+}
+class "BrokerPublisher" as DR4 <<driven adapter>> {
+  + publish(event) : void
+}
+class "NoticeClient" as DR5 <<driven adapter>> {
+  + publish(notice) : void
+  + change(notice) : void
+  + cancel(notice) : void
+  + listNotices() : ServiceNotice[]
+}
+class "ClockAdapter" as DR6 <<driven adapter>> {
+  + now() : time
+}
+class "OperationsAlertClient" as DR7 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR8 <<driven adapter>> {
+  + record(entry) : void
+}
+class "Uplink station" as X0 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+S ..> D2 : uses
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR2 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+S ..> OP7 : needs
+DR7 ..|> OP7 : implements
+S ..> OP8 : needs
+DR8 ..|> OP8 : implements
+DR0 --> X0 : talks to
+@enduml

@@ -1,0 +1,68 @@
+@startuml uc-016-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-016 Pay staff for a pay period: design sequence (draft)
+
+actor "Payroll clerk" as ACT
+participant "console/payroll" as DC <<driving adapter>>
+participant "payroll.PayRuns" as IP <<port>>
+participant "PayRunService" as S <<application>>
+participant "HoursCalculator" as HC <<domain service>>
+participant "PayCalculator" as PC <<domain service>>
+participant "PayRun" as PR <<domain>>
+participant "payroll.DutyStore" as OD <<port>>
+participant "payroll.StaffStore" as OS <<port>>
+participant "payroll.PayRunStore" as OR <<port>>
+participant "payroll.Bank" as OB <<port>>
+participant "payroll.Payslips" as OP <<port>>
+participant "payroll.Events" as OE <<port>>
+participant "operations.Log" as OL <<port>>
+participant "bank-link" as DB <<driven adapter>>
+
+ACT -> DC : 1. start 1 to 14 March
+activate DC
+DC -> IP : startPayRun(period)
+IP -> S : startPayRun(period)
+activate S
+S -> OR : releasedFor(period)
+alt none released
+  S -> OS : allActive()
+  S -> OD : forPeriod(period)
+  S -> HC : split(duties, period)
+  HC --> S : WorkedHours per day and week
+  S -> PC : payslips(staff, hours)
+  PC --> S : payslips
+  S -> PR : calculate(period, payslips, flags)
+  S -> OR : 2. add(run)
+  S --> DC : Calculated, 3 flagged duties
+else #FBE3D6 1b
+  S --> DC : Refused(pay-run.already-released)
+end
+deactivate S
+ACT -> DC : 4. release PR-0314
+DC -> IP : releasePayRun(PR-0314)
+IP -> S : releasePayRun(PR-0314)
+activate S
+S -> OR : find(PR-0314)
+S -> OD : unsettledFlags(period)
+S -> PR : release(by, at, unsettled)
+alt none unsettled
+  S -> OR : 5. save(run) with outbox entry
+  S -> OE : publish(PayRunReleased)
+  S -> OB : send(PR-0314 payments)
+  OB -> DB : send(PR-0314 payments)
+  S -> OP : issue(payslips)
+  S -> OL : write(release)
+  S --> DC : Released
+else #FBE3D6 5a
+  PR --> S : Refused(pay-run.flagged-duties)
+  S --> DC : "Settle the flagged duties first: 3 left"
+end
+deactivate S
+deactivate DC
+DB -> S : 6. bankConfirmed(PR-0314)
+activate S
+S -> PR : paid(at)
+S -> OR : save(run)
+deactivate S
+@enduml

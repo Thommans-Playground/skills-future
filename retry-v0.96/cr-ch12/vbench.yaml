@@ -1,0 +1,8 @@
+name: vts
+type: product
+card:
+  maturity: 1
+  criticality: 2
+  security: 3
+  exposure: 1
+  obligations: 3

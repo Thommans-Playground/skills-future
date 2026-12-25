@@ -1,0 +1,17 @@
+@startuml uc-001-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Sample the sensors: how a Sensor moves (draft)
+
+state "Unchecked" as Unchecked <<draft>>
+state "Working" as Working <<draft>>
+state "Failed" as Failed <<draft>>
+
+Unchecked --> Working : step 3 reading in range
+Unchecked --> Failed : 3a no answer or out of range
+Working --> Failed : 3a no answer or out of range
+Failed --> Working : 3b reading in range again
+Working --> Working : 3c rain gauge, no tip: 0.0 mm (AC-001-18)
+
+note right of Failed : AC-001-03, AC-001-17; a missing Reading is never counted (AC-001-08)
+@enduml

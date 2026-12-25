@@ -1,0 +1,31 @@
+@startuml uc-006-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-006 Take a track section out of service: the words (analysis) (draft)
+
+entity "TrackSection" as W0 <<draft>> <<aggregate-root>> {
+  + sectionId : id
+  + regionId : Region id
+  + length : yards
+  + speedLimit : mph
+  + status : state
+  + closedReason : text
+}
+entity "Region" as W1 <<draft>> <<aggregate-root>> {
+  + regionId : id
+  + name : text
+  + controller : dispatcher id
+  + offeredTo : dispatcher id
+  + latenessMargin : minutes
+  + status : state
+}
+entity "TrainRoute" as W2 <<draft>> <<aggregate-root>> {
+  + routeId : id
+  + trainId : Train id
+  + serviceId : planned service id
+  + sections : list of RouteSection
+  + status : state
+  + version : number
+}
+W0 "1" --> "1..*" W0 : connects to
+W1 "1" o-- "1..*" W0 : contains
+@enduml

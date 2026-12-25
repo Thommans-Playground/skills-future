@@ -1,0 +1,43 @@
+@startuml uc-009-analysis-class
+title UC-009 Retire a satellite: the words (analysis) (draft)
+
+entity "Satellite" as W0 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+entity "OrbitalSlot" as W1 <<draft>> <<aggregate-root>> {
+  + plane : plane
+  + position : angle
+  + tolerance : box
+}
+entity "Manoeuvre" as W2 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + purpose : placement
+  + burnAt : time
+  + deltaV : m/s
+  + window : time
+}
+entity "ServiceNotice" as W3 <<draft>> <<aggregate-root>> {
+  + satellites : list
+  + outageStart : time
+  + outageEnd : time
+  + reason : text
+  + publishedAt : time
+}
+class "Telecommand" as W4 <<draft>> <<value-object>> <<(V,white)>> {
+  + satellite : Satellite
+  + command : text
+  + authentication : code
+  + issuedBy : person
+  + reason : text
+}
+
+W0 "0..1" --> "0..1" W1 : occupies
+W0 "1" --> "0..*" W4 : receives
+W2 "0..*" --> "1" W0 : moves
+W2 "0..1" --> "0..1" W3 : is announced by
+W3 "0..*" --> "1..*" W0 : announces an outage of
+@enduml

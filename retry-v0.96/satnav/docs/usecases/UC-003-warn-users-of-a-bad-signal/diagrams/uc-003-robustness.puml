@@ -1,0 +1,20 @@
+@startuml uc-003-robustness
+title UC-003 Warn users of an untrustworthy signal: robustness (analysis) (draft)
+
+actor "Monitoring station" as A
+boundary "station data feed" as B1
+control "Warn users of an untrustworthy signal (the use case)" as C1
+entity "IntegrityAlert" as E0
+entity "SignalObservation" as E1
+entity "IntegrityThreshold" as E2
+
+A -- B1
+B1 -- C1 : observe
+C1 -- E0
+C1 -- E1
+C1 -- E2
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+@enduml

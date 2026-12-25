@@ -1,0 +1,108 @@
+@startuml uc-006-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-006 Handle a satellite anomaly: design sequence (draft)
+
+actor "Operator" as A
+participant "SatelliteConsole" as DA <<driving adapter>>
+participant "HandleAnomaly" as IP <<port>>
+participant "HandleAnomalyService" as S <<application>>
+participant "Anomaly" as D0 <<domain>>
+participant "Satellite" as D1 <<domain>>
+participant "SatelliteLink" as OP0 <<port>>
+participant "HealthFlag" as OP1 <<port>>
+participant "Anomalies" as OP2 <<port>>
+participant "Satellites" as OP3 <<port>>
+participant "EventPublisher" as OP4 <<port>>
+participant "AlertSink" as OP5 <<port>>
+participant "AuditTrail" as OP6 <<port>>
+participant "TelemetryCommandAdapter" as DR0 <<driven adapter>>
+participant "HealthFlagClient" as DR1 <<driven adapter>>
+participant "ConstellationStore" as DR2 <<driven adapter>>
+participant "BrokerPublisher" as DR4 <<driven adapter>>
+participant "OperationsAlertClient" as DR5 <<driven adapter>>
+participant "OperationsAuditClient" as DR6 <<driven adapter>>
+participant "Uplink station" as X0 <<external>>
+
+A -> DA : 1. telemetry arrives
+activate DA
+DA -> IP : checkTelemetry(satellite, telemetry)
+IP -> S : checkTelemetry(satellite, telemetry)
+activate S
+S -> D0 : 2. detect(telemetry)
+D0 --> S : Detected
+S -> D1 : markUnusable()
+D1 --> S : Unusable
+S -> OP1 : setUnusable(satellite)
+OP1 -> DR1 : setUnusable(satellite)
+activate DR1
+DR1 --> S : done
+deactivate DR1
+S -> OP2 : save(anomaly)
+OP2 -> DR2 : save(anomaly)
+activate DR2
+DR2 --> S : done
+deactivate DR2
+S -> OP4 : publish(anomalyDetected)
+OP4 -> DR4 : publish(anomalyDetected)
+activate DR4
+DR4 --> S : done
+deactivate DR4
+S -> OP5 : raise(anomaly)
+OP5 -> DR5 : raise(anomaly)
+activate DR5
+DR5 --> S : done
+deactivate DR5
+S -> D1 : 4. takeManual(operator)
+D1 --> S : Manual
+S -> OP6 : 5. recordCommand(entry)
+OP6 -> DR6 : 5. recordCommand(entry)
+activate DR6
+DR6 --> S : done
+deactivate DR6
+S -> OP0 : command(satellite, telecommand)
+OP0 -> DR0 : command(satellite, telecommand)
+activate DR0
+DR0 -> X0 : signed command
+X0 --> DR0 : done
+DR0 --> S : accepted
+deactivate DR0
+S -> D0 : recovering()
+D0 --> S : Recovering
+S -> D0 : 7. resolve()
+D0 --> S : Resolved
+S -> D1 : 8. restore()
+D1 --> S : Operational
+S -> D1 : returnToAutomatic()
+D1 --> S : Automatic
+S -> OP1 : setUsable(satellite)
+OP1 -> DR1 : setUsable(satellite)
+activate DR1
+DR1 --> S : done
+deactivate DR1
+alt main scenario
+  S --> DA : done
+else 4a. held by another
+  S -> D1 : takeManual(operator)
+  D1 --> S #pink : refused
+else 6a. declared failed
+  S -> D0 : unrecoverable()
+  D0 --> S #pink : Unrecoverable
+  S -> D1 : fail()
+  D1 --> S #pink : Failed
+  S -> OP4 : publish(statusChanged)
+  OP4 -> DR4 : publish(statusChanged)
+  activate DR4
+  DR4 --> S : done
+  deactivate DR4
+else 3a. not acknowledged
+  S -> OP5 : raise(escalation)
+  OP5 -> DR5 : raise(escalation)
+  activate DR5
+  DR5 --> S : done
+  deactivate DR5
+end
+S --> DA : anomaly state
+deactivate S
+DA --> A : telemetry and result
+deactivate DA
+@enduml

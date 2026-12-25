@@ -1,0 +1,10 @@
+@startuml uc-006-modes
+!include ../../../diagrams/_style.puml
+title UC-006 Handle a satellite anomaly: control modes of the satellite commanding controller (draft)
+
+[*] --> Automatic
+Automatic --> Manual : UC-006 step 4 operator takes manual control
+Manual --> Automatic : UC-006 step 8 operator returns to automatic
+Manual --> Manual : shift ends: handed to next operator on duty (UC-006 *a)
+note right of Manual : routine uploads and burns refused (RULE-009, AC-006-09)
+@enduml

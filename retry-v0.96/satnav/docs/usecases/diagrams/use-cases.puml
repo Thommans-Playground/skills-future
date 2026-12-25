@@ -1,0 +1,66 @@
+@startuml use-cases
+' Syntax: https://plantuml.com/use-case-diagram
+!include ../../diagrams/_style.puml
+!include ../../diagrams/_legend.puml
+title Satellite navigation system use cases (draft)
+left to right direction
+
+actor "User" as USR
+actor "Operator" as OP
+actor "Supervisor" as SV
+actor "Maintainer" as MT
+actor "Time (upload cycle timer)" as TM
+actor "Monitoring station" as MS <<external>>
+actor "Launch provider" as LP <<external>>
+actor "Purchased power supply" as PW <<external>>
+actor "Communications provider" as CP <<external>>
+actor "UTC time laboratory" as TL <<external>>
+
+rectangle "Satellite navigation system" {
+  package "Navigation service" {
+    usecase "UC-001\nBroadcast the navigation signal" as UC001 <<draft>>
+    usecase "UC-002\nUpdate the navigation data on the satellites" as UC002 <<draft>>
+    usecase "UC-003\nWarn users of an untrustworthy signal" as UC003 <<draft>>
+  }
+  package "Constellation" {
+    usecase "UC-004\nLaunch a satellite into its orbital slot" as UC004 <<draft>>
+    usecase "UC-005\nCheck out and commission a satellite" as UC005 <<draft>>
+    usecase "UC-006\nHandle a satellite anomaly" as UC006 <<draft>>
+    usecase "UC-007\nReplace a failed satellite" as UC007 <<draft>>
+    usecase "UC-008\nKeep a satellite in its orbital slot" as UC008 <<draft>>
+    usecase "UC-009\nRetire a satellite" as UC009 <<draft>>
+  }
+  package "Operations" {
+    usecase "UC-010\nKeep a ground site powered" as UC010 <<draft>>
+    usecase "UC-011\nKeep communication links up" as UC011 <<draft>>
+    usecase "UC-014\nTake over control at the standby control centre" as UC014 <<draft>>
+  }
+  package "Maintenance" {
+    usecase "UC-012\nRepair ground equipment" as UC012 <<draft>>
+    usecase "UC-013\nInstall a software release" as UC013 <<draft>>
+  }
+}
+
+USR --> UC001
+TM --> UC002
+UC002 --> MS
+UC002 --> TL
+MS --> UC003
+SV --> UC003
+SV --> UC004
+UC004 --> LP
+SV --> UC005
+OP --> UC006
+SV --> UC007
+UC007 --> LP
+OP --> UC008
+SV --> UC009
+PW --> UC010
+CP --> UC011
+MT --> UC012
+MT --> UC013
+SV --> UC013
+SV --> UC014
+
+UC003 .> UC001 : <<extend>>
+@enduml

@@ -1,0 +1,74 @@
+@startuml uc-005-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-005 Change or cancel a train's route: design sequence (draft)
+
+actor "Dispatcher" as ACT
+participant "console/dispatcher" as DC <<driving adapter>>
+participant "cab/route-ack" as DA <<driving adapter>>
+participant "planning.RouteTrain" as IP <<port>>
+participant "RouteTrainService" as S <<application>>
+participant "TrainRoute" as RT <<domain>>
+participant "RouteChecker" as RC <<domain>>
+participant "network.Control" as OC <<port>>
+participant "planning.RouteStore" as OS <<port>>
+participant "planning.Onboard" as OO <<port>>
+participant "planning.Interlocking" as OI <<port>>
+participant "network-client" as DN <<driven adapter>>
+participant "store" as DS <<driven adapter>>
+participant "onboard-link" as DO <<driven adapter>>
+participant "interlocking-link" as DI <<driven adapter>>
+participant "Onboard computer" as XO <<external>>
+participant "Interlocking" as XI <<external>>
+
+ACT -> DC : 3. submit the change
+activate DC
+DC -> IP : changeRoute(R-77, sections)
+IP -> S : changeRoute(R-77, sections)
+activate S
+S -> OC : isController(North, Dana)
+OC -> DN : isController(North, Dana)
+S -> OS : find(R-77)
+OS -> DS : find(R-77)
+DS --> S : TrainRoute
+S -> RT : successor(sections)
+activate RT
+RT -> RC : check(route, sections, claims)
+alt feasible
+  RC --> RT : ok
+  RT --> S : new route Issued
+else 4a
+  RC --> RT #pink : not available
+  RT --> S #pink : Refused(code, message)
+end
+deactivate RT
+S -> OS : save(route)
+S -> OO : sendRoute(T101, route)
+OO -> DO : sendRoute(T101, route)
+DO -> XO : signed route
+deactivate S
+deactivate DC
+XO -> DA : 5. acknowledged
+DA -> IP : acknowledgeRoute(newRouteId)
+IP -> S : acknowledgeRoute(newRouteId)
+activate S
+S -> RT : 6. replaceWith(route)
+S -> OS : save(route)
+S -> OI : requestSet(S20)
+OI -> DI : requestSet(S20)
+deactivate S
+ACT -> DC : 1a. cancel R-80
+DC -> IP : cancelRoute(R-80)
+IP -> S : cancelRoute(R-80)
+activate S
+S -> RT : cancel()
+alt not started
+  RT --> S : Cancelled
+else 1b
+  RT --> S #pink : Refused(route.running)
+end
+S -> OS : save(route)
+S -> OO : sendCancel(T300, R-80)
+OO -> DO : sendCancel(T300, R-80)
+deactivate S
+@enduml

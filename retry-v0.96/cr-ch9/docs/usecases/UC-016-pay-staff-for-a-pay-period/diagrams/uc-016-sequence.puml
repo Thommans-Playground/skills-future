@@ -1,0 +1,57 @@
+@startuml uc-016-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-016 Pay staff for a pay period (draft)
+
+actor "Payroll clerk" as P
+participant "Train traffic management system" as S
+participant "Bank" as B <<external>>
+
+opt 1a. pay details change
+  P -> S : add or change a staff member's pay details
+  S --> P : kept, logged
+end
+P -> S : 1. start the pay run for 1 to 14 March
+activate S
+alt no run of the period released
+  group within 2 h (AC-016-01)
+    S -> S : 2. hours and overtime (RULE-016); payslips; Calculated
+  end
+  S --> P : the run, with 3 flagged duties
+else #FBE3D6 1b. already released
+  S -[#B34A00]-> P : "Pay for this period is already released"
+end
+deactivate S
+P -> S : 3. check; settle flagged duties
+activate S
+opt #FBE3D6 3a. a duty or detail changed after calculation
+  S -> S : recalculate; earlier run Discarded
+end
+P -> S : 4. release
+alt no flagged duty left
+  S -> B : 5. payments under PR-0314
+  S --> P : Released; payslips issued
+else #FBE3D6 5a. flags left
+  S -[#B34A00]-> P : "Settle the flagged duties first: 3 left"
+end
+deactivate S
+alt confirmed
+  B -> S : 6. paid PR-0314
+  S -> S : Paid
+else #FBE3D6 6a. no confirmation by the cut-off
+  S -[#B34A00]-> P : "The bank has not confirmed PR-0314"
+  P -> S : resend
+  S -> B : payments under PR-0314 again; paid once
+end
+opt 6b. pay found wrong later
+  P -> S : adjustment for Ben naming PR-0314
+  S --> P : in the next run; PR-0314 unchanged
+end
+note over S #FFF4A8 : OPEN-023: bank, format, cut-off
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

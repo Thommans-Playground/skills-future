@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100vh; font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; color: #1f2328; background: #f5f6f7; }
+nav { overflow: auto; padding: 20px 12px; background: #fff; border-right: 1px solid #e1e4e8; }
+nav h1 { font-size: 18px; padding: 0 8px 8px; }
+nav h2 { font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #c8102e; padding: 18px 8px 6px; }
+nav a { display: block; padding: 5px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+nav a[aria-current] { background: #1f2328; color: #fff; }
+main { overflow: auto; display: flex; flex-direction: column; }
+section { flex: 1; display: flex; flex-direction: column; }
+section[hidden] { display: none; }
+header { padding: 14px 32px; border-bottom: 1px solid #e1e4e8; background: #fff; color: #5a6170; }
+header b { color: #1f2328; margin-right: 10px; }
+header a { float: right; color: #c8102e; }
+article { padding: 24px 32px 48px; max-width: 900px; }
+article > * { margin-bottom: 12px; }
+article h3 { margin-top: 28px; }
+ul, ol { padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #c9cdd6; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f1f2f4; }
+pre.mermaid[data-processed] { text-align: center; }
+pre { background: #fff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 12px; overflow: auto; font-size: 13px; }
+iframe { flex: 1; width: 100%; border: 0; min-height: 320px; }
+@media (max-width: 640px) { body { grid-template-columns: 1fr; height: auto; } iframe { min-height: 70vh; } }
+</style>
+</head>
+<body>
+<nav>
+<h1>Product</h1>
+<h2>Thinking</h2>
+<a href="#discover">Discovery</a>
+<a href="#strategy">Strategy</a>
+<a href="#plan">Plan</a>
+</nav>
+<main>
+<section id="s-discover" hidden>
+<header><b>Discovery</b>nobody yet (assumed: the at-a-glance pain) · 2026-12-25</header>
+<article>
+<h2>Discovery: a weather station that reads itself</h2>
+<p>Worked from <a href="../notes/2026-12-25-weather-station-brief.md">the brief note</a> and its five requests (REQ-001 to REQ-005). Nobody has been interviewed: every person and pain below rests on the brief or is marked <strong>guess</strong>. The four lenses (pain, spark, alternatives, potential) and the sceptic were run here in turn, not as separate agents, so they are less independent than the skill intends.</p>
+<h3>At a glance</h3>
+<table><tr><th></th><th></th></tr><tr><td>The idea</td><td>A small station that measures the local weather by itself, works out what follows from it, and shows all of it, with the day&#x27;s extremes, on one screen.</td></tr><tr><td>The pain</td><td>A person who needs the local weather (guess: a home or hobby observer, a grower, a sailor) has to read several instruments, do sums for wind chill and dew point, and remember the overnight extremes.</td></tr><tr><td>What is special</td><td>Nothing unique: it is an ordinary home weather station. Its one strength is that sensors and devices can be swapped without touching the rest (REQ-005).</td></tr><tr><td>Quick win</td><td>Show the derived values (wind chill, dew point, trends) beside the measured ones, so no sums are done (REQ-001, REQ-002).</td></tr><tr><td>Biggest potential</td><td>Keep and share the history beyond 24 hours (guess: a grower or a school would want weeks), which needs storage and a link out.</td></tr><tr><td>Question to take forward</td><td>How might we let a person know the weather now and how it has moved today, at a glance, without reading instruments or doing sums?</td></tr></table>
+<h3>The problem</h3>
+<p>A person watching the local weather has to piece it together from separate readings because each instrument shows one value and none works out the rest, which costs them time, sums and missed overnight extremes (guess, from REQ-001 to REQ-003).</p>
+<p><strong>Opportunity:</strong> we can make the local weather readable at a glance for that person by measuring, deriving and keeping the extremes in one device, leading to fewer missed frosts, gusts and pressure drops (guess).</p>
+<p><strong>Why chain:</strong> they misjudge the weather ← they do not see wind chill, dew point or the trend (REQ-001) ← working it out needs several readings and a sum ← each instrument shows only its own value (guess) ← nobody joins them up (guess)</p>
+<p><strong>Who feels it most:</strong> people who act on the weather at a set time, such as before dawn or before going out on the water, and so need the overnight extremes (guess).</p>
+<pre class="mermaid">flowchart LR
+  A[&quot;Look at each instrument&quot;] --&gt; B[&quot;Work out wind chill and dew point&quot;] --&gt; C[&quot;Guess the trend from memory&quot;] --&gt; D[&quot;Miss the overnight low&quot;]</pre>
+<h3>People</h3>
+<table><tr><th></th><th>Weather watcher</th><th>Station keeper</th></tr><tr><td>Who</td><td>Reads the station: at home, on a farm or a boat (guess)</td><td>Installs, calibrates and repairs it; may be the same person (REQ-004, REQ-005)</td></tr><tr><td>Today</td><td>Reads separate instruments (guess)</td><td>Checks instruments against a known reference (REQ-004)</td></tr><tr><td>Practical job</td><td>Know the weather now and today&#x27;s extremes (REQ-002, REQ-003)</td><td>Keep readings accurate and the clock right (REQ-004)</td></tr><tr><td>Emotional job</td><td>Feel sure about going out, or protecting plants (guess)</td><td>Trust the numbers (guess)</td></tr><tr><td>Social job</td><td>Be the one who knows the weather (guess)</td><td>none found</td></tr><tr><td>Pains</td><td>Sums, memory, missed extremes (guess)</td><td>A failed sensor means rework (REQ-005)</td></tr><tr><td>Gains</td><td>One glance (REQ-002)</td><td>Swap a part in minutes (REQ-005)</td></tr><tr><td>In their words</td><td>none yet</td><td>none yet</td></tr></table>
+<h3>Who has a say</h3>
+<table><tr><th>Who</th><th>Influence</th><th>Interest</th><th>What we do</th></tr><tr><td>The brief&#x27;s author</td><td>high</td><td>high</td><td>work closely: their brief is the only source</td></tr><tr><td>Weather watcher</td><td>low</td><td>high</td><td>keep informed (guess: none named)</td></tr></table>
+<h3>What is good and unique</h3>
+<table><tr><th>Strength</th><th>Verdict</th><th>Evidence</th></tr><tr><td>All eight measurements and the time on one screen, always</td><td>ordinary</td><td>REQ-002</td></tr><tr><td>Derived values worked out for you</td><td>ordinary</td><td>REQ-001</td></tr><tr><td>High or low with the time it happened, on a key press</td><td>better</td><td>REQ-003; guess that many cheap units show the value without its time</td></tr><tr><td>Sensors and devices swapped without touching the rest</td><td>better</td><td>REQ-005</td></tr><tr><td>Calibration against known values by the user</td><td>ordinary</td><td>REQ-004</td></tr></table>
+<p>&quot;Unique&quot; is a judgement from general knowledge, not market research: no web search was approved.</p>
+<h3>Top 5 possibilities</h3>
+<table><tr><th>Idea</th><th>What it would open up</th><th>Value</th><th>Effort (guess)</th><th>Evidence</th><th>Think about</th></tr><tr><td>Show derived values beside the measured ones</td><td>No sums for the watcher</td><td>high</td><td>small</td><td>REQ-001, REQ-002</td><td>Which derived value matters most to whom?</td></tr><tr><td>High or low with its time, in few key presses</td><td>Overnight extremes without remembering</td><td>high</td><td>small</td><td>REQ-003</td><td>Is the time of the extreme read as often as the value?</td></tr><tr><td>Mark a failed sensor plainly instead of showing a wrong value</td><td>Trust in what is shown</td><td>high</td><td>medium</td><td>REQ-005, OPEN-004</td><td>Is a blank better than the last good value?</td></tr><tr><td>A trend shown as an arrow (rising, steady, falling)</td><td>A storm warning from pressure, at a glance</td><td>medium</td><td>small</td><td>REQ-001, OPEN-003</td><td>Over how many hours does a trend mean something?</td></tr><tr><td>Keep weeks of history and send it to a PC or the web</td><td>Records for growers, schools, clubs</td><td>medium</td><td>large</td><td>guess</td><td>Who would pay for history beyond a day?</td></tr></table>
+<h3>Top 3 issues</h3>
+<table><tr><th>Issue</th><th>What we claim, and where</th><th>Why it may not hold</th><th>Cheapest check</th></tr><tr><td>Who it is for is unknown</td><td>That a watcher acts on the overnight extremes (The problem)</td><td>Nobody was asked; the brief names no user (OPEN-007)</td><td>Ask the brief&#x27;s author who will use it</td></tr><tr><td>The derived values may not be wanted</td><td>That wind chill and dew point save sums (At a glance)</td><td>They are in the brief, but nothing says anyone reads them</td><td>Ask two likely users what they look at first</td></tr><tr><td>Swappable parts may cost more than they save</td><td>That REQ-005 is a strength</td><td>It adds design work; only worth it if parts really change</td><td>Ask how often sensors fail or get replaced</td></tr></table>
+<h3>What to find out</h3>
+<table><tr><th>Guess</th><th>Method</th><th>Whom to ask</th></tr><tr><td>Who uses it and acts on the extremes</td><td>short interviews</td><td>two or three people who keep a home station</td></tr></table>
+<h3>How might we</h3>
+<ol><li><strong>How might we let a person know the weather now and how it has moved today, at a glance, without reading instruments or doing sums?</strong> — it covers the brief&#x27;s display, derived values and extremes in one outcome.</li><li>How might we let the station keeper trust every reading without checking each one by hand?</li><li>How might we keep the station working when one of its parts fails or is replaced?</li></ol>
+<h3>Set aside</h3>
+<ul><li>Pain reading &quot;the weather is hard to predict&quot;: the brief asks for no forecast.</li><li>Idea: alarms on frost or high wind (not in the brief; a later possibility).</li><li>Idea: a phone app reading the station (not in the brief).</li></ul>
+</article>
+</section>
+<section id="s-strategy" hidden>
+<header><b>Strategy</b>draft · 2026-12-25</header>
+<article>
+<h2>Strategy</h2>
+<p>A draft built on the brief and on guesses: nobody has been interviewed, and the market step (<code>/vbench:product-market</code>) was skipped because no web searches were approved, so there is no market page to cite.</p>
+<h3>Vision</h3>
+<p>Anyone who lives or works by the local weather reads it, and how it moved today, in one glance.</p>
+<h3>Positioning</h3>
+<p>For people who act on the local weather (guess: home observers, growers, sailors) who need the weather now and the day&#x27;s extremes, the weather station is a self-contained monitoring device that measures, derives and keeps the 24-hour extremes on one always-on screen. Unlike separate instruments read one by one, it does the sums and remembers the extremes, and its sensors can be swapped without touching the rest (REQ-001 to REQ-005).</p>
+<h3>Who first</h3>
+<table><tr><th>Segment</th><th>Why first</th><th>What they gain</th><th>What it costs them</th></tr><tr><td>A single household or small site with one station (guess)</td><td>The brief describes one station with one keypad and one display</td><td>The weather and its extremes at a glance</td><td>The device and fitting the sensors (unknown)</td></tr></table>
+<p><strong>Unit economics:</strong> lifetime value unknown, cost of winning one unknown. Found by: a market search, once approved.</p>
+<h3>Strengths, weaknesses, opportunities, threats</h3>
+<table><tr><th></th><th>Item</th><th>What we do about it</th></tr><tr><td>Strength</td><td>Swappable sensors and devices (REQ-005)</td><td>Keep each device behind its own adapter</td></tr><tr><td>Weakness</td><td>No user has been asked; the derived values may go unread</td><td>Ask two or three likely users before building beyond the first slice</td></tr><tr><td>Opportunity</td><td>History beyond a day for growers and schools (guess)</td><td>Keep as a later possibility</td></tr><tr><td>Threat</td><td>Cheap ready-made stations do the same (guess, not searched)</td><td>Run <code>/vbench:product-market</code> once searches are approved</td></tr></table>
+<h3>North Star</h3>
+<p><strong>Glances that answer the question</strong>: the share of times a person looks at the station and gets what they came for (the weather now, or an extreme) without doing anything else. It shows value received, not use.</p>
+<table><tr><th>Input measure</th><th>Kind</th><th>Leading or lagging</th><th>Read from</th><th>Baseline</th><th>Target</th><th>Worked out as</th><th>Why this level</th></tr><tr><td>Readings shown that are fresh (not stale or missing)</td><td>depth</td><td>leading</td><td>the station&#x27;s own log</td><td>unknown</td><td>unknown</td><td>measure in the first slice&#x27;s trial</td><td>unknown until a baseline exists</td></tr><tr><td>High or low lookups finished in few key presses</td><td>efficiency</td><td>leading</td><td>key-press log</td><td>unknown</td><td>unknown</td><td>measure in the first slice&#x27;s trial</td><td>unknown</td></tr><tr><td>Calibrations needed per month</td><td>efficiency</td><td>lagging</td><td>the station&#x27;s settings log</td><td>unknown</td><td>unknown</td><td>after a month in use</td><td>unknown</td></tr></table>
+<p><strong>Balancing measure:</strong> how much the user trusts the readings, asked in a check-in, so freshness is never bought by showing a wrong value.</p>
+<h3>Objectives</h3>
+<table><tr><th>Objective</th><th>Key result</th><th>Baseline</th><th>Target</th><th>By</th></tr><tr><td>A person can read the whole weather at a glance</td><td>All eight values and the time shown, fresh, in a trial</td><td>unknown</td><td>unknown</td><td>unknown</td></tr></table>
+<h3>Open questions</h3>
+<ul><li>OPEN-007: who uses the station, and where (decides the first segment)</li></ul>
+</article>
+</section>
+<section id="s-plan" hidden>
+<header><b>Plan</b>draft · 2026-12-25</header>
+<article>
+<h2>Plan</h2>
+<p>Planned from the requests (REQ-001 to REQ-005), before requirements exist. A draft built on guesses where marked.</p>
+<h3>Story map</h3>
+<table><tr><th></th><th>Set the station up</th><th>Watch the weather</th><th>Look up an extreme</th><th>Keep it right</th></tr><tr><td>First slice</td><td>Set the time and date (REQ-004)</td><td>Measure temperature and show it with the time (REQ-001, REQ-002)</td><td>Ask for the temperature high or low and see when (REQ-003)</td><td>Calibrate the temperature sensor (REQ-004)</td></tr><tr><td>Next</td><td>Choose units (new)</td><td>Measure wind, pressure, humidity; derive wind chill, dew point, trends; show all eight (REQ-001, REQ-002)</td><td>High or low of every primary (REQ-003)</td><td>Calibrate every sensor (REQ-004); show a failed sensor as missing (new)</td></tr><tr><td>Later</td><td>Check the sensors at start-up (new)</td><td>Keep the extremes through a power loss (new)</td><td></td><td>Replace a sensor or the display without touching the rest (REQ-005)</td></tr></table>
+<h3>What breaks without each part</h3>
+<table><tr><th>Part</th><th>Without it, the user</th><th>First slice, later or drop</th></tr><tr><td>Clock</td><td>cannot start: no 24-hour window, no time on screen</td><td>first slice</td></tr><tr><td>Measuring and display</td><td>cannot start: sees nothing</td><td>first slice</td></tr><tr><td>Keypad lookup</td><td>gets stuck at &quot;how cold did it get?&quot;</td><td>first slice, thin (one measurement)</td></tr><tr><td>Calibration</td><td>notices nothing at first, loses trust later</td><td>first slice, thin (one sensor)</td></tr><tr><td>Derived values</td><td>notices only later: does the sums</td><td>next</td></tr></table>
+<h3>What comes before what</h3>
+<p>The order is drawn from each use case&#x27;s <code>needs:</code> in the <a href="../usecases/diagrams/dependency-graph.puml">dependency graph</a>: UC-001 first, then UC-002, UC-003, UC-004 and UC-007, then UC-005, UC-006 and UC-008.</p>
+<h3>Priorities</h3>
+<table><tr><th>Item</th><th>ID</th><th>Must, Should, Could, Won&#x27;t</th><th>Why</th></tr><tr><td>Measure the four primaries and wind direction</td><td>REQ-001</td><td>Must</td><td>The brief&#x27;s core</td></tr><tr><td>Derive wind chill, dew point and the two trends</td><td>REQ-001</td><td>Must</td><td>In the brief, and the quick win in discovery</td></tr><tr><td>Show all eight and the time, always</td><td>REQ-002</td><td>Must</td><td>In the brief</td></tr><tr><td>Keep the 24-hour high and low</td><td>REQ-002</td><td>Must</td><td>In the brief</td></tr><tr><td>Keypad high or low with its time</td><td>REQ-003</td><td>Must</td><td>In the brief</td></tr><tr><td>Calibrate sensors; set time and date</td><td>REQ-004</td><td>Must</td><td>In the brief</td></tr><tr><td>Sensors and devices swappable</td><td>REQ-005</td><td>Must</td><td>In the brief; shapes the whole design</td></tr><tr><td>Show a failed sensor as missing</td><td>new</td><td>Should</td><td>A wrong value shown as right breaks trust (discovery issue)</td></tr><tr><td>Keep the extremes through a power loss</td><td>new</td><td>Should</td><td>Without it, a power cut loses the night&#x27;s low</td></tr><tr><td>Choose units</td><td>new</td><td>Should</td><td>The brief names none (OPEN-006)</td></tr><tr><td>Start-up check of the sensors</td><td>new</td><td>Could</td><td>Finds a dead sensor before it shows a wrong value</td></tr><tr><td>History beyond 24 hours</td><td>new</td><td>Won&#x27;t</td><td>Not in the brief; a later possibility</td></tr></table>
+<h3>Riskiest assumptions</h3>
+<table><tr><th>Assumption</th><th>Cheapest test, and its kind</th><th>What would change the plan</th></tr><tr><td>Sampling every sensor and redrawing the display fits in the time between 1/60 s ticks on the target machine</td><td>proof of concept: a loop on the target with stub sensors, timed</td><td>If not, sample sensors at different rates and redraw only what changed</td></tr><tr><td>Wind speed can be worked out from the cup counter well enough</td><td>proof of concept with the real boom</td><td>If not, a different wind sensor and adapter</td></tr><tr><td>People read the derived values</td><td>prototype shown to two or three likely users</td><td>If not, derived values move to Could</td></tr></table>
+<h3>Hypotheses</h3>
+<p>&gt; We believe showing every value, derived ones included, on one screen for a weather watcher will lead to answering &gt; their question in one glance. We will know we are right when most glances need no key press, by the end of a trial. &gt; We will check it by a short trial with a key-press log.</p>
+<table><tr><th>#</th><th>Hypothesis</th><th>Risk if wrong, and why that level</th><th>Threshold</th><th>Test</th><th>Compared with</th></tr><tr><td>1</td><td>The tick budget holds all sampling and drawing</td><td>high: the whole design rests on one loop</td><td>every tick finishes in time, on the target, threshold unknown until the target is named (OPEN-005)</td><td>proof of concept</td><td>baseline only</td></tr><tr><td>2</td><td>Glances answer the question</td><td>medium: the brief asks for it, but no user did</td><td>unknown: set before the trial</td><td>trial with a key-press log</td><td>baseline only</td></tr></table>
+<h3>Suggested changes</h3>
+<p>For <code>/vbench:requirements</code> to take in as requests:</p>
+<ul><li>Choose units (new): the brief names none (OPEN-006).</li><li>Show a failed sensor as missing (new): from OPEN-004.</li><li>Keep the extremes and settings through a power loss (new): from OPEN-004.</li><li>Check the sensors at start-up (new).</li></ul>
+</article>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+// Diagrams are drawn when their page is first shown: Mermaid cannot measure a hidden one. Offline, the source stays.
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+function show() {
+  const wanted = location.hash.slice(1);
+  const current = links.find(a => a.hash === '#' + wanted) || links[0];
+  if (!current) return;
+  for (const a of links) {
+    a.toggleAttribute('aria-current', a === current);
+    const section = document.getElementById('s-' + a.hash.slice(1));
+    section.hidden = a !== current;
+    const frame = section.querySelector('iframe');
+    if (frame && a === current && !frame.src) frame.src = frame.dataset.src;
+    if (window.mermaid && a === current) mermaid.run({ nodes: section.querySelectorAll('pre.mermaid') }).catch(() => {});
+  }
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

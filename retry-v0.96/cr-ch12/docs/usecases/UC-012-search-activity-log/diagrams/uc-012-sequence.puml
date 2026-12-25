@@ -1,0 +1,25 @@
+@startuml uc-012-sequence
+!include ../../../diagrams/_style.puml
+title UC-012 Search the activity log (draft)
+
+actor "HR clerk" as A
+participant "Vacation tracking" as S
+
+A -> S : 1. employee, request, dates
+activate S
+alt filters fit
+  alt matches
+    S --> A : 2. entries, newest first, 50 a page
+  else 2a. none
+    S --> A : No entries match.
+  end
+else #FBE3D6 1a. no filter
+  S -[#B34A00]-> A : Give an employee, a request or dates.
+else #FBE3D6 1b. range over a year
+  S -[#B34A00]-> A : Search at most one year at a time.
+end
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+endlegend
+@enduml

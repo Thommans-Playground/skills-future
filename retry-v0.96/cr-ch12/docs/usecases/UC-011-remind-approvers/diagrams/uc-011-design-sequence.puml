@@ -1,0 +1,31 @@
+@startuml uc-011-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-011 Remind approvers: design sequence (draft)
+
+participant "DailyScheduler" as SCH <<driving adapter>>
+participant "leave.RemindApprovers" as IP <<port>>
+participant "RemindApproversService" as S <<application>>
+participant "leave.Clock" as CL <<port>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "LeaveRequest" as R <<domain>>
+participant "leave.StaffDirectory" as SD <<port>>
+
+SCH -> IP : remindApprovers(today)
+IP -> S : remindApprovers(today)
+activate S
+S -> CL : today()
+CL --> S : 2027-03-03
+S -> LRP : pendingSinceBefore(cutoff)
+LRP --> S : requests
+loop each request
+  S -> R : dueReminder(today, calendar)
+  R --> S : yes or no
+end
+loop each approver with due requests
+  S -> SD : employee(approver)
+  SD --> S : e-mail
+  S -> R : markReminded(today)
+  S -> LRP : saveReminders(requests, reminderEmail)
+end
+deactivate S
+@enduml

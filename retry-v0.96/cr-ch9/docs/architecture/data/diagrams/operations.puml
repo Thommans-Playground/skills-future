@@ -1,0 +1,35 @@
+@startuml operations-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Operations data model (draft)
+
+package "operations (owns these)" {
+  entity "ops_node" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * nodeId : text
+    * capability : text
+    * site : text
+    * partner : text
+    * status : text
+  }
+  entity "ops_log_entry" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * entryId : uuid <<by identity>>
+    * at : text
+    * who : text
+    * what : text
+    * subject : text
+  }
+  entity "ops_backup" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * backupId : text
+    * takenAt : text
+    * covers : text
+     restoredAt : text
+  }
+}
+@enduml

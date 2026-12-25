@@ -1,0 +1,114 @@
+@startuml uc-008-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-008 Keep a satellite in its orbital slot: design sequence (draft)
+
+actor "Operator" as A
+participant "SatelliteConsole" as DA <<driving adapter>>
+participant "KeepStation" as IP <<port>>
+participant "KeepStationService" as S <<application>>
+participant "Manoeuvre" as D0 <<domain>>
+participant "Satellite" as D1 <<domain>>
+participant "OrbitalSlot" as D2 <<domain>>
+participant "SatelliteLink" as OP0 <<port>>
+participant "HealthFlag" as OP1 <<port>>
+participant "Manoeuvres" as OP2 <<port>>
+participant "Satellites" as OP3 <<port>>
+participant "EventPublisher" as OP4 <<port>>
+participant "NoticePublisher" as OP5 <<port>>
+participant "Clock" as OP6 <<port>>
+participant "AlertSink" as OP7 <<port>>
+participant "AuditTrail" as OP8 <<port>>
+participant "TelemetryCommandAdapter" as DR0 <<driven adapter>>
+participant "HealthFlagClient" as DR1 <<driven adapter>>
+participant "ConstellationStore" as DR2 <<driven adapter>>
+participant "BrokerPublisher" as DR4 <<driven adapter>>
+participant "NoticeClient" as DR5 <<driven adapter>>
+participant "ClockAdapter" as DR6 <<driven adapter>>
+participant "OperationsAlertClient" as DR7 <<driven adapter>>
+participant "OperationsAuditClient" as DR8 <<driven adapter>>
+participant "Uplink station" as X0 <<external>>
+
+A -> DA : 3. approve plan
+activate DA
+DA -> IP : predictDrift()
+IP -> S : predictDrift()
+activate S
+S -> D0 : 3. approve(approver)
+D0 --> S : Approved
+S -> OP2 : save(manoeuvre)
+OP2 -> DR2 : save(manoeuvre)
+activate DR2
+DR2 --> S : done
+deactivate DR2
+S -> OP5 : publish(notice)
+OP5 -> DR5 : publish(notice)
+activate DR5
+DR5 --> S : done
+deactivate DR5
+S -> OP6 : 4. now()
+OP6 -> DR6 : 4. now()
+activate DR6
+DR6 --> S : burn time
+deactivate DR6
+S -> D1 : markUnusable()
+D1 --> S : Unusable
+S -> OP1 : setUnusable(satellite)
+OP1 -> DR1 : setUnusable(satellite)
+activate DR1
+DR1 --> S : done
+deactivate DR1
+S -> D0 : start()
+D0 --> S : Executing
+S -> OP8 : 5. record(burn)
+OP8 -> DR8 : 5. record(burn)
+activate DR8
+DR8 --> S : done
+deactivate DR8
+S -> OP0 : command(satellite, burn)
+OP0 -> DR0 : command(satellite, burn)
+activate DR0
+DR0 -> X0 : signed burn
+X0 --> DR0 : done
+DR0 --> S : done
+deactivate DR0
+S -> OP0 : 6. track(satellite)
+OP0 -> DR0 : 6. track(satellite)
+activate DR0
+DR0 -> X0 : 6. track(satellite)
+X0 --> DR0 : done
+DR0 --> S : orbit
+deactivate DR0
+S -> D2 : contains(orbit)
+D2 --> S : true
+S -> D0 : complete(orbit)
+D0 --> S : Completed
+S -> D1 : 7. restore()
+D1 --> S : Operational
+S -> OP4 : publish(statusChanged)
+OP4 -> DR4 : publish(statusChanged)
+activate DR4
+DR4 --> S : done
+deactivate DR4
+alt main scenario
+  S --> DA : done
+else 3c. not a supervisor
+  S -> D0 : approve(approver)
+  D0 --> S #pink : refused
+else 4a or 4b. held
+  S -> OP7 : raise(burnHeld)
+  OP7 -> DR7 : raise(burnHeld)
+  activate DR7
+  DR7 --> S : done
+  deactivate DR7
+else 6a. outside tolerance
+  S -> OP7 : raise(burnFailed)
+  OP7 -> DR7 : raise(burnFailed)
+  activate DR7
+  DR7 --> S : done
+  deactivate DR7
+end
+S --> DA : manoeuvre state
+deactivate S
+DA --> A : burn progress
+deactivate DA
+@enduml

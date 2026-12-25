@@ -1,0 +1,25 @@
+@startuml uc-008-robustness
+title UC-008 Keep a satellite in its orbital slot: robustness (analysis) (draft)
+
+actor "Operator" as A
+boundary "satellite console" as B1
+control "Keep a satellite in its orbital slot (the use case)" as C1
+entity "Manoeuvre" as E0
+entity "Satellite" as E1
+entity "OrbitalSlot" as E2
+boundary "SatelliteLink" as B2
+actor "Uplink station" as X0
+
+A -- B1
+B1 -- C1 : predictDrift
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- B2
+B2 -- X0
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml

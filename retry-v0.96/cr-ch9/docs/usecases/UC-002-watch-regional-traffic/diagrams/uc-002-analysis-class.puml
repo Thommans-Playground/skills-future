@@ -1,0 +1,68 @@
+@startuml uc-002-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-002 Watch regional traffic: the words (analysis) (draft)
+
+entity "Train" as W0 <<draft>> <<aggregate-root>> {
+  + trainId : id
+  + consist : list of vehicles
+  + maxSpeed : mph
+  + brakingCurve : braking distance by speed
+  + regionId : Region id
+  + reporting : state
+}
+class "TrainPosition" as W1 <<draft>> <<value-object>> <<(V,white)>> {
+  + sectionId : TrackSection id
+  + offset : yards into the section
+  + speed : mph
+  + accuracy : yards
+  + at : date-time
+  + degraded : yes or no
+}
+entity "TrackSection" as W2 <<draft>> <<aggregate-root>> {
+  + sectionId : id
+  + regionId : Region id
+  + length : yards
+  + speedLimit : mph
+  + status : state
+  + closedReason : text
+}
+entity "Region" as W3 <<draft>> <<aggregate-root>> {
+  + regionId : id
+  + name : text
+  + controller : dispatcher id
+  + offeredTo : dispatcher id
+  + latenessMargin : minutes
+  + status : state
+}
+entity "TrainRoute" as W4 <<draft>> <<aggregate-root>> {
+  + routeId : id
+  + trainId : Train id
+  + serviceId : planned service id
+  + sections : list of RouteSection
+  + status : state
+  + version : number
+}
+entity "Conflict" as W5 <<draft>> <<aggregate-root>> {
+  + conflictId : id
+  + trains : two Train ids
+  + place : TrackSection id
+  + predictedAt : date-time
+  + timeToBraking : seconds
+  + status : state
+}
+entity "MovementOrder" as W6 <<draft>> <<aggregate-root>> {
+  + orderId : id
+  + trainId : Train id
+  + kind : slow
+  + speed : mph
+  + givenBy : dispatcher id or system
+  + status : state
+}
+W0 "1" *-- "0..1" W1 : has
+W2 "1" --> "1..*" W2 : connects to
+W3 "1" o-- "1..*" W2 : contains
+W4 "0..*" --> "1" W0 : is drawn for
+W5 "0..*" --> "2" W0 : involves
+W6 "0..*" --> "1" W0 : applies to
+W6 "0..*" --> "0..1" W5 : may answer
+@enduml

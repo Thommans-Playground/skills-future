@@ -1,0 +1,9 @@
+@startuml uc-009-state
+!include ../../../diagrams/_style.puml
+title UC-009 Retire a satellite: how Satellite moves (draft)
+
+Operational --> Unusable : UC-009 step 3
+Unusable --> Retired : UC-009 step 6
+Failed --> Retired : UC-009 step 6
+note right of Retired : 6a: the slot is released only once the satellite has left (AC-009-05)
+@enduml

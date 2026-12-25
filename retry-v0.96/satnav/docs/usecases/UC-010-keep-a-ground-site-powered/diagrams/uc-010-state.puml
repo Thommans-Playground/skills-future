@@ -1,0 +1,9 @@
+@startuml uc-010-state
+!include ../../../diagrams/_style.puml
+title UC-010 Keep a ground site powered: how GroundSite moves (draft)
+
+OnPurchasedPower --> OnBackupPower : UC-010 step 3
+OnBackupPower --> OnPurchasedPower : UC-010 step 5
+OnBackupPower --> Unpowered : UC-010 3b
+Unpowered --> OnPurchasedPower : UC-010 step 5
+@enduml

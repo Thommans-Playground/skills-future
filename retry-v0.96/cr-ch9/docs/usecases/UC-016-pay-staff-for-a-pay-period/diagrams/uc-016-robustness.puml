@@ -1,0 +1,42 @@
+@startuml uc-016-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-016 Pay staff for a pay period: robustness (analysis) (draft)
+
+actor "Payroll clerk" as A0
+actor "Bank" as A1
+boundary "Payroll console" as B0
+boundary "Bank link" as B1
+control "Pay staff for a pay period (the use case)" as C1
+control "Hours calculator" as C2
+control "Pay calculator" as C3
+entity "PayRun" as E0
+entity "Payslip" as E1
+entity "StaffMember" as E2
+entity "CrewDuty" as E3
+boundary "Pay run store" as O0
+boundary "Duty and staff stores" as O1
+boundary "Payslips out" as O2
+boundary "Payroll events" as O3
+boundary "Log" as O4
+
+A0 -- B0
+A1 -- B1
+B0 -- C1 : 1a. keepStaffMember, 1. startPayRun, 4. releasePayRun, 6b. addAdjustment
+B1 -- C1 : 5. send payments, 6. bankConfirmed
+C1 -- C2
+C1 -- C3
+C1 -- E0
+C1 -- E1
+C2 -- E3
+C3 -- E2
+C1 -- O0
+C1 -- O1
+C1 -- O2
+C1 -- O3
+C1 -- O4
+note bottom of B0 : driving adapter console/payroll + ports payroll.PayRuns, payroll.Staff
+note bottom of B1 : bank-link: driven port payroll.Bank, driving port payroll.BankInbox
+note bottom of C1 : application service PayRunService (core)
+note bottom of C2 : domain service (RULE-016)
+note bottom of O0 : outbound port + driven adapter
+@enduml

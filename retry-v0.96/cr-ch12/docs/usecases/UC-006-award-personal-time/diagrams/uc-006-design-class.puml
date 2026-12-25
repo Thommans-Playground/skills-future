@@ -1,0 +1,71 @@
+@startuml uc-006-design-class
+title UC-006 Award personal time: ports and adapters (design) (draft)
+
+package "core" {
+  class "AwardPersonalTimeService" as S <<application>> {
+    + showAwardForm(employee) : AwardForm
+    + awardPersonalTime(employee, days, reason, awardKey) : BalanceView
+  }
+  class "LeaveBalance" as B <<domain>> {
+    - entries : BalanceEntry[*]
+    - version : integer
+    --
+    + award(days, reason, by, limit, key) : BalanceEntry
+    + awardedBy(manager) : decimal
+  }
+  class "BalanceEntry" as BE <<domain>> {
+    - kind : Kind
+    - days : decimal
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "leave.AwardPersonalTime" as IP <<port>> {
+  + showAwardForm(employee) : AwardForm
+  + awardPersonalTime(employee, days, reason, awardKey) : BalanceView
+}
+interface "leave.StaffDirectory" as SD <<port>> {
+  + employee(id) : EmployeeView
+}
+interface "leave.RulesCheck" as RCP <<port>> {
+  + awardLimit(site, year) : decimal
+}
+interface "leave.LeaveBalances" as LBP <<port>> {
+  + balance(employee, leaveType, year) : LeaveBalance
+  + save(balance) : void
+}
+interface "audit.ActivityLog" as LOG <<port>> {
+  + append(entry) : void
+}
+class "AwardPage" as DA <<driving adapter>> {
+  + handleAward(form) : Response
+}
+class "StaffCall" as SC <<driven adapter>> {
+  + employee(id) : EmployeeView
+}
+class "PolicyCall" as PC <<driven adapter>> {
+  + awardLimit(site, year) : decimal
+}
+class "DbLeaveBalances" as DBB <<driven adapter>> {
+  + balance(employee, leaveType, year) : LeaveBalance
+  + save(balance) : void
+}
+class "DbActivityLog" as DBL <<driven adapter>> {
+  + append(entry) : void
+}
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> B : uses
+S ..> AP : uses
+B *-- BE : contains
+S ..> SD : needs
+S ..> RCP : needs
+S ..> LBP : needs
+S ..> LOG : needs
+SC ..|> SD : implements
+PC ..|> RCP : implements
+DBB ..|> LBP : implements
+DBL ..|> LOG : implements
+note bottom of DBB : database not chosen: waits for an ADR (OPEN-013)
+@enduml

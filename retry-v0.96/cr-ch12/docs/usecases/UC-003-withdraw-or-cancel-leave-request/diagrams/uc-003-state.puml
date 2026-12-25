@@ -1,0 +1,13 @@
+@startuml uc-003-state
+!include ../../../diagrams/_style.puml
+title UC-003 Withdraw or cancel a leave request: how a LeaveRequest moves (draft)
+
+state Pending <<draft>>
+state Approved <<draft>>
+state Withdrawn <<draft>>
+state Cancelled <<draft>>
+
+Pending --> Withdrawn : UC-003 step 3, withdraw
+Approved --> Cancelled : UC-003 1a, cancel before the first day
+note right of Approved : 1b and 1c leave it Approved (AC-003-03, AC-003-04)
+@enduml

@@ -1,0 +1,19 @@
+@startuml assumption-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Assumption lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> InForce : UC-001 step 3
+InForce -down-> Retracted : UC-001 5a at fault
+InForce -down-> Retracted : UC-001 3b stuck
+InForce -down-> Retracted : UC-001 5a, 3b basis gone
+
+note right of InForce #FFF4A8 : OPEN-014: which assumption is at fault
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

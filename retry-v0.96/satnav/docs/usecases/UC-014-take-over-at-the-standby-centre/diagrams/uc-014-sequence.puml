@@ -1,0 +1,52 @@
+@startuml uc-014-sequence
+!include ../../../diagrams/_style.puml
+title UC-014 Take over control at the standby control centre (draft)
+
+actor "Supervisor" as A
+participant "Satellite navigation system (standby centre)" as S
+participant "Prime control centre" as P <<external>>
+
+P -> S : 1. centre lost (monitor)
+activate S
+S --> A : 2. alert: start takeover?
+' Proves AC-014-04. Everything in this block must happen within the time.
+group within 1 hour
+A -> S : 3. start takeover
+S -> P : 4. fence off
+activate P
+P --> S : fenced
+deactivate P
+S -> S : 5. check control, data age and links
+activate S
+deactivate S
+S --> A : 6. in control; automatic work resumes
+end
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 3a. not a supervisor
+  S -[#B34A00]-> A : "Your role cannot do this."
+  note over S : Standby
+else #FBE3D6 3b. other centre holds control
+  S -[#B34A00]-> A : "The other centre still holds control"
+  note over S : Standby
+else #FBE3D6 4a. data over 5 minutes old
+  S -[#B34A00]-> A : shows the age; supervisor decides
+  note over S : TakingOver
+else #FBE3D6 5a. a check fails
+  S -[#B34A00]-> A : shows which check
+  note over S : TakingOver
+else #FBE3D6 6a. past 1 hour
+  S -[#B34A00]-> A : marked late
+  note over S : Prime
+else #FBE3D6 6b. lost centre returns
+  S -[#B34A00]-> P : rejoins as standby
+  note over S : one Prime
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

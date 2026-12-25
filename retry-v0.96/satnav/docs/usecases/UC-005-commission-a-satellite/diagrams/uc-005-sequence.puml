@@ -1,0 +1,48 @@
+@startuml uc-005-sequence
+!include ../../../diagrams/_style.puml
+title UC-005 Check out and commission a satellite (draft)
+
+actor "Supervisor" as A
+participant "Satellite navigation system" as S
+participant "Satellite (via uplink)" as SAT
+
+S -> SAT : 1. checkout tests
+activate SAT
+SAT --> S : results
+deactivate SAT
+S -> S : 2. record results
+activate S
+activate S
+deactivate S
+A -> S : 3. review results and hours used
+A -> S : 4. declare operational
+S -> S : 5. Operational; slot Occupied; campaign Completed
+activate S
+deactivate S
+S -> SAT : 6. first navigation message (UC-002)
+activate SAT
+SAT --> S : transmitting
+deactivate SAT
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 2a. a test fails
+  S -[#B34A00]-> A : re-run after recovery, or declare failed
+  note over S : satellite InCheckout
+else #FBE3D6 4a. a test not passed
+  S -[#B34A00]-> A : "Checkout test <name> has not passed"
+  note over S : satellite InCheckout
+else #FBE3D6 4b. not a supervisor
+  S -[#B34A00]-> A : "Your role cannot do this."
+  note over S : satellite InCheckout
+else #FBE3D6 6a. past 168 hours
+  S -[#B34A00]-> A : campaign marked late; alert
+  note over S : satellite Operational
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

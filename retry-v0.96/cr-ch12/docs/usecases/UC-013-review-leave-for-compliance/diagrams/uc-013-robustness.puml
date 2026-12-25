@@ -1,0 +1,19 @@
+@startuml uc-013-robustness
+title UC-013 Review leave for compliance: robustness (analysis) (draft)
+
+actor "Compliance auditor" as A
+boundary "Leave review page" as B1
+control "Review leave" as C1
+entity "LeaveRequest" as E1
+entity "Employee" as E2
+
+A -- B1
+B1 -- C1 : reviewLeaveRequests, showReviewedRequest
+C1 -- E2 : find by employee number, name or site
+C1 -- E1 : query only
+
+note bottom of B1 : driving adapter web + inbound port leave.ReviewLeave
+note bottom of C1 : application service ReviewLeaveService (core)
+note bottom of E1 : read through port leave.LeaveRequests
+note bottom of E2 : read through port leave.StaffDirectory (staff)
+@enduml

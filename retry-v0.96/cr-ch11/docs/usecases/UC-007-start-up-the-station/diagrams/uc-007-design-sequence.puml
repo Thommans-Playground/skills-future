@@ -1,0 +1,59 @@
+@startuml uc-007-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-007 Start up the station: design sequence (draft)
+
+participant "start-up adapter" as SA <<driving adapter>>
+participant "weather.PowerOn" as PO <<port>>
+participant "StartupService" as SS <<application>>
+participant "weather.StorePort" as STP <<port>>
+participant "weather.ClockPort" as CP <<port>>
+participant "weather.SensorPort" as SP <<port>>
+participant "Sensor" as SE <<domain>>
+participant "DailyExtremes" as DE <<domain>>
+participant "RainfallTotal" as RT <<domain>>
+participant "StationSettings" as ST <<domain>>
+participant "KeypadMode" as KM <<domain>>
+participant "weather.DisplayPort" as DP <<port>>
+participant "Schedule" as SC <<application>>
+participant "store adapter" as STA <<driven adapter>>
+
+SA -> PO : start()
+activate SA
+PO -> SS : start()
+activate SS
+SS -> STP : 1. load(records)
+STP -> STA : load(records)
+activate STA
+alt readable
+  STA --> SS : records
+else 1a. never saved, or unreadable
+  STA --> SS : empty (STORE RESET if unreadable)
+end
+deactivate STA
+SS -> SE : restore(calibration)
+SS -> ST : restore(units)
+SS -> CP : now()
+CP --> SS : now
+SS -> DE : 2. restore(window)
+SS -> DE : roll(now)
+SS -> RT : 2. restore(window)
+SS -> RT : roll(now)
+loop 3. each Sensor
+  SS -> SP : read(kind)
+  SP --> SS : raw, or NoAnswer
+  SS -> SE : correct(raw, now)
+  activate SE
+  alt in range
+    SE --> SS : Working
+  else 3a. NoAnswer or out of range
+    SE --> SS : Failed
+  end
+  deactivate SE
+end
+SS -> DP : 4. show(report); message("START OK" or "CHECK HUM")
+SS -> KM : 5. show(Normal)
+SS -> SC : begin()
+deactivate SS
+deactivate SA
+@enduml

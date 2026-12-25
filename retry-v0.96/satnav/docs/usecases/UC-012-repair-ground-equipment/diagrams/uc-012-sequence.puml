@@ -1,0 +1,46 @@
+@startuml uc-012-sequence
+!include ../../../diagrams/_style.puml
+title UC-012 Repair ground equipment (draft)
+
+actor "Maintainer" as A
+participant "Satellite navigation system" as S
+participant "Equipment and its twin" as EQ <<external>>
+
+EQ -> S : 1. fault reported
+activate S
+S -> EQ : 2. move function to twin
+activate EQ
+EQ --> S : twin in service
+deactivate EQ
+S --> A : 2. alert: work order opened
+A -> S : 3. view open work orders; take one
+A -> S : 4. start repair
+A -> EQ : 5. repair; acceptance test
+A -> S : 6. return with passed test
+S --> A : 6. unit Standby; work order Closed with repair time
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 2a. planned maintenance
+  S -[#B34A00]-> EQ : function moved to twin first
+  note over S : unit OutOfService
+else #FBE3D6 2b. twin not healthy
+  S -[#B34A00]-> A : "Its twin is not ready to take over"
+  note over S : unit unchanged
+else #FBE3D6 3a. fault cleared or false
+  S -[#B34A00]-> A : work order Cancelled with reason
+  note over S : unit Standby
+else #FBE3D6 5a. test failed
+  S -[#B34A00]-> A : "Acceptance test failed; the unit stays under repair"
+  note over S : unit UnderRepair
+else #FBE3D6 6a. over 4 hours
+  S -[#B34A00]-> A : closed with its time
+  note over S : counts against NFR-027
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

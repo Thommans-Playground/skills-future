@@ -1,0 +1,8 @@
+name: train-traffic
+type: product
+card:
+  maturity: 1
+  criticality: 4
+  security: 3
+  exposure: 2
+  obligations: 3

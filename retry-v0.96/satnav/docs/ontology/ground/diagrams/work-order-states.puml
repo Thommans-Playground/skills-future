@@ -1,0 +1,17 @@
+@startuml work-order-states
+!include ../../../diagrams/_style.puml
+title WorkOrder lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Open : UC-012 step 2 fault detected
+Open -down-> InProgress : UC-012 step 4 take
+InProgress -down-> Closed : UC-012 step 6 close
+Open -down-> Cancelled : UC-012 3a cancel
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

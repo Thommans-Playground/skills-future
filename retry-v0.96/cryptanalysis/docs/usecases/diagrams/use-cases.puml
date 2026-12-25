@@ -1,0 +1,23 @@
+@startuml use-cases
+' Syntax: https://plantuml.com/use-case-diagram
+!include ../../diagrams/_style.puml
+!include ../../diagrams/_legend.puml
+title Cryptogram solver use cases (draft)
+left to right direction
+
+actor "Person with a cryptogram" as A1
+actor "Knowledge engineer" as A2
+actor "Expert solver" as A3
+
+rectangle "Cryptogram solver" {
+  package "Cryptogram solving" {
+    usecase "UC-001\nSolve a cryptogram" as UC001 <<draft>>
+    usecase "UC-002\nRecord an expert's heuristic" as UC002 <<draft>>
+  }
+}
+
+A1 --> UC001
+A2 --> UC002
+UC002 -- A3
+UC002 .> UC001 : <<include>>
+@enduml

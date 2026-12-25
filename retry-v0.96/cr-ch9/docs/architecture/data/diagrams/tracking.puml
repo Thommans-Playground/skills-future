@@ -1,0 +1,18 @@
+@startuml tracking-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Tracking data model (draft)
+
+package "tracking (owns these)" {
+  entity "trk_train" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * trainId : text
+    * consist : text
+    * maxSpeed : text
+    * brakingCurve : text
+    * regionId : uuid <<by identity>>
+  }
+}
+@enduml

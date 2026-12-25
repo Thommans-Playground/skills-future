@@ -1,0 +1,88 @@
+@startuml uc-005-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-005 Set the time and date: ports and adapters (design) (draft)
+
+package "core" {
+  class "KeypadController" as KC <<application>> {
+    --
+    + keyPressed(key : Key) : void
+  }
+  class "Schedule" as SC <<application>> {
+    --
+    + onTick() : void
+  }
+  class "SetClockService" as CS <<application>> {
+    - fields : year, month, day, hour, minute
+    - flashing : Field
+    --
+    + begin() : void
+    + step(direction : UpDown) : void
+    + next() : void
+    + commit(entered : datetime) : void
+    + expire(now : datetime) : void
+  }
+  class "KeypadMode" as KM <<domain>> {
+    --
+    + show(mode : Mode) : void
+  }
+  class "RainfallTotal" as RT <<domain>> {
+    --
+    + roll(now : datetime) : void
+  }
+  class "DailyExtremes" as DE <<domain>> {
+    --
+    + roll(now : datetime) : void
+  }
+}
+
+interface "weather.KeyInput" as KI <<port>> {
+  + keyPressed(key : Key) : void
+}
+interface "weather.Tick" as TP <<port>> {
+  + onTick() : void
+}
+interface "weather.ClockPort" as CP <<port>> {
+  + now() : datetime
+  + set(time : datetime) : void
+}
+interface "weather.DisplayPort" as DP <<port>> {
+  + message(text : String) : void
+}
+
+class "keypad adapter" as KA <<driving adapter>> {
+  + onScan() : void
+}
+class "tick adapter" as TA <<driving adapter>> {
+  + onInterrupt() : void
+}
+class "clock adapter" as CA <<driven adapter>> {
+  + now() : datetime
+  + set(time : datetime) : void
+}
+class "LCD adapter" as LA <<driven adapter>> {
+  + message(text : String) : void
+}
+class "Keypad" as KP <<external>>
+class "Clock" as CL <<external>>
+class "Display" as DI <<external>>
+
+KC ..|> KI : implements
+SC ..|> TP : implements
+KA ..> KI : calls
+TA ..> TP : calls
+KP --> KA : key codes
+KC ..> KM : uses
+KC ..> CS : passes keys to
+SC ..> CS : time-out
+CS ..> KM : uses
+CS ..> DE : uses
+CS ..> RT : uses
+CS ..> CP : needs
+CS ..> DP : needs
+CA ..|> CP : implements
+LA ..|> DP : implements
+CA --> CL : talks to
+LA --> DI : talks to
+
+note bottom of CA : how the clock is reached waits for an ADR (Choices still open)
+@enduml

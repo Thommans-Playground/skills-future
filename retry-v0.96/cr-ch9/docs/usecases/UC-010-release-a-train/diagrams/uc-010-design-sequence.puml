@@ -1,0 +1,48 @@
+@startuml uc-010-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-010 Release a stopped or slowed train: design sequence (draft)
+
+actor "Dispatcher" as ACT
+participant "console/dispatcher" as DC <<driving adapter>>
+participant "protection.OrderTrain" as IP <<port>>
+participant "ReleaseTrainService" as S <<application>>
+participant "MovementOrder" as MO <<domain>>
+participant "Conflict" as CF <<domain>>
+participant "network.Control" as ON <<port>>
+participant "protection.OrderStore" as OO <<port>>
+participant "protection.ConflictStore" as OC <<port>>
+participant "protection.Onboard" as OB <<port>>
+participant "operations.Log" as OL <<port>>
+participant "network-client" as DN <<driven adapter>>
+participant "store" as DS <<driven adapter>>
+participant "onboard-link" as DO <<driven adapter>>
+participant "log-client" as DL <<driven adapter>>
+participant "Onboard computer" as XO <<external>>
+
+ACT -> DC : 1. release T101
+activate DC
+DC -> IP : releaseOrder(orderId)
+IP -> S : releaseOrder(orderId)
+activate S
+S -> ON : isController(North, Dana)
+ON -> DN : isController(North, Dana)
+S -> OO : find(orderId)
+OO -> DS : find(orderId)
+S -> OC : openFor(T101)
+S -> CF : involves(T101)
+S -> MO : 2. release(Dana, openConflicts)
+alt no conflict, in control
+  MO --> S : Released
+  S -> OO : 3. save(order)
+  S -> OL : write(released)
+  OL -> DL : write(released)
+  S -> OB : sendRelease(T101, orderId)
+  OB -> DO : sendRelease(T101, orderId)
+  DO -> XO : signed release
+else 2a or 2b
+  MO --> S #pink : Refused(movement-order.bad-state)
+end
+deactivate S
+deactivate DC
+@enduml

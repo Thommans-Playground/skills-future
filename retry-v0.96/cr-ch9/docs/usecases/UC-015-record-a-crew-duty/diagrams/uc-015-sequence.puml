@@ -1,0 +1,48 @@
+@startuml uc-015-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-015 Record a crew duty (draft)
+
+actor "Train crew member" as C
+actor "Payroll clerk" as P
+participant "Train traffic management system" as S
+
+C -> S : 1. sign on, naming T101
+activate S
+alt no duty open
+  group within 1 s (AC-015-04)
+    S -> S : 2. check T101 is known; keep OnDuty
+    alt #FBE3D6 2a. train not confirmed in time
+      S -> S : keep OnDuty, flagged "train not checked"
+    end
+  end
+  S --> C : "On duty since 06:10"
+else #FBE3D6 1a. already on duty
+  S -[#B34A00]-> C : "You are already on duty since 06:10"
+end
+deactivate S
+... the duty ...
+alt signs off
+  C -> S : 3. sign off
+  activate S
+  S --> C : 4. "Off duty: 9 h 20 min"
+  deactivate S
+else #FBE3D6 3a. not signed off within 14 h
+  S -> S : flag "open too long"
+end
+P -> S : 5. show Ben's duties
+activate S
+S --> P : duties for the pay period
+P -> S : 5a. add a correction to D-7, with a reason
+S --> P : correction kept; D-7 Corrected, struck through
+P -> S : 5b. edit D-7
+S -[#B34A00]-> P : "Duties cannot be changed; add a correction"
+deactivate S
+note over S #FFF4A8 : OPEN-020: crews planned for trains are not known
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

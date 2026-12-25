@@ -1,0 +1,45 @@
+@startuml payroll-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Payroll data model (draft)
+
+package "payroll (owns these)" {
+  entity "pay_staff_member" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * staffId : text
+    * name : text
+    * payBasis : text
+    * rate : numeric
+    * bankAccount : bytes <<encrypted>>
+  }
+  entity "pay_crew_duty" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * staffId : uuid <<FK>>
+    * signedOnAt : timestamp
+    signedOffAt : timestamp
+    * trainIds : json <<by identity>>
+    corrects : uuid
+  }
+  entity "pay_pay_run" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * periodFirstDay : date
+    * periodLastDay : date
+    * status : text
+  }
+  entity "pay_payslip" as T3 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * payRunId : uuid <<FK>>
+    * staffId : uuid <<FK>>
+    * gross : numeric
+    * net : numeric
+  }
+}
+T0 ||--o{ T1 : works
+T2 ||--|{ T3 : holds
+T0 ||--o{ T3 : is paid by
+@enduml

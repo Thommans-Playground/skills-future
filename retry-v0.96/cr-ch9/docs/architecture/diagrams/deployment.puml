@@ -1,0 +1,45 @@
+@startuml deployment
+' Syntax: https://plantuml.com/deployment-diagram
+!include ../../diagrams/_style.puml
+title Train traffic management system: deployment (draft)
+node "Control centre" {
+  node "planning pair" as PL
+  node "network pair" as NW
+  node "tracking pair" as TK
+  node "protection pair" as PR
+  node "operations pair" as OPS
+  node "consoles" as CON
+}
+node "Depot" {
+  node "train-health pair" as TH
+  node "maintenance console" as MCON
+}
+node "Boundary site" {
+  node "interchange pair" as IX
+}
+node "Office" {
+  node "payroll pair" as PY
+  node "payroll console" as PCON
+}
+node "Crew terminals (depots, stations)" as CT
+cloud "Bank" as BK
+node "Train (existing)" as OB
+node "Wayside (existing)" as WS
+cloud "Navstar GPS" as GPS
+CON --> PL
+CON --> NW
+CON --> PR
+CON --> OPS
+MCON --> TH
+OB <--> TK : radio
+OB <--> PR : radio
+OB <--> TH : radio
+WS <--> NW
+GPS --> TK
+PCON --> PY
+CT --> PY
+PY ..> TK : is train known? (rate-limited)
+PY <--> BK
+note bottom of OPS : every pair is an active node and a standby node (FR-039)
+note bottom of PY : on nodes shared with no rail service (NFR-019)
+@enduml

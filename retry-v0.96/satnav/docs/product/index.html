@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100vh; font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; color: #1f2328; background: #f5f6f7; }
+nav { overflow: auto; padding: 20px 12px; background: #fff; border-right: 1px solid #e1e4e8; }
+nav h1 { font-size: 18px; padding: 0 8px 8px; }
+nav h2 { font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #c8102e; padding: 18px 8px 6px; }
+nav a { display: block; padding: 5px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+nav a[aria-current] { background: #1f2328; color: #fff; }
+main { overflow: auto; display: flex; flex-direction: column; }
+section { flex: 1; display: flex; flex-direction: column; }
+section[hidden] { display: none; }
+header { padding: 14px 32px; border-bottom: 1px solid #e1e4e8; background: #fff; color: #5a6170; }
+header b { color: #1f2328; margin-right: 10px; }
+header a { float: right; color: #c8102e; }
+article { padding: 24px 32px 48px; max-width: 900px; }
+article > * { margin-bottom: 12px; }
+article h3 { margin-top: 28px; }
+ul, ol { padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #c9cdd6; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f1f2f4; }
+pre.mermaid[data-processed] { text-align: center; }
+pre { background: #fff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 12px; overflow: auto; font-size: 13px; }
+iframe { flex: 1; width: 100%; border: 0; min-height: 320px; }
+@media (max-width: 640px) { body { grid-template-columns: 1fr; height: auto; } iframe { min-height: 70vh; } }
+</style>
+</head>
+<body>
+<nav>
+<h1>Product</h1>
+<h2>Thinking</h2>
+<a href="#discover">Discovery</a>
+<a href="#strategy">Strategy</a>
+<a href="#plan">Plan</a>
+</nav>
+<main>
+<section id="s-discover" hidden>
+<header><b>Discovery</b>nobody yet (assumed: the customer&#x27;s pain is &quot;service that stays up and accurate at a cost it can afford to run&quot;; not asked) · 2026-12-25</header>
+<article>
+<h2>Discovery: a new satellite navigation system</h2>
+<p>Worked from the brief&#x27;s note and its nine requests only; nobody could be asked, so every pain reading is unconfirmed. The four lenses (pain, spark, alternatives, potential) were run in this conversation one after the other, not as separate agents, and no web search was approved.</p>
+<h3>At a glance</h3>
+<table><tr><th></th><th></th></tr><tr><td>The idea</td><td>A satellite navigation system that broadcasts position information worldwide, around the clock, for general use, run and kept in service at low cost.</td></tr><tr><td>The pain</td><td>The customer must offer users a positioning service it can guarantee, but running and refilling a constellation is costly and slow when people do most of the work.</td></tr><tr><td>What is special</td><td>Nothing unique in the service itself (GPS, GLONASS and Galileo exist); what could set it apart is cost to run: heavy automation and a one-week satellite replacement.</td></tr><tr><td>Quick win</td><td>Settle the two start points of the replacement week (REQ-003, REQ-004) before anything is sized on them.</td></tr><tr><td>Biggest potential</td><td>Operations so automated that a small crew runs the whole system, with operators called only for exceptions (REQ-002); must be true: the automation can be trusted near safety-of-life users.</td></tr><tr><td>Question to take forward</td><td>How might we keep every user&#x27;s position service up and accurate, day and night, while operators step in only when something unusual happens?</td></tr></table>
+<h3>The problem</h3>
+<p>The <strong>customer</strong> has to give users a position service it can stand behind with guarantees (REQ-008), because users on land, at sea and in the air depend on it (REQ-001), but a constellation&#x27;s satellites fail and wear out and a round-the-clock operation is expensive (REQ-002, REQ-005), which costs it money and its users&#x27; trust whenever service drops or degrades.</p>
+<p><strong>Opportunity:</strong> we can lower the cost of keeping the service up for the customer by automating routine operation and making satellite replacement fast and routine (REQ-002, REQ-004), leading to service guarantees it can afford to give.</p>
+<p><strong>Why chain:</strong> users lose or doubt their position ← a satellite or ground part fails or drifts and is not corrected in time ← correction and replacement need people and long lead times (guess) ← operating staff and spares are costly, so they are kept thin (guess).</p>
+<p><strong>One cause behind:</strong> the slow, people-heavy reaction to failure explains both the outage pain (users) and the cost pain (customer).</p>
+<p><strong>Who feels it most:</strong> users with safety-of-life needs (aviation, shipping), who need integrity as much as accuracy (guess, general domain knowledge).</p>
+<pre class="mermaid">flowchart LR
+  A[&quot;Satellite fails&quot;] --&gt; B[&quot;Noticed by an operator&quot;] --&gt; C[&quot;Replacement prepared&quot;] --&gt; D[&quot;Launched and placed&quot;] --&gt; E[&quot;Checked out&quot;] --&gt; F[&quot;Transmitting again&quot;]
+  B -. &quot;hurts: slow, manual&quot; .-&gt; C</pre>
+<h3>People</h3>
+<table><tr><th></th><th>User with a receiver</th><th>Operator</th><th>Maintainer</th></tr><tr><td>Who</td><td>military or civilian, on land, at sea or in the air (REQ-001)</td><td>runs the system around the clock, outside it (REQ-002)</td><td>keeps it in service, outside it (REQ-005)</td></tr><tr><td>Today</td><td>uses an existing system such as GPS (brief, Vision)</td><td>unknown: the system does not exist yet</td><td>unknown</td></tr><tr><td>Practical job</td><td>know where they are, now</td><td>keep every satellite healthy and the broadcast right</td><td>find and fix faults; replace what fails</td></tr><tr><td>Emotional job</td><td>trust the position (guess)</td><td>not be surprised at 3 a.m. (guess)</td><td>not be the reason service dropped (guess)</td></tr><tr><td>Social job</td><td>none found</td><td>be seen to keep the guarantee (guess)</td><td>none found</td></tr><tr><td>Pains</td><td>outages, poor accuracy (REQ-008)</td><td>many routine tasks, high cost (REQ-002)</td><td>hard-to-reach equipment, especially in space (REQ-009)</td></tr><tr><td>Gains</td><td>position anywhere, any weather (REQ-001)</td><td>automation handles the routine (REQ-002)</td><td>easy diagnosis and replacement (REQ-005)</td></tr><tr><td>In their words</td><td>none yet</td><td>none yet</td><td>none yet</td></tr></table>
+<h3>Who has a say</h3>
+<table><tr><th>Who</th><th>Influence</th><th>Interest</th><th>What we do</th></tr><tr><td>Customer</td><td>high</td><td>high</td><td>decides coverage, targets and guarantees (OPEN-001, OPEN-002)</td></tr><tr><td>Regulators and treaty bodies</td><td>high</td><td>medium</td><td>transmissions and spectrum must comply (brief, Constraints)</td></tr><tr><td>Subcontractors</td><td>medium</td><td>high</td><td>build most of it to the central team&#x27;s architecture (brief, Context)</td></tr><tr><td>Users</td><td>low</td><td>high</td><td>served through the signal and its published performance</td></tr></table>
+<h3>What is good and unique</h3>
+<table><tr><th>Strength</th><th>Verdict</th><th>Evidence</th></tr><tr><td>Worldwide position, any time, any weather</td><td>ordinary</td><td>REQ-001; existing systems do this (2026-12-25-satnav-brief.md)</td></tr><tr><td>Replacement operational within a week</td><td>better</td><td>REQ-004, REQ-003; guess that existing systems take longer</td></tr><tr><td>Extensive automation of operation</td><td>unproven</td><td>REQ-002</td></tr><tr><td>Easy, cheap maintenance; long life; extensible</td><td>unproven</td><td>REQ-005, REQ-009</td></tr><tr><td>Uses international standards and COTS</td><td>ordinary</td><td>2026-12-25-satnav-brief.md (Constraints)</td></tr></table>
+<p>&quot;Unique&quot; is a judgement from general knowledge, not market research.</p>
+<h3>Top 5 possibilities</h3>
+<table><tr><th>Idea</th><th>What it would open up</th><th>Value</th><th>Effort (guess)</th><th>Evidence</th><th>Think about</th></tr><tr><td>Settle when the replacement week starts</td><td>sizing of spares, launch contracts and checkout</td><td>high</td><td>small</td><td>REQ-003, REQ-004, OPEN-004</td><td>Is a spare satellite kept ready on the ground?</td></tr><tr><td>Exceptions-only operation: the system monitors itself and calls an operator</td><td>low operating cost, 24-hour cover with a small crew</td><td>high</td><td>large</td><td>REQ-002, OPEN-005</td><td>Which actions must a person confirm?</td></tr><tr><td>Integrity alerts to users when the signal cannot be trusted</td><td>safety-of-life use, service guarantees</td><td>high</td><td>medium</td><td>REQ-008; guess</td><td>Is integrity part of &quot;adequate service guarantees&quot;?</td></tr><tr><td>Replacement as a routine, rehearsed procedure with spares in stock</td><td>the one-week target becomes reliable</td><td>high</td><td>large</td><td>REQ-004</td><td>How many spares for which coverage?</td></tr><tr><td>A published service performance record</td><td>guarantees users can check</td><td>medium</td><td>medium</td><td>REQ-008; guess</td><td>Who would read it?</td></tr></table>
+<h3>Top 3 issues</h3>
+<table><tr><th>Issue</th><th>What we claim, and where</th><th>Why it may not hold</th><th>Cheapest check</th></tr><tr><td>The one-week replacement may not be possible</td><td>REQ-004, REQ-003</td><td>launch vehicles are booked months ahead; only a waiting spare and launcher would do it (guess)</td><td>ask the customer whether spares and launch slots are kept on standby</td></tr><tr><td>Automation may be limited by safety and regulation</td><td>REQ-002</td><td>uploading orbit and clock data to satellites serving aviation may need a person&#x27;s sign-off (guess)</td><td>ask the customer and regulator which actions need a person</td></tr><tr><td>&quot;Adequate&quot; guarantees have no number</td><td>REQ-008</td><td>nothing can be designed or proved against it</td><td>get numeric reliability and accuracy targets (OPEN-002)</td></tr></table>
+<h3>What to find out</h3>
+<table><tr><th>Guess</th><th>Method</th><th>Whom to ask</th></tr><tr><td>Spares and launch slots can be held on standby</td><td>interview</td><td>customer, launch provider</td></tr><tr><td>Operators may let the system act alone on routine uploads</td><td>interview</td><td>customer, regulator</td></tr><tr><td>Users need integrity alerts, not only accuracy</td><td>interview</td><td>aviation and maritime user bodies</td></tr></table>
+<h3>How might we</h3>
+<ol><li><strong>How might we keep every user&#x27;s position service up and accurate, day and night, while operators step in only when something unusual happens?</strong> — it joins the users&#x27; pain (outages) and the customer&#x27;s (cost), and covers REQ-001, REQ-002 and REQ-008.</li><li>How might we have a failed satellite&#x27;s place filled within a week of need?</li><li>How might we let users know at once when they should not trust the position?</li></ol>
+<h3>Set aside</h3>
+<ul><li>Reading &quot;the customer wants independence from other countries&#x27; systems&quot;: the brief does not say so.</li><li>Selling premium services (higher accuracy for a fee): not asked; the brief keeps to general use.</li><li>The sceptic step ran in this conversation, not as a separate agent; it downgraded &quot;replacement within a week&quot; from unique to better, since nothing was searched.</li></ul>
+</article>
+</section>
+<section id="s-strategy" hidden>
+<header><b>Strategy</b>draft · 2026-12-25</header>
+<article>
+<h2>Strategy</h2>
+<p>A draft built from the brief and its requests (REQ-001 to REQ-009) and the <a href="discover.md">discovery page</a>, which nobody has confirmed. <code>/vbench:product-market</code> was skipped: no web searches are approved, so there is no market page and the outside view below is general knowledge, marked as such.</p>
+<h3>Vision</h3>
+<p>Anyone with a receiver, anywhere on earth, knows their position at any time and in any weather, from a service the customer can afford to run and stand behind (REQ-001, REQ-008).</p>
+<h3>Positioning</h3>
+<p>For users on land, at sea and in the air who need to know where they are, the system is a worldwide satellite navigation service that broadcasts position information around the clock. Unlike the existing systems they use today (GPS, GLONASS, Galileo in development), it is built to be run largely by automation and to replace a failed satellite within a week (REQ-002, REQ-004). The difference is unproven: no market page exists.</p>
+<h3>Who first</h3>
+<table><tr><th>Segment</th><th>Why first</th><th>What they gain</th><th>What it costs them</th></tr><tr><td>General civilian users (land, sea, air)</td><td>the brief puts navigation of most general use first (REQ-001)</td><td>position anywhere, any time</td><td>a compatible receiver (unknown cost)</td></tr><tr><td>Military users</td><td>named in the brief; whether they get a restricted service is open (OPEN-006)</td><td>unknown</td><td>unknown</td></tr></table>
+<p><strong>Unit economics:</strong> the service is broadcast free to receivers in the usual model (general knowledge); revenue and the cost per user are unknown. What drives cost is known: operating staff and maintenance (REQ-002, REQ-005).</p>
+<h3>Strengths, weaknesses, opportunities, threats</h3>
+<table><tr><th></th><th>Item</th><th>What we do about it</th></tr><tr><td>Strength</td><td>designed for automation and fast replacement from the start (REQ-002, REQ-004)</td><td>make both testable early</td></tr><tr><td>Weakness</td><td>coverage, reliability and accuracy have no numbers (OPEN-001, OPEN-002)</td><td>get them before sizing the constellation</td></tr><tr><td>Weakness</td><td>very large; most of it built by subcontractors (brief, Context)</td><td>a small central team owns the architecture and the interfaces</td></tr><tr><td>Opportunity</td><td>international standards and COTS shorten building (brief, Constraints)</td><td>prefer standard interfaces everywhere</td></tr><tr><td>Threat</td><td>spectrum and transmission rules (brief, Constraints)</td><td>keep compliance a pass-or-fail requirement</td></tr><tr><td>Threat</td><td>users already have free systems (general knowledge)</td><td>compete on dependability, not novelty</td></tr></table>
+<h3>North Star</h3>
+<p><strong>Service availability to specification</strong>: the share of time and places in the coverage area where a user can get a position that meets the accuracy target. It shows value received by users, before any money moves.</p>
+<table><tr><th>Input measure</th><th>Kind</th><th>Leading or lagging</th><th>Read from</th><th>Baseline</th><th>Target</th><th>Worked out as</th><th>Why this level</th></tr><tr><td>Healthy satellites transmitting</td><td>breadth</td><td>leading</td><td>constellation status</td><td>unknown</td><td>unknown (OPEN-001)</td><td>the count coverage needs</td><td>below it, gaps open</td></tr><tr><td>Time to restore a failed satellite&#x27;s slot</td><td>efficiency</td><td>lagging</td><td>satellite records</td><td>unknown</td><td>under one week (REQ-004)</td><td>the customer&#x27;s own target</td><td>the customer&#x27;s own target</td></tr><tr><td>Signal-in-space accuracy</td><td>depth</td><td>leading</td><td>monitoring stations</td><td>unknown</td><td>unknown (OPEN-002)</td><td>from user needs</td><td>unknown</td></tr><tr><td>Operator interventions per day</td><td>efficiency</td><td>leading</td><td>operations log</td><td>unknown</td><td>unknown</td><td>from REQ-002</td><td>automation keeps cost down</td></tr></table>
+<p><strong>Balancing measure:</strong> wrong-position events not flagged to users (integrity failures), which would rise if interventions were cut too far.</p>
+<h3>Objectives</h3>
+<table><tr><th>Objective</th><th>Key result</th><th>Baseline</th><th>Target</th><th>By</th></tr><tr><td>Prove the system can put a satellite into service and broadcast usable position information</td><td>one satellite from launch preparation to transmitting, received by a user</td><td>none</td><td>under 168 hours (REQ-003)</td><td>unknown</td></tr><tr><td>Prove routine operation needs an operator only for exceptions</td><td>operator interventions on routine tasks</td><td>unknown</td><td>unknown</td><td>unknown</td></tr></table>
+<h3>Open questions</h3>
+<ul><li>OPEN-001: coverage area</li><li>OPEN-002: numeric reliability and accuracy targets</li><li>OPEN-006: restricted service for some users</li></ul>
+</article>
+</section>
+<section id="s-plan" hidden>
+<header><b>Plan</b>draft · 2026-12-25</header>
+<article>
+<h2>Plan</h2>
+<p>A draft from the requests (REQ-001 to REQ-009); priorities are proposed, nobody has decided them. The activities run in the order the system&#x27;s life runs: put satellites up, keep the broadcast right, watch it, recover from failure, keep the ground in service.</p>
+<h3>Story map</h3>
+<table><tr><th></th><th>Put satellites into service</th><th>Keep the broadcast right</th><th>Watch the service</th><th>Recover from failure</th><th>Keep it in service</th></tr><tr><td>First slice</td><td>prepare, launch, place and check out a satellite (REQ-003)</td><td>compute orbit and clock corrections and upload them to the satellites (REQ-001)</td><td>monitor the signals and flag a satellite unhealthy (REQ-008)</td><td>operator notified of an anomaly and acts (REQ-002)</td><td>switch ground power to backup (REQ-006)</td></tr><tr><td>Next</td><td></td><td>switch ground-space links to a backup path (REQ-007)</td><td>warn users when a satellite cannot be trusted (REQ-008)</td><td>replace a failed satellite within a week (REQ-004)</td><td>diagnose and repair ground equipment (REQ-005)</td></tr><tr><td>Later</td><td>retire a satellite at end of life (new)</td><td></td><td>publish service performance (new)</td><td>keep the orbit: manoeuvre a satellite back to its slot (new)</td><td>upgrade software and add functions (REQ-009)</td></tr></table>
+<h3>What breaks without each part</h3>
+<table><tr><th>Part</th><th>Without it, the user</th><th>First slice, later or drop</th></tr><tr><td>Satellite into service</td><td>cannot start: nothing transmits</td><td>first slice</td></tr><tr><td>Orbit and clock upload</td><td>gets a position that drifts out of accuracy within hours (general knowledge)</td><td>first slice</td></tr><tr><td>Signal monitoring and health</td><td>may use a wrong position without knowing</td><td>first slice</td></tr><tr><td>Operator notification</td><td>a fault waits until someone looks</td><td>first slice</td></tr><tr><td>Backup ground power</td><td>ground stops when purchased power fails, uploads stop</td><td>first slice, thin</td></tr><tr><td>Satellite replacement</td><td>service has a gap for months instead of a week</td><td>next</td></tr><tr><td>Ground repair</td><td>a fault lingers, redundancy is lost</td><td>next</td></tr></table>
+<h3>What comes before what</h3>
+<p>Before the use case pages exist, in order: a satellite in service comes first; then the orbit and clock upload, which needs a satellite to upload to; then monitoring, which needs a signal to watch; then anomaly handling and replacement, which need monitoring to raise them. Ground power and communications back everything up and can be built alongside.</p>
+<h3>Priorities</h3>
+<table><tr><th>Item</th><th>ID</th><th>Must, Should, Could, Won&#x27;t</th><th>Why</th></tr><tr><td>Position anywhere, any time</td><td>REQ-001</td><td>Must</td><td>the service itself</td></tr><tr><td>Put a satellite into service in under 168 hours</td><td>REQ-003</td><td>Must</td><td>nothing transmits without it</td></tr><tr><td>Operate around the clock, largely automated</td><td>REQ-002</td><td>Must</td><td>operation is a named function; cost</td></tr><tr><td>Reliable, accurate, redundant service</td><td>REQ-008</td><td>Must</td><td>the service guarantee</td></tr><tr><td>Replace a failed satellite within a week</td><td>REQ-004</td><td>Must</td><td>named customer target</td></tr><tr><td>Backup power for the ground</td><td>REQ-006</td><td>Must</td><td>the brief says must</td></tr><tr><td>Primary and backup communications</td><td>REQ-007</td><td>Must</td><td>control of the satellites</td></tr><tr><td>Easy to maintain</td><td>REQ-005</td><td>Should</td><td>cost, not service</td></tr><tr><td>Long-lived and extensible</td><td>REQ-009</td><td>Should</td><td>shapes the architecture, not this release</td></tr><tr><td>Publish service performance</td><td>new</td><td>Could</td><td>not asked</td></tr><tr><td>Retire a satellite at end of life</td><td>new</td><td>Could</td><td>implied by long life; not asked</td></tr><tr><td>Station-keeping manoeuvres</td><td>new</td><td>Should</td><td>without it a satellite drifts out of its slot (general knowledge)</td></tr></table>
+<h3>Riskiest assumptions</h3>
+<table><tr><th>Assumption</th><th>Cheapest test, and its kind</th><th>What would change the plan</th></tr><tr><td>A replacement can be operational within a week of need (REQ-004)</td><td>proof of concept: a timed rehearsal of the commissioning steps with a ground spare</td><td>if over a week, spares in orbit instead of on the ground, or a renegotiated target</td></tr><tr><td>Routine uploads can run with no operator confirmation (REQ-002)</td><td>ask the customer and regulator; proof of concept of an unattended upload cycle</td><td>if every upload needs a person, staffing and the time budget change</td></tr><tr><td>Accuracy can be held with the upload rate the ground can sustain (REQ-008)</td><td>proof of concept: simulate clock and orbit drift against the upload interval</td><td>more ground stations or inter-satellite links</td></tr></table>
+<h3>Hypotheses</h3>
+<p>&gt; We believe automating the orbit and clock upload cycle for operators will lead to fewer routine interventions. We &gt; will know we are right when routine interventions reach unknown (to be set from OPEN-005) by the first slice&#x27;s &gt; end. We will check it by counting interventions in a simulated week.</p>
+<table><tr><th>#</th><th>Hypothesis</th><th>Risk if wrong, and why that level</th><th>Threshold</th><th>Test</th><th>Compared with</th></tr><tr><td>1</td><td>The commissioning steps fit in 168 hours from launch preparation (REQ-003)</td><td>high: the customer named it, and REQ-004 rests on it</td><td>under 168 hours</td><td>timed rehearsal</td><td>baseline only</td></tr><tr><td>2</td><td>The upload cycle runs unattended for routine cases (REQ-002)</td><td>high: operating cost and staffing rest on it</td><td>unknown (OPEN-005)</td><td>simulated week</td><td>baseline only</td></tr><tr><td>3</td><td>Monitoring flags an unhealthy satellite before users are harmed (REQ-008)</td><td>high: safety-of-life users</td><td>unknown time to alarm (OPEN-002)</td><td>injected faults in simulation</td><td>baseline only</td></tr></table>
+<h3>Releases and gates</h3>
+<table><tr><th>Release</th><th>What it proves</th><th>In it</th><th>Exit criteria</th><th>If missed</th></tr><tr><td>1 First slice</td><td>the system can commission a satellite and keep its broadcast right</td><td>the first-slice row</td><td>hypotheses 1 to 3 met</td><td>change course: spares in orbit, more ground sites</td></tr><tr><td>2 Recovery</td><td>failure is recovered within a week</td><td>the next row</td><td>a replacement rehearsed in under a week</td><td>renegotiate REQ-004</td></tr></table>
+<p>Dates are unknown; the next release starts when the gate is met.</p>
+<p><strong>What each release needs inside:</strong></p>
+<table><tr><th>Promise to users</th><th>Engineering</th><th>Compliance and data</th><th>Support and sales</th><th>People</th></tr><tr><td>Position from a commissioned satellite</td><td>ground control, orbit determination, uplink</td><td>spectrum filings, standards</td><td>unknown</td><td>operators, 24 hours</td></tr><tr><td>Fast recovery</td><td>spares, launch contracts</td><td>launch licences</td><td>unknown</td><td>maintainers</td></tr></table>
+<h3>Suggested changes</h3>
+<ul><li>New request for <code>/vbench:requirements</code>: keep a satellite in its slot (station-keeping), from &quot;Recover from failure, Later&quot;.</li><li>New request: retire a satellite at end of life (regulation on space debris, general knowledge).</li><li>New request: publish service performance to users.</li></ul>
+<h3>Asked</h3>
+<table><tr><th>Date</th><th>Asked</th><th>Recommended</th><th>Answer</th></tr><tr><td>2026-12-25</td><td>Which pain sounds most like yours?</td><td>service that stays up and accurate at a cost the customer can afford</td><td>assumed: the recommended pain</td></tr><tr><td>2026-12-25</td><td>Run product-market (web searches)?</td><td>no: no web searches are approved</td><td>assumed: skipped</td></tr><tr><td>2026-12-25</td><td>Do the priorities above stand for this release?</td><td>as proposed</td><td>assumed: as proposed</td></tr></table>
+</article>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+// Diagrams are drawn when their page is first shown: Mermaid cannot measure a hidden one. Offline, the source stays.
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+function show() {
+  const wanted = location.hash.slice(1);
+  const current = links.find(a => a.hash === '#' + wanted) || links[0];
+  if (!current) return;
+  for (const a of links) {
+    a.toggleAttribute('aria-current', a === current);
+    const section = document.getElementById('s-' + a.hash.slice(1));
+    section.hidden = a !== current;
+    const frame = section.querySelector('iframe');
+    if (frame && a === current && !frame.src) frame.src = frame.dataset.src;
+    if (window.mermaid && a === current) mermaid.run({ nodes: section.querySelectorAll('pre.mermaid') }).catch(() => {});
+  }
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

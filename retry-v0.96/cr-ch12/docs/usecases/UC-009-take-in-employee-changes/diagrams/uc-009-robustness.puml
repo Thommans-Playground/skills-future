@@ -1,0 +1,31 @@
+@startuml uc-009-robustness
+title UC-009 Take in employee changes from HR: robustness (analysis) (draft)
+
+boundary "Nightly timer" as B0
+control "Import employee changes" as C1
+boundary "HR feed" as B1
+actor "HrLegacySystem" as X
+entity "Employee" as E1
+entity "ActivityLogEntry" as E2
+boundary "Alerts out" as B2
+control "React to employee.changed" as C2
+entity "LeaveBalance" as E3
+entity "LeaveRequest" as E4
+boundary "E-mail out" as B3
+
+B0 -- C1 : importEmployeeChanges
+C1 -- B1 : read changes
+B1 -- X
+C1 -- E1 : join, change, leave
+C1 -- E2 : log
+C1 -- B2 : alert on refused records
+C1 -- C2 : employee.changed, through the outbox
+C2 -- E3 : balances for a joiner
+C2 -- E4 : new approver; withdraw for a leaver
+C2 -- B3 : tell the new approver
+
+note bottom of B0 : driving adapter scheduler + inbound port staff.ImportEmployeeChanges
+note bottom of B1 : outbound port staff.HrFeed + driven adapter hr-feed
+note bottom of C2 : inbound port leave.OnEmployeeChanged
+note bottom of B2 : outbound port staff.Alerts + driven adapter alerts
+@enduml

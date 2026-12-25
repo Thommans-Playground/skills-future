@@ -1,0 +1,59 @@
+@startuml uc-008-sequence
+!include ../../../diagrams/_style.puml
+title UC-008 Keep a satellite in its orbital slot (draft)
+
+actor "Operator" as A
+participant "Satellite navigation system" as S
+participant "Satellite (via uplink)" as SAT
+
+S -> S : 1. predict drift
+activate S
+activate S
+deactivate S
+S --> A : 2. planned manoeuvre
+A -> S : 3. review; supervisor approves
+S -> S : 3. publish service notice
+activate S
+deactivate S
+... until the burn time ...
+S -> SAT : 4. unusable flag, then burn command
+activate SAT
+SAT --> S : burn done
+deactivate SAT
+S -> S : 5. record each command
+activate S
+deactivate S
+S -> SAT : 6. track
+activate SAT
+SAT --> S : orbit
+deactivate SAT
+S -> SAT : 7. new message (UC-002); usable flag
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 3a. another burn time
+  S -[#B34A00]-> A : plan changed and re-checked
+  note over S : Planned
+else #FBE3D6 3b. not needed
+  S -[#B34A00]-> A : cancelled with reason
+  note over S : Cancelled
+else #FBE3D6 3c. not a supervisor
+  S -[#B34A00]-> A : "Your role cannot do this."
+  note over S : Planned
+else #FBE3D6 4a. manual mode
+  S -[#B34A00]-> A : burn held
+  note over S : Approved
+else #FBE3D6 4b. anomaly open
+  S -[#B34A00]-> A : burn held
+  note over S : Approved
+else #FBE3D6 6a. outside tolerance
+  S -[#B34A00]-> A : anomaly raised (UC-006)
+  note over S : satellite Unusable
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

@@ -1,0 +1,55 @@
+@startuml uc-006-analysis-class
+title UC-006 Handle a satellite anomaly: the words (analysis) (draft)
+
+entity "Anomaly" as W0 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + detectedAt : time
+  + parameter : telemetry
+  + value : number
+  + limits : range
+  + diagnosis : text
+}
+entity "Satellite" as W1 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+class "Telemetry" as W2 <<draft>> <<value-object>> <<(V,white)>> {
+  + satellite : Satellite
+  + time : time
+  + readings : map
+}
+class "Telecommand" as W3 <<draft>> <<value-object>> <<(V,white)>> {
+  + satellite : Satellite
+  + command : text
+  + authentication : code
+  + issuedBy : person
+  + reason : text
+}
+entity "Alert" as W4 <<draft>> <<aggregate-root>> {
+  + source : event
+  + severity : warning
+  + raisedAt : time
+  + assignedTo : person
+  + acknowledgedBy : person
+}
+entity "AuditRecord" as W5 <<draft>> <<aggregate-root>> {
+  + what : text
+  + who : person
+  + when : time
+  + why : text
+}
+class "AnomalyDetected" as W6 <<draft>> <<domain-event>> <<(V,white)>> {
+  + satellite : Satellite
+  + detectedAt : time
+  + parameter : text
+}
+
+W0 "0..*" --> "1" W1 : concerns
+W0 "1" ..> "1..*" W2 : is seen in
+W1 "1" --> "0..*" W2 : reports
+W1 "1" --> "0..*" W3 : receives
+W5 "0..1" --> "0..1" W3 : records
+@enduml

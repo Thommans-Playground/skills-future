@@ -1,0 +1,48 @@
+@startuml uc-005-analysis-class
+title UC-005 Check out and commission a satellite: the words (analysis) (draft)
+
+entity "Satellite" as W0 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+entity "CheckoutTest" as W1 <<draft>> <<entity>> {
+  + name : text
+  + result : not
+  + runAt : time
+}
+entity "LaunchCampaign" as W2 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + slot : OrbitalSlot
+  + clockStartedAt : time
+  + deadline : time
+  + warningAt : time
+  + reason : new
+}
+entity "OrbitalSlot" as W3 <<draft>> <<aggregate-root>> {
+  + plane : plane
+  + position : angle
+  + tolerance : box
+}
+entity "NavigationMessage" as W4 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + issueOfData : integer
+  + validFrom : time
+  + validUntil : time
+  + orbitClock : OrbitClockSolution
+  + systemTime : SystemTime
+}
+class "SatelliteStatusChanged" as W5 <<draft>> <<domain-event>> <<(V,white)>> {
+  + satellite : Satellite
+  + from : state
+  + to : state
+  + controlMode : automatic
+}
+
+W0 "0..1" --> "0..1" W3 : occupies
+W0 "1" *-- "0..*" W1 : has
+W2 "0..*" --> "1" W0 : puts
+W2 "0..*" --> "1" W3 : fills
+@enduml

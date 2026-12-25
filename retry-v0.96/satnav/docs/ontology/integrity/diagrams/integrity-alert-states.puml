@@ -1,0 +1,18 @@
+@startuml integrity-alert-states
+!include ../../../diagrams/_style.puml
+title IntegrityAlert lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Raised : UC-003 step 2 breach seen
+Raised -down-> Broadcast : UC-003 step 4 unusable flag broadcast
+Broadcast -down-> AwaitingConfirmation : UC-003 step 6 signal back within threshold
+AwaitingConfirmation -down-> Broadcast : UC-003 6a breach seen again
+AwaitingConfirmation -down-> Cleared : UC-003 step 8 confirm
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

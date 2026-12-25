@@ -1,0 +1,23 @@
+@startuml pay-run-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title PayRun lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Calculated
+state Discarded
+state Released
+state Paid
+
+[*] -down-> Calculated : UC-016 step 2 start
+Calculated -right-> Discarded : UC-016 3a recalculate
+Calculated -down-> Released : UC-016 step 5 release [no flagged duty unsettled]
+Released -down-> Paid : UC-016 step 6 bank confirms
+note right of Released #FFF4A8 : OPEN-023: bank, format, cut-off
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

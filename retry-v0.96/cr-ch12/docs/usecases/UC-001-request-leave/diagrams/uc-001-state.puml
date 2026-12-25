@@ -1,0 +1,15 @@
+@startuml uc-001-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Request leave: how a LeaveRequest moves (draft)
+
+state Pending <<draft>>
+state Approved <<draft>>
+state RuleRefused <<draft>>
+
+[*] --> Pending : UC-001 step 4, rules accept, approval needed
+[*] --> Approved : UC-001 4a, no approval needed
+[*] --> RuleRefused : UC-001 3a, rules refuse
+
+note right of RuleRefused : 2a and 4b save nothing: no request exists (AC-001-07, AC-001-09)
+@enduml

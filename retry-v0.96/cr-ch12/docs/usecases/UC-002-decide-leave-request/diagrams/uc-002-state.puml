@@ -1,0 +1,12 @@
+@startuml uc-002-state
+!include ../../../diagrams/_style.puml
+title UC-002 Decide a leave request: how a LeaveRequest moves (draft)
+
+state Pending <<draft>>
+state Approved <<draft>>
+state Refused <<draft>>
+
+Pending --> Approved : UC-002 step 4, approve
+Pending --> Refused : UC-002 3a, refuse
+note right of Pending : 2a, 3b and 3c leave it where it was (AC-002-05, AC-002-06, AC-002-11)
+@enduml

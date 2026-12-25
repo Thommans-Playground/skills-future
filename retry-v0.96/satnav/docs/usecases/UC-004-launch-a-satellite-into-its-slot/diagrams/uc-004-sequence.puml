@@ -1,0 +1,60 @@
+@startuml uc-004-sequence
+!include ../../../diagrams/_style.puml
+title UC-004 Launch a satellite into its orbital slot (draft)
+
+actor "Supervisor" as A
+participant "Satellite navigation system" as S
+participant "Launch provider" as LP <<external>>
+participant "Satellite (via uplink)" as SAT
+
+A -> S : 1. view slots and satellites
+activate S
+A -> S : 2. open campaign: satellite 31 into slot B3
+S -> S : 2. reserve slot; start clock
+activate S
+deactivate S
+A -> S : 3. record each preparation step
+... days later ...
+LP -> S : 4. lift-off
+LP -> S : 5. separation
+S -> SAT : 6. acquire telemetry; take command
+activate SAT
+SAT --> S : telemetry
+deactivate SAT
+S -> SAT : 7. placement burns
+activate SAT
+SAT --> S : orbit
+deactivate SAT
+S --> A : 8. in slot: ready for checkout, hours used
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 2a. slot occupied or satellite not stored
+  S -[#B34A00]-> A : refused; nothing changes
+  note over S : slot and satellite unchanged
+else #FBE3D6 2b. not a supervisor
+  S -[#B34A00]-> A : "Your role cannot do this."
+  note over S : nothing changes
+else #FBE3D6 3a. aborted
+  S -[#B34A00]-> A : campaign Aborted
+  note over S : satellite Stored, slot Vacant
+else #FBE3D6 4a. launch delayed
+  S -[#B34A00]-> A : warning with hours left
+  note over S : clock keeps running
+else #FBE3D6 5a. launch failed
+  S -[#B34A00]-> A : campaign Failed; satellite Lost
+  note over S : slot Vacant
+else #FBE3D6 6a. no telemetry
+  S -[#B34A00]-> A : keep searching; alert
+  note over S : satellite Launched
+else #FBE3D6 7a. burn off nominal
+  S -[#B34A00]-> A : anomaly raised (UC-006)
+  note over S : satellite Placing
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

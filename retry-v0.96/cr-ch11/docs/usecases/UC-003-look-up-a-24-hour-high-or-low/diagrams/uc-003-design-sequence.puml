@@ -1,0 +1,62 @@
+@startuml uc-003-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-003 Look up a 24-hour high or low: design sequence (draft)
+
+actor "Weather watcher" as W
+participant "keypad adapter" as KA <<driving adapter>>
+participant "weather.KeyInput" as KI <<port>>
+participant "KeypadController" as KC <<application>>
+participant "KeypadMode" as KM <<domain>>
+participant "LookupExtremeService" as LS <<application>>
+participant "DailyExtremes" as DE <<domain>>
+participant "RainfallTotal" as RT <<domain>>
+participant "StationSettings" as ST <<domain>>
+participant "weather.DisplayPort" as DP <<port>>
+participant "LCD adapter" as LA <<driven adapter>>
+
+W -> KA : 1. HIGH
+activate KA
+KA -> KI : keyPressed(HIGH)
+KI -> KC : keyPressed(HIGH)
+activate KC
+KC -> KM : accepts(HIGH)
+KM --> KC : yes, in Normal
+KC -> LS : ask(HIGH)
+activate LS
+LS -> DP : 2. message("HIGH: PICK")
+DP -> LA : message("HIGH: PICK")
+deactivate LS
+deactivate KC
+deactivate KA
+W -> KA : 3. TEMP
+activate KA
+KA -> KI : keyPressed(TEMP)
+KI -> KC : keyPressed(TEMP)
+activate KC
+KC -> LS : pick(TEMP)
+activate LS
+LS -> DE : 4. extreme(temperature, high)
+activate DE
+alt Readings in the window
+  DE --> LS : Extreme 24.1 °C at 14:32
+else 4b. none
+  DE --> LS #pink : no data
+end
+deactivate DE
+opt 4d. HIGH then RAIN
+  LS -> RT : rateHigh()
+  activate RT
+  RT --> LS : highest rain rate and its time, 0.0 mm/h, or no data
+  deactivate RT
+end
+LS -> ST : units()
+ST --> LS : metric
+LS -> KM : show(ShowingExtreme)
+LS -> DP : 4. message("TEMP HIGH 24.1 C 14:32")
+DP -> LA : message(text)
+deactivate LS
+deactivate KC
+deactivate KA
+note over KC : 3b. a key KeypadMode does not accept is dropped here\n5. CANCEL, or 10 s on the tick (Schedule), clears the line and sets Normal
+@enduml

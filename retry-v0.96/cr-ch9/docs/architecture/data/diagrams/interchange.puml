@@ -1,0 +1,18 @@
+@startuml interchange-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Interchange data model (draft)
+
+package "interchange (owns these)" {
+  entity "ixg_train_handover" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * handoverId : uuid <<by identity>>
+    * trainId : uuid <<by identity>>
+    * direction : text
+    * boundaryPoint : text
+    * expectedAt : text
+  }
+}
+@enduml

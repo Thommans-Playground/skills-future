@@ -1,0 +1,28 @@
+@startuml system-context
+!include ../../diagrams/_style.puml
+title Satellite navigation system: context (draft)
+left to right direction
+actor "User with a receiver" as U
+actor "Operator" as O
+actor "Supervisor" as SV
+actor "Maintainer" as M
+rectangle "Satellite navigation system" as S {
+  rectangle "Space segment" as SP
+  rectangle "Ground segment" as GS
+}
+rectangle "Launch provider" as LP <<external>>
+rectangle "Purchased power" as PW <<external>>
+rectangle "Purchased communications" as CM <<external>>
+rectangle "UTC time laboratory" as TL <<external>>
+rectangle "Duty roster" as DR <<external>>
+SP --> U : navigation signal
+O --> GS : runs
+SV --> GS : decides
+M --> GS : repairs, updates
+GS --> SP : uploads, commands
+GS --> LP : launch orders
+PW --> GS : primary power
+CM --> GS : links
+TL --> GS : UTC
+DR --> GS : who is on duty
+@enduml

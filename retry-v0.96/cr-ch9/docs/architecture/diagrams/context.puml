@@ -1,0 +1,31 @@
+@startuml context
+' Syntax: https://plantuml.com/deployment-diagram
+!include ../../diagrams/_style.puml
+title Train traffic management system: context (draft)
+left to right direction
+actor "Traffic planner" as TP
+actor "Dispatcher" as D
+actor "Train engineer" as TE
+actor "Maintenance crew" as MC
+actor "System operator" as SO
+actor "Payroll clerk" as PCL
+actor "Train crew member" as TC
+rectangle "Train traffic management system" as S
+node "Navstar GPS" as GPS <<external>>
+node "Onboard computers (existing)" as OB <<external>>
+node "Interlockings and detectors (existing)" as WS <<external>>
+node "Neighbour traffic systems" as NB <<external>>
+node "Bank" as BK <<external>>
+TP --> S : plans
+D --> S : routes, watches, orders
+MC --> S : records maintenance
+SO --> S : runs nodes
+TE --> OB : acknowledges, hears alarms
+GPS --> S : fixes
+S <--> OB : positions, readings, routes, orders
+S <--> WS : occupancy, set requests
+S <--> NB : offers, answers
+PCL --> S : keeps pay details, releases pay
+TC --> S : signs on and off duty
+S <--> BK : payments, confirmations
+@enduml

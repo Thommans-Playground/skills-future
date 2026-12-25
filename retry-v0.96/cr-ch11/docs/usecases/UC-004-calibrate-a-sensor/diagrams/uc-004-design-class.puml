@@ -1,0 +1,86 @@
+@startuml uc-004-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-004 Calibrate a sensor: ports and adapters (design) (draft)
+
+package "core" {
+  class "KeypadController" as KC <<application>> {
+    --
+    + keyPressed(key : Key) : void
+  }
+  class "Schedule" as SC <<application>> {
+    --
+    + onTick() : void
+  }
+  class "CalibrateSensorService" as CS <<application>> {
+    - sensor : MeasurementKind
+    - value : number
+    --
+    + begin(kind : MeasurementKind) : void
+    + step(direction : UpDown) : void
+    + commit(reference : number) : void
+    + expire(now : datetime) : void
+  }
+  class "KeypadMode" as KM <<domain>> {
+    --
+    + accepts(key : Key) : boolean
+    + show(mode : Mode) : void
+  }
+  class "Sensor" as SE <<domain>> {
+    - calibration : Calibration
+    - possibleRange : Range
+    - lastRaw : RawValue
+    --
+    + latestReading() : Reading
+    + calibrate(reference : number, now : datetime) : Result
+    + calibrateGauge(knownAmount : Millimetres, tips : int, now : datetime) : Result
+  }
+}
+
+interface "weather.KeyInput" as KI <<port>> {
+  + keyPressed(key : Key) : void
+}
+interface "weather.Tick" as TP <<port>> {
+  + onTick() : void
+}
+interface "weather.StorePort" as STP <<port>> {
+  + save(record : Record) : void
+}
+interface "weather.DisplayPort" as DP <<port>> {
+  + message(text : String) : void
+}
+
+class "keypad adapter" as KA <<driving adapter>> {
+  + onScan() : void
+}
+class "tick adapter" as TA <<driving adapter>> {
+  + onInterrupt() : void
+}
+class "store adapter" as STA <<driven adapter>> {
+  + save(record : Record) : void
+}
+class "LCD adapter" as LA <<driven adapter>> {
+  + message(text : String) : void
+}
+class "Keypad" as KP <<external>>
+class "NonVolatileStore" as NV <<external>>
+class "Display" as DI <<external>>
+
+KC ..|> KI : implements
+SC ..|> TP : implements
+KA ..> KI : calls
+TA ..> TP : calls
+KP --> KA : key codes
+KC ..> KM : uses
+KC ..> CS : passes keys to
+SC ..> CS : time-out
+CS ..> SE : uses
+CS ..> KM : uses
+CS ..> STP : needs
+CS ..> DP : needs
+STA ..|> STP : implements
+LA ..|> DP : implements
+STA --> NV : talks to
+LA --> DI : talks to
+
+note bottom of STA : write-new-then-swap; medium waits for an ADR (Choices still open)
+@enduml

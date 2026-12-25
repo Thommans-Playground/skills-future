@@ -1,0 +1,19 @@
+@startuml track-section-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title TrackSection lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state InService
+state OutOfService
+
+[*] -down[dashed]-> InService : FR-016 load from network data
+InService -down-> OutOfService : UC-006 step 2 take out of service
+OutOfService -down-> InService : UC-006 step 6 return to service
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

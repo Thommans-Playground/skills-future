@@ -1,0 +1,20 @@
+@startuml manoeuvre-states
+!include ../../../diagrams/_style.puml
+title Manoeuvre lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Planned : UC-008 step 2 plan
+Planned -down-> Approved : UC-008 step 3 approve
+Approved -down-> Executing : UC-008 step 4 command burn
+Executing -down-> Completed : UC-008 step 6 orbit confirmed
+Executing -down-> Failed : UC-008 6a burn off nominal
+Planned -down-> Cancelled : UC-008 3b cancel
+Approved -down-> Cancelled : UC-008 3b cancel
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

@@ -1,0 +1,8 @@
+' Colour key for status diagrams. Include after the style: !include _legend.puml
+legend right
+  |<#A5D6A7> «implemented» |
+  |<#D5E8F7> «approved», not built |
+  |<#FCEBC5> «draft» |
+  |<#FFFFFF> «proposed», dashed |
+  |<#E4E4E4> «external», not ours |
+endlegend

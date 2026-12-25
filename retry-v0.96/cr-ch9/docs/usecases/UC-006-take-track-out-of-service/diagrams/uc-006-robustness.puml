@@ -1,0 +1,31 @@
+@startuml uc-006-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-006 Take a track section out of service: robustness (analysis) (draft)
+
+actor "Dispatcher" as A0
+boundary "Dispatcher console" as B0
+control "Take a track section out of service (the use case)" as C1
+entity "TrackSection" as E0
+entity "Region" as E1
+entity "TrainRoute" as E2
+boundary "Route query" as O0
+boundary "Section store" as O1
+boundary "Section events" as O2
+boundary "Log" as O3
+
+A0 -- B0
+B0 -- C1 : 1. takeOutOfService, 5. returnToService
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- O0
+C1 -- O1
+C1 -- O2
+C1 -- O3
+note bottom of B0 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of O0 : outbound port + driven adapter
+note bottom of O1 : outbound port + driven adapter
+note bottom of O2 : outbound port + driven adapter
+note bottom of O3 : outbound port + driven adapter
+@enduml

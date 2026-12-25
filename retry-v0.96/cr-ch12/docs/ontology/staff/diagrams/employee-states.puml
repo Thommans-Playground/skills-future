@@ -1,0 +1,15 @@
+@startuml employee-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Employee lifecycle (draft)
+hide empty description
+
+[*] -down-> Active : UC-009 joiner in the HR feed
+Active -left-> Active : UC-009 change; UC-008 approval mark
+Active -down-> Left : UC-009 leaver in the HR feed
+
+note right of Active #FFF4A8 : OPEN-001: which manager approves?
+legend right
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

@@ -1,0 +1,52 @@
+@startuml uc-006-sequence
+!include ../../../diagrams/_style.puml
+title UC-006 Handle a satellite anomaly (draft)
+
+actor "Operator" as A
+participant "Satellite navigation system" as S
+participant "Satellite (via uplink)" as SAT
+participant "Supervisor" as SV
+
+SAT -> S : 1. telemetry beyond limit
+activate S
+S -> SAT : 2. unusable health flag
+S --> A : 2. alert with telemetry
+A -> S : 3. acknowledge
+A -> S : 4. take manual control
+A -> S : 5. recovery command
+S -> SAT : 5. signed command
+activate SAT
+SAT --> S : accepted
+deactivate SAT
+SAT -> S : 6. telemetry within limits
+A -> S : 7. mark resolved
+S -> SAT : 8. usable flag; automatic mode
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 3a. not acknowledged in 5 min
+  S -[#B34A00]-> SV : escalate
+  note over S : anomaly open
+else #FBE3D6 4a. held by another operator
+  S -[#B34A00]-> A : "Satellite 7 is held by <operator>"
+  note over S : mode unchanged
+else #FBE3D6 5a. no response
+  S -[#B34A00]-> A : try another station
+  note over S : anomaly Recovering
+else #FBE3D6 6a. recovery fails
+  S -[#B34A00]-> SV : declare failed; propose replacement
+  note over S : satellite Failed
+else #FBE3D6 6b. not a supervisor
+  S -[#B34A00]-> A : "Your role cannot do this."
+  note over S : anomaly open
+else #FBE3D6 8a. integrity alert open
+  S -[#B34A00]-> A : stays unusable
+  note over S : until UC-003 clears
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

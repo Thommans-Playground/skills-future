@@ -1,0 +1,93 @@
+@startuml uc-001-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+' Analysis: the words this use case needs, in the ontology's terms, and how they relate. Fields only.
+title UC-001 Solve a cryptogram: the words (analysis) (draft)
+
+entity "Cryptogram" as CR <<draft>> <<aggregate-root>> {
+  + state : Given | Refused | Solving | Solved | Unsolvable
+  + refusalReason : text
+}
+class "Ciphertext" as CT <<draft>> <<value-object>> <<(V,white)>> {
+  + text : string
+}
+class "Plaintext" as PT <<draft>> <<value-object>> <<(V,white)>> {
+  + text : string
+}
+class "CipherWord" as CW <<draft>> <<value-object>> <<(V,white)>> {
+  + letters : string
+  + position : integer
+  + pattern : string
+}
+class "Key" as K <<draft>> <<value-object>> <<(V,white)>>
+class "Substitution" as SU <<draft>> <<value-object>> <<(V,white)>> {
+  + cipherLetter : letter
+  + plainLetter : letter
+}
+class "Hint" as H <<draft>> <<value-object>> <<(V,white)>>
+entity "Assumption" as A <<draft>> <<entity>> {
+  + order : integer
+  + suggestedBy : Heuristic name
+  + state : InForce | Retracted
+  + retractedBecause : text
+}
+entity "Conclusion" as C <<draft>> <<entity>> {
+  + drawnBy : Heuristic name
+  + state : InForce | Retracted
+}
+class "WordHypothesis" as WH <<draft>> <<value-object>> <<(V,white)>> {
+  + englishWord : string
+}
+class "Contradiction" as X <<draft>> <<value-object>> <<(V,white)>> {
+  + kind : two plain letters | two cipher letters | impossible word
+  + foundBy : text
+}
+class "Reasoner" as R <<draft>> <<domain-service>>
+entity "Heuristic" as HE <<draft>> <<aggregate-root>> {
+  + name : string
+  + kind : HeuristicKind
+}
+class "Suggestion" as SG <<draft>> <<value-object>> <<(V,white)>> {
+  + strength : number
+  + heuristic : Heuristic name
+}
+entity "Lexicon" as L <<draft>> <<aggregate-root>> {
+  + words : word with frequency
+}
+class "LetterStatistics" as LS <<draft>> <<value-object>> <<(V,white)>> {
+  + letterFrequency : letter to share
+  + pairFrequency : pair to share
+  + vowels : set of letters
+}
+
+CR "1" *-- "1" CT : has
+CR "1" *-- "0..*" H : is given with
+CR "1" *-- "0..*" A : holds
+CR "1" *-- "0..*" C : holds
+CR "1" *-- "1" K : has in force
+CR "1" *-- "0..*" CW : is split into
+CR "1" --> "0..1" PT : yields
+K "1" --> "0..26" SU : is made of
+H "1" --> "1" SU : carries
+A "1" --> "1" SU : carries
+C "1" --> "1" SU : carries
+A "0..*" --> "0..*" A : rests on
+C "0..*" --> "1..*" A : rests on
+A "0..*" --> "0..1" WH : comes from
+WH "0..*" --> "1" CW : is about
+X "0..*" --> "0..*" A : rests on
+A "0..*" --> "1" HE : is suggested by
+HE "1" --> "0..*" SG : makes
+SG "0..*" --> "0..1" SU : proposes
+SG "0..*" --> "0..1" WH : proposes
+HE ..> L : looks up
+HE ..> LS : uses
+R ..> CR : works on
+R ..> HE : asks
+
+note bottom of K : RULE-001: the key is one to one
+note bottom of H : RULE-002: hints come first and are never retracted
+note right of A : RULE-003: retraction takes exactly what rests on it\nRULE-004: every assumption names its heuristic\nRULE-006: no assumption again on the same basis
+note bottom of CR : RULE-005: solved means fully keyed and all English\nRULE-009: the plaintext keeps everything but letters
+note bottom of X : RULE-007: a word that can be no English word is a contradiction
+note bottom of R : RULE-010: only the Reasoner changes what is believed
+@enduml

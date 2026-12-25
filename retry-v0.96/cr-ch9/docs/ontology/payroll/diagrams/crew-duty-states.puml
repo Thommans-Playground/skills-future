@@ -1,0 +1,24 @@
+@startuml crew-duty-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title CrewDuty lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state OnDuty
+state SignedOff
+state Corrected
+
+[*] -down-> OnDuty : UC-015 step 2 sign on
+[*] -down-> SignedOff : UC-015 5a add a missing duty
+OnDuty -down-> SignedOff : UC-015 step 4 sign off
+OnDuty -right-> OnDuty : UC-015 3a open past the limit: flagged
+OnDuty -down-> Corrected : UC-015 5a corrected by a new duty
+SignedOff -down-> Corrected : UC-015 5a corrected by a new duty
+note right of OnDuty #FFF4A8 : OPEN-020: crews planned for trains are not known
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

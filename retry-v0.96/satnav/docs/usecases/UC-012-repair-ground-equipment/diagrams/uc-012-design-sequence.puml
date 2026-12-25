@@ -1,0 +1,96 @@
+@startuml uc-012-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-012 Repair ground equipment: design sequence (draft)
+
+actor "Maintainer" as A
+participant "MaintainerConsole" as DA <<driving adapter>>
+participant "RepairEquipment" as IP <<port>>
+participant "RepairEquipmentService" as S <<application>>
+participant "GroundEquipment" as D0 <<domain>>
+participant "WorkOrder" as D1 <<domain>>
+participant "EquipmentControl" as OP0 <<port>>
+participant "GroundEquipmentRegister" as OP1 <<port>>
+participant "WorkOrders" as OP2 <<port>>
+participant "EventPublisher" as OP3 <<port>>
+participant "Clock" as OP4 <<port>>
+participant "AlertSink" as OP5 <<port>>
+participant "AuditTrail" as OP6 <<port>>
+participant "EquipmentMonitorAdapter" as DR0 <<driven adapter>>
+participant "GroundStore" as DR1 <<driven adapter>>
+participant "BrokerPublisher" as DR3 <<driven adapter>>
+participant "ClockAdapter" as DR4 <<driven adapter>>
+participant "OperationsAlertClient" as DR5 <<driven adapter>>
+participant "OperationsAuditClient" as DR6 <<driven adapter>>
+participant "Ground equipment" as X0 <<external>>
+
+A -> DA : 5. return with test result
+activate DA
+DA -> IP : reportFault(equipment, fault)
+IP -> S : reportFault(equipment, fault)
+activate S
+S -> OP1 : find(equipment)
+OP1 -> DR1 : find(equipment)
+activate DR1
+DR1 --> S : GroundEquipment
+deactivate DR1
+S -> D0 : 2. takeOut(twin)
+D0 --> S : OutOfService
+S -> OP0 : moveFunction(from, to)
+OP0 -> DR0 : moveFunction(from, to)
+activate DR0
+DR0 -> X0 : switch
+X0 --> DR0 : done
+DR0 --> S : moved
+deactivate DR0
+S -> D1 : open(equipment, fault, now)
+D1 --> S : Open
+S -> OP3 : publish(faultDetected)
+OP3 -> DR3 : publish(faultDetected)
+activate DR3
+DR3 --> S : done
+deactivate DR3
+S -> D1 : 4. take(maintainer)
+D1 --> S : InProgress
+S -> D0 : startRepair()
+D0 --> S : UnderRepair
+S -> D0 : 6. returnAsStandby(testResult)
+D0 --> S : Standby
+S -> OP4 : now()
+OP4 -> DR4 : now()
+activate DR4
+DR4 --> S : time
+deactivate DR4
+S -> D1 : close(now)
+D1 --> S : Closed
+S -> OP2 : save(workOrder)
+OP2 -> DR1 : save(workOrder)
+activate DR1
+DR1 --> S : done
+deactivate DR1
+S -> OP6 : record(repair)
+OP6 -> DR6 : record(repair)
+activate DR6
+DR6 --> S : done
+deactivate DR6
+alt main scenario
+  S --> DA : done
+else 2b. twin not healthy
+  S -> D0 : takeOut(twin)
+  D0 --> S #pink : refused
+  S -> OP5 : raise(noTwin)
+  OP5 -> DR5 : raise(noTwin)
+  activate DR5
+  DR5 --> S : done
+  deactivate DR5
+else 5a. test failed
+  S -> D0 : returnAsStandby(testResult)
+  D0 --> S #pink : refused
+else 3a. cancelled
+  S -> D1 : cancel(reason)
+  D1 --> S #pink : Cancelled
+end
+S --> DA : work order state
+deactivate S
+DA --> A : work order closed
+deactivate DA
+@enduml

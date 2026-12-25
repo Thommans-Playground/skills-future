@@ -1,0 +1,22 @@
+@startuml uc-006-robustness
+title UC-006 Award personal time: robustness (analysis) (draft)
+
+actor "Manager" as A
+boundary "Award personal time page" as B1
+control "Award personal time" as C1
+entity "LeaveBalance" as E1
+entity "LeavePolicy" as E2
+entity "Employee" as E3
+entity "ActivityLogEntry" as E4
+
+A -- B1
+B1 -- C1 : 1. showAwardForm, 3. awardPersonalTime
+C1 -- E3 : is the manager the approver?
+C1 -- E2 : award limit
+C1 -- E1 : add the award
+C1 -- E4 : log
+
+note bottom of B1 : driving adapter web + inbound port leave.AwardPersonalTime
+note bottom of C1 : application service AwardPersonalTimeService (core)
+note bottom of E2 : read through port leave.RulesCheck
+@enduml

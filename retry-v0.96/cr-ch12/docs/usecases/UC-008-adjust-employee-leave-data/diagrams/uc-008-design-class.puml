@@ -1,0 +1,68 @@
+@startuml uc-008-design-class
+title UC-008 Adjust an employee's leave data: ports and adapters (design) (draft)
+
+package "core" {
+  class "AdjustLeaveDataService" as S <<application>> {
+    + findEmployeeLeave(nameOrNumber) : EmployeeLeaveView[*]
+    + adjustBalance(employee, leaveType, year, days, reason, adjustKey) : BalanceView
+    + setApprovalMark(employee, needsApproval) : EmployeeView
+  }
+  class "LeaveBalance" as B <<domain>> {
+    - entries : BalanceEntry[*]
+    --
+    + adjust(days, reason, by, key) : BalanceEntry
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "leave.AdjustLeaveData" as IP <<port>> {
+  + findEmployeeLeave(nameOrNumber) : EmployeeLeaveView[*]
+  + adjustBalance(employee, leaveType, year, days, reason, adjustKey) : BalanceView
+  + setApprovalMark(employee, needsApproval) : EmployeeView
+}
+interface "leave.LeaveBalances" as LBP <<port>> {
+  + balance(employee, leaveType, year) : LeaveBalance
+  + save(balance) : void
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + lockEmployee(employee) : void
+}
+interface "leave.StaffDirectory" as SD <<port>> {
+  + search(nameOrNumber) : EmployeeView[*]
+  + setApprovalMark(employee, needsApproval, by) : void
+}
+interface "audit.ActivityLog" as LOG <<port>> {
+  + append(entry) : void
+}
+class "EmployeeLeavePage" as DA <<driving adapter>> {
+  + handle(form) : Response
+}
+class "DbLeaveBalances" as DBB <<driven adapter>> {
+  + balance(employee, leaveType, year) : LeaveBalance
+  + save(balance) : void
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + lockEmployee(employee) : void
+}
+class "StaffCall" as SC <<driven adapter>> {
+  + search(nameOrNumber) : EmployeeView[*]
+  + setApprovalMark(employee, needsApproval, by) : void
+}
+class "DbActivityLog" as DBL <<driven adapter>> {
+  + append(entry) : void
+}
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> B : uses
+S ..> AP : uses
+S ..> LBP : needs
+S ..> LRP : needs
+S ..> SD : needs
+S ..> LOG : needs
+DBB ..|> LBP : implements
+DB ..|> LRP : implements
+SC ..|> SD : implements
+DBL ..|> LOG : implements
+note bottom of SC : calls staff.SetApprovalMark in process
+@enduml

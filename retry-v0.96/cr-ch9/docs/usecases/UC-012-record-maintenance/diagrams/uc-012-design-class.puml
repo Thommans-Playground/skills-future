@@ -1,0 +1,69 @@
+@startuml uc-012-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-012 Record maintenance on a train: ports and adapters (design) (draft)
+
+package "core" {
+  class "RecordMaintenanceService" as S <<application>> {
+    --
+    + showHistory(trainId) : list
+    + recordMaintenance(trainId, unitId, work, parts) : MaintenanceRecord
+    + correctRecord(recordId, work, parts) : MaintenanceRecord
+    + fitUnit(trainId, kind, safeRanges) : MonitoredUnit
+  }
+  class "MaintenanceRecord" as MR <<domain>> {
+    --
+    + record(unit, work, parts, by, at) : MaintenanceRecord
+    + correct(work, parts, by, at) : MaintenanceRecord
+  }
+  class "MonitoredUnit" as MU <<domain>> {
+    --
+    + fit(trainId, kind, ranges) : MonitoredUnit
+    + maintained(record) : void
+  }
+}
+interface "health.RecordMaintenance" as IR <<port>> {
+  + recordMaintenance(trainId, unitId, work, parts) : MaintenanceRecord
+  + correctRecord(recordId, work, parts) : MaintenanceRecord
+  + fitUnit(trainId, kind, safeRanges) : MonitoredUnit
+}
+interface "health.History" as IH <<port>> {
+  + showHistory(trainId) : list
+}
+interface "health.RecordStore" as OR <<port>> {
+  + forTrain(trainId) : list
+  + find(recordId) : MaintenanceRecord
+  + add(record) : void
+  + save(record) : void
+}
+interface "health.UnitStore" as OU <<port>> {
+  + find(unitId) : MonitoredUnit
+  + save(unit) : void
+}
+interface "health.Events" as OE <<port>> {
+  + publish(event) : void
+}
+interface "Clock" as OK <<port>> {
+  + now() : time
+}
+class "console/maintenance" as DC <<driving adapter>>
+class "store" as DS <<driven adapter>>
+class "messaging" as DM <<driven adapter>>
+class "gps-time" as DT <<driven adapter>>
+
+S ..|> IR : implements
+S ..|> IH : implements
+DC ..> IR : calls
+DC ..> IH : calls
+S ..> MR : uses
+S ..> MU : uses
+S ..> OR : needs
+DS ..|> OR : implements
+S ..> OU : needs
+DS ..|> OU : implements
+S ..> OE : needs
+DM ..|> OE : implements
+S ..> OK : needs
+DT ..|> OK : implements
+MR --> MU : services
+note bottom of DS : technology not chosen: Choices still open on the hexagons page
+@enduml

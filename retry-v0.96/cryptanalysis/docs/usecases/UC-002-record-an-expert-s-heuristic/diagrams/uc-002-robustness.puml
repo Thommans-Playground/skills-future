@@ -1,0 +1,18 @@
+@startuml uc-002-robustness
+title UC-002 Record an expert's heuristic: robustness (analysis) (draft)
+
+actor "Knowledge engineer" as KE
+boundary "Heuristics command" as B1
+control "List heuristics" as C1
+entity "Heuristic" as E1
+entity "HeuristicSource" as E2
+
+KE -- B1
+B1 -- C1 : 2. listHeuristics()
+C1 -- E1 : 3. check and list
+E1 -- E2 : 3. names its sources
+
+note bottom of B1 : driving adapter cli/heuristics + inbound port english_knowledge.ListHeuristics
+note bottom of C1 : application service ListHeuristicsService (core)
+note bottom of E1 : domain object, held in HeuristicCatalogue (core)
+@enduml

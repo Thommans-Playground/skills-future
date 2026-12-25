@@ -1,0 +1,21 @@
+@startuml region-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Region lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Controlled
+state HandoverOffered
+
+[*] -down[dashed]-> Controlled : FR-023 assign
+Controlled -down-> HandoverOffered : UC-007 step 2 offer
+HandoverOffered -down-> Controlled : UC-007 step 5 accept
+HandoverOffered -down-> Controlled : UC-007 3a decline or take back
+note right of Controlled #FFF4A8 : OPEN-007: how many regions and dispatchers
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

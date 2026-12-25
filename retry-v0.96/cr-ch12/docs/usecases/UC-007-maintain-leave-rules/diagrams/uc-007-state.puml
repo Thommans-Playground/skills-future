@@ -1,0 +1,16 @@
+@startuml uc-007-state
+!include ../../../diagrams/_style.puml
+title UC-007 Maintain the leave rules: how a LeaveRule moves (draft)
+
+state Scheduled <<draft>>
+state InForce <<draft>>
+state Retired <<draft>>
+
+[*] --> Scheduled : UC-007 step 4, date after today
+[*] --> InForce : UC-007 step 4, date today
+Scheduled --> Scheduled : UC-007 3a, change
+Scheduled --> InForce : UC-007 *d, date reached
+Scheduled --> Retired : UC-007 3b, retire
+InForce --> Retired : UC-007 3b, retire
+note right of InForce : change refused (AC-007-07)
+@enduml

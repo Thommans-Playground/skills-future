@@ -1,0 +1,10 @@
+@startuml uc-012-state
+!include ../../../diagrams/_style.puml
+title UC-012 Repair ground equipment: how GroundEquipment moves (draft)
+
+InService --> OutOfService : UC-012 step 2
+Standby --> InService : UC-012 step 2
+OutOfService --> UnderRepair : UC-012 step 4
+UnderRepair --> Standby : UC-012 step 6
+note right of UnderRepair : 5a: refused while the acceptance test fails (AC-012-08)
+@enduml

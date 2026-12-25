@@ -1,0 +1,22 @@
+@startuml uc-010-analysis-class
+title UC-010 Give a leave summary: the words (analysis) (draft)
+
+class "InternalSystem" as IS <<draft>> <<external>>
+class "LeaveSummary" as SU <<draft>> <<value-object>> <<(V,white)>> {
+  + employee : EmployeeNumber
+  + year : integer
+  + daysLeft : per LeaveType
+  + approvedLeave : list
+}
+entity "Employee" as EM <<draft>> <<aggregate-root>>
+entity "LeaveBalance" as LB <<draft>> <<aggregate-root>>
+entity "LeaveRequest" as LR <<draft>> <<aggregate-root>>
+class "LeaveType" as LT <<draft>> <<value-object>> <<(V,white)>>
+
+IS ..> SU : asks for
+SU --> EM : is about
+SU ..> LB : sums
+SU ..> LR : lists the Approved
+LR --> LT : is of
+note bottom of SU : NFR-013: sick leave only as "absent"
+@enduml

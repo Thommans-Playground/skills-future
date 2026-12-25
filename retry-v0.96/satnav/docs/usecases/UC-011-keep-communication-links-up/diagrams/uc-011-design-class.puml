@@ -1,0 +1,70 @@
+@startuml uc-011-design-class
+title UC-011 Keep communication links up: ports and adapters (design) (draft)
+
+package "core" {
+  class "KeepLinksUpService" as S <<application>> {
+    --
+    + reportLinkFailure(link, path) : void
+    + reportLinkRestored(link, path) : void
+  }
+  class "CommunicationLink" as D0 <<domain>> {
+    - primary : Path
+    - backup : Path
+    - state : State
+    --
+    + pathFailed(path) : Command
+    + pathStable(path, since, now) : Command
+  }
+}
+
+interface "KeepLinksUp" as IP <<port>> {
+  + reportLinkFailure(link, path) : void
+  + reportLinkRestored(link, path) : void
+}
+interface "LinkSwitch" as OP0 <<port>> {
+  + moveTraffic(link, path) : void
+}
+interface "CommunicationLinks" as OP1 <<port>> {
+  + find(id) : CommunicationLink
+  + save(link) : void
+}
+interface "Clock" as OP2 <<port>> {
+  + now() : time
+}
+interface "AlertSink" as OP3 <<port>> {
+  + raise(alert) : void
+}
+
+class "LinkMonitorAdapter" as DA <<driving adapter>> {
+  + onLinkEvent(event) : void
+}
+class "LinkSwitchAdapter" as DR0 <<driven adapter>> {
+  + moveTraffic(link, path) : void
+}
+class "GroundStore" as DR1 <<driven adapter>> {
+  + find(id) : CommunicationLink
+  + save(link) : void
+}
+class "ClockAdapter" as DR2 <<driven adapter>> {
+  + now() : time
+}
+class "OperationsAlertClient" as DR3 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "Communications provider" as X0 <<external>>
+class "Communications provider" as XA <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+DR0 --> X0 : talks to
+XA --> DA : drives
+@enduml

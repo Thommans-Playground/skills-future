@@ -1,0 +1,48 @@
+@startuml uc-010-sequence
+!include ../../../diagrams/_style.puml
+title UC-010 Keep a ground site powered (draft)
+
+actor "Purchased power supply" as A
+participant "Satellite navigation system" as S
+participant "Operator" as OP
+
+' Proves AC-010-01. Everything in this block must happen within the time.
+group within 60 s
+A -> S : 1. power fails
+activate S
+S -> S : 2. batteries carry the load
+activate S
+deactivate S
+S -> S : 3. start generator; switch to backup
+activate S
+deactivate S
+end
+S -> OP : 3. alert: site on backup power
+A -> S : 4. power restored
+... stable for 15 minutes ...
+S -> S : 5. switch back; stop generator
+activate S
+deactivate S
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 3a. fuel low
+  S -[#B34A00]-> OP : alert with hours left
+  note over S : site on backup
+else #FBE3D6 3b. fuel exhausted
+  S -[#B34A00]-> OP : alert operator and supervisor
+  note over S : site Unpowered; twins carry
+else #FBE3D6 3c. generator fails to start
+  S -[#B34A00]-> OP : alert with battery time
+  note over S : batteries carry
+else #FBE3D6 5a. fails again
+  S -[#B34A00]-> S : stable period restarts
+  note over S : site on backup
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

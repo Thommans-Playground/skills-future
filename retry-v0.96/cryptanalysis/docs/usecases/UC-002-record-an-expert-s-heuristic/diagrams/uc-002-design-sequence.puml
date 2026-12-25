@@ -1,0 +1,37 @@
+@startuml uc-002-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-002 Record an expert's heuristic: design sequence (draft)
+
+actor "Knowledge engineer" as KE
+participant "cli/heuristics" as DA <<driving adapter>>
+participant "english_knowledge.ListHeuristics" as IP <<port>>
+participant "ListHeuristicsService" as S <<application>>
+participant "HeuristicCatalogue" as CA <<domain>>
+participant "Heuristic" as HE <<domain>>
+
+KE -> DA : 2. heuristics
+activate DA
+DA -> IP : listHeuristics()
+IP -> S : listHeuristics()
+activate S
+S -> CA : 3. check()
+activate CA
+loop each heuristic
+  CA -> HE : sources()
+  HE --> CA : sources
+  CA -> HE : name()
+  HE --> CA : name
+end
+alt all have sources, names unique
+  CA --> S : Heuristic[]
+else 3a. no source
+  CA --> S #pink : Refused(heuristic.no-source, name)
+else 3b. name used twice
+  CA --> S #pink : Refused(heuristic.duplicate-name, name)
+end
+deactivate CA
+S --> DA : listing, or Refused
+deactivate S
+DA --> KE : one line per heuristic, or the refusal
+deactivate DA
+@enduml

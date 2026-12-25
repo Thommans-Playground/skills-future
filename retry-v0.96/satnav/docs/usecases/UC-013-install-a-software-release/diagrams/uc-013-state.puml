@@ -1,0 +1,12 @@
+@startuml uc-013-state
+!include ../../../diagrams/_style.puml
+title UC-013 Install a software release: how SoftwareRelease moves (draft)
+
+[*] --> Received : UC-013 step 1
+Received --> Verified : UC-013 step 2
+Received --> Rejected : UC-013 2a
+Verified --> Approved : UC-013 step 4
+Approved --> Installed : UC-013 step 5
+Installed --> RolledBack : UC-013 6a
+note right of Verified : 4a: approval by its preparer is refused (AC-013-05)
+@enduml

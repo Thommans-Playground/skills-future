@@ -1,0 +1,40 @@
+@startuml uc-002-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-002 Show the weather: robustness (analysis) (draft)
+
+actor "Timer" as TI
+boundary "tick" as B1
+control "Schedule" as C0
+control "Show the weather" as C1
+entity "Reading" as E1
+entity "WeatherCalculator" as E2
+entity "Trend" as E3
+entity "WeatherReport" as E4
+entity "StationSettings" as E5
+entity "RainfallTotal" as E7
+entity "Units" as E6
+boundary "the time" as B2
+boundary "show" as B3
+actor "Clock" as CL
+actor "Display" as DI
+
+TI -- B1
+B1 -- C0 : 1. onTick
+C0 -- C1 : 1. once a second
+C1 -- B2 : 1. now
+C1 -- E2 : 2-4. work out
+E2 -- E1 : reads
+E2 -- E3 : makes
+C1 -- E5 : 5. chosen Units
+E5 -- E6 : holds
+C1 -- E7 : 5. rainfall total
+C1 -- E4 : 5. build
+C1 -- B3 : 6. show
+B2 -- CL
+B3 -- DI
+
+note bottom of B1 : driving adapter (tick adapter) + inbound port weather.Tick
+note bottom of C1 : application service ReportService (core)
+note bottom of B2 : outbound port weather.ClockPort + clock adapter
+note bottom of B3 : outbound port weather.DisplayPort + LCD adapter
+@enduml

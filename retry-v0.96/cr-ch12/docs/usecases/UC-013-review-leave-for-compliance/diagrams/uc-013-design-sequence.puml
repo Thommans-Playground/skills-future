@@ -1,0 +1,61 @@
+@startuml uc-013-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-013 Review leave for compliance: design sequence (draft)
+
+actor "Compliance auditor" as A
+participant "LeaveReviewPage" as DA <<driving adapter>>
+participant "leave.ReviewLeave" as IP <<port>>
+participant "ReviewLeaveService" as S <<application>>
+participant "AccessPolicy" as AP <<domain>>
+participant "ReviewQuery" as Q <<domain>>
+participant "leave.StaffDirectory" as SD <<port>>
+participant "leave.LeaveRequests" as REP <<port>>
+participant "LeaveRequest" as LR <<domain>>
+
+A -> DA : 1. search
+activate DA
+DA -> IP : reviewLeaveRequests(employee, site, from, to, page)
+IP -> S : reviewLeaveRequests(employee, site, from, to, page)
+activate S
+S -> AP : allows(actor, "review-leave", all)
+alt #pink *b. not a compliance auditor
+  AP --> S : no
+  S --> DA : Refused(auth.forbidden)
+end
+S -> Q : of(employee, site, from, to)
+alt #pink 1a, 1b. no filter or range ends before it starts
+  Q --> S : Refused(review.bad-query)
+end
+S -> SD : findEmployees(hrNumber, name, site)
+alt #pink 1c. no employee has that number
+  SD --> S : none
+  S --> DA : Refused(employee.not-found)
+end
+SD --> S : employees, leavers included, with name and employee number
+S -> REP : query(employeeIds, from, to, page)
+REP --> S : requests with decision and override
+S -> LR : shownTo(role)
+LR --> S : request, sick leave as "absent" (2b)
+S --> DA : page of requests
+deactivate S
+DA --> A : 2. requests, newest first
+deactivate DA
+
+A -> DA : 3. pick a request
+activate DA
+DA -> IP : showReviewedRequest(requestId)
+IP -> S : showReviewedRequest(requestId)
+activate S
+S -> AP : allows(actor, "review-leave", request)
+S -> REP : find(requestId)
+REP --> S : request
+S -> SD : names(employee, decision.by, override.by)
+SD --> S : names and employee numbers
+S -> LR : shownTo(role)
+LR --> S : request; "approved at once" when no decision (4a)
+S --> DA : request
+deactivate S
+DA --> A : 4. request, decision, override
+deactivate DA
+note over S : no save is called: nothing changes on success or failure
+@enduml

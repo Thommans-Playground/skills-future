@@ -1,0 +1,30 @@
+@startuml navigation-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Navigation data model (draft)
+
+package "navigation (owns these)" {
+  entity "nav_navigation_message" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * satellite : Satellite
+    * issue_of_data : integer
+    * valid_from : time
+    * valid_until : time
+    * orbit_clock : OrbitClockSolution
+    * system_time : SystemTime
+    * health : usable
+    * status : text
+  }
+  entity "nav_service_notice" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * satellites : list
+    * outage_start : time
+    * outage_end : time
+    * reason : text
+    * published_at : time
+    * status : text
+  }
+}
+@enduml

@@ -1,0 +1,27 @@
+@startuml train-health-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Train health data model (draft)
+
+package "train-health (owns these)" {
+  entity "hlt_monitored_unit" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * unitId : uuid <<by identity>>
+    * trainId : uuid <<by identity>>
+    * kind : text
+    * safeRange : text
+    * readRate : text
+  }
+  entity "hlt_maintenance_record" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * recordId : uuid <<by identity>>
+    * trainId : uuid <<by identity>>
+    * unitId : uuid <<by identity>>
+    * work : text
+    * partsReplaced : text
+  }
+}
+@enduml

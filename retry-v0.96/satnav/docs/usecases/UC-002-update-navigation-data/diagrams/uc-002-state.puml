@@ -1,0 +1,10 @@
+@startuml uc-002-state
+!include ../../../diagrams/_style.puml
+title UC-002 Update the navigation data on the satellites: how NavigationMessage moves (draft)
+
+[*] --> Computed : UC-002 step 4
+Computed --> Checked : UC-002 step 5
+Computed --> Rejected : UC-002 5a
+Checked --> Uploaded : UC-002 step 7
+note right of Checked : 6a: manual mode leaves it Checked (AC-002-07)
+@enduml

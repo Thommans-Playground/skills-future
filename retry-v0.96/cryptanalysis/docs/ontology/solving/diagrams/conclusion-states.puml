@@ -1,0 +1,15 @@
+@startuml conclusion-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Conclusion lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> InForce : UC-001 step 4
+InForce -down-> Retracted : UC-001 5a, 3b basis gone
+
+legend right
+  | dashed arrow: no use case yet |
+endlegend
+@enduml

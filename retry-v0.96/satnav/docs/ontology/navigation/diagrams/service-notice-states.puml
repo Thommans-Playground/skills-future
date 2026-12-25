@@ -1,0 +1,16 @@
+@startuml service-notice-states
+!include ../../../diagrams/_style.puml
+title ServiceNotice lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Published : UC-008 step 3 publish
+Published -down-> Cancelled : UC-008 3b cancel
+Published -down-> Expired : UC-008 step 7 outage ends
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

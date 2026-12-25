@@ -1,0 +1,59 @@
+@startuml uc-011-design-class
+title UC-011 Remind approvers: ports and adapters (design) (draft)
+
+package "core" {
+  class "RemindApproversService" as S <<application>> {
+    + remindApprovers(today) : integer
+  }
+  class "LeaveRequest" as R <<domain>> {
+    - pendingSince : timestamp
+    - lastRemindedOn : date
+    --
+    + dueReminder(today, calendar) : boolean
+    + markReminded(today) : void
+  }
+}
+interface "leave.RemindApprovers" as IP <<port>> {
+  + remindApprovers(today) : integer
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + pendingSinceBefore(cutoff) : LeaveRequest[*]
+  + saveReminders(requests, email) : void
+}
+interface "leave.StaffDirectory" as SD <<port>> {
+  + employee(id) : EmployeeView
+}
+interface "leave.Clock" as CL <<port>> {
+  + today() : date
+}
+interface "leave.Mailer" as ML <<port>> {
+  + send(email) : void
+}
+class "DailyScheduler" as SCH <<driving adapter>> {
+  + at0800() : void
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + pendingSinceBefore(cutoff) : LeaveRequest[*]
+  + saveReminders(requests, email) : void
+}
+class "StaffCall" as SC <<driven adapter>> {
+  + employee(id) : EmployeeView
+}
+class "SystemClock" as CLK <<driven adapter>> {
+  + today() : date
+}
+class "EmailAdapter" as EA <<driven adapter>> {
+  + send(email) : void
+}
+S ..|> IP : implements
+SCH ..> IP : calls
+S ..> R : uses
+S ..> LRP : needs
+S ..> SD : needs
+S ..> CL : needs
+DB ..|> LRP : implements
+SC ..|> SD : implements
+CLK ..|> CL : implements
+EA ..|> ML : implements
+note bottom of EA : called by the outbox dispatcher; middleware not chosen (OPEN-013)
+@enduml

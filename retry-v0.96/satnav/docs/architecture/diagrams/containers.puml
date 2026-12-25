@@ -1,0 +1,30 @@
+@startuml containers
+!include ../../diagrams/_style.puml
+title Satellite navigation system: hexagons as services (draft)
+node "Satellite (x about 30)" as SAT {
+  component "On-board navigation payload" as OBP
+  component "On-board fault detection" as OBF
+}
+node "Uplink station (x about 5)" as UPS
+node "Monitoring station (x about 20)" as MON
+node "Prime control centre" as PC {
+  component "Navigation" as N
+  component "Integrity" as I
+  component "Constellation" as K
+  component "Ground" as G
+  component "Operations" as O
+  database "Store" as DB
+}
+node "Standby control centre" as BC
+MON --> N : measurements
+MON --> I : observations
+N --> UPS : uploads
+K --> UPS : commands
+UPS --> SAT : space link
+I --> N : SetHealth
+N ..> O : AlertSink
+I ..> O : AlertSink
+K ..> O : AlertSink
+G ..> O : AlertSink
+PC --> BC : replication
+@enduml

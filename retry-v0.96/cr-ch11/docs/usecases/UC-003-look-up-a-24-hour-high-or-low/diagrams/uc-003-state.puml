@@ -1,0 +1,15 @@
+@startuml uc-003-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-003 Look up a 24-hour high or low: how the KeypadMode moves (draft)
+
+state "Normal" as Normal <<draft>>
+state "ShowingExtreme" as ShowingExtreme <<draft>>
+
+[*] --> Normal
+Normal --> ShowingExtreme : steps 1-4 HIGH/LOW, then a measurement key\n4d HIGH, then RAIN
+ShowingExtreme --> Normal : step 5 CANCEL or 10 s
+ShowingExtreme --> ShowingExtreme : 4c HIGH/LOW, then a key
+
+note right of Normal : 3a no key in 5 s, 3b other key, 3c LOW then RAIN: stays Normal (AC-003-04, AC-003-07, AC-003-10)
+@enduml

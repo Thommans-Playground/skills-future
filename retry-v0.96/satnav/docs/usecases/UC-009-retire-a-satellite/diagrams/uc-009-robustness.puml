@@ -1,0 +1,25 @@
+@startuml uc-009-robustness
+title UC-009 Retire a satellite: robustness (analysis) (draft)
+
+actor "Supervisor" as A
+boundary "constellation console" as B1
+control "Retire a satellite (the use case)" as C1
+entity "Satellite" as E0
+entity "Manoeuvre" as E1
+entity "OrbitalSlot" as E2
+boundary "SatelliteLink" as B2
+actor "Uplink station" as X0
+
+A -- B1
+B1 -- C1 : retireSatellite
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- B2
+B2 -- X0
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml

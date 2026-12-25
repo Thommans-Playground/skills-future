@@ -1,0 +1,51 @@
+@startuml uc-006-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-006 Choose units: design sequence (draft)
+
+actor "Weather watcher" as W
+participant "keypad adapter" as KA <<driving adapter>>
+participant "weather.KeyInput" as KI <<port>>
+participant "KeypadController" as KC <<application>>
+participant "KeypadMode" as KM <<domain>>
+participant "ChooseUnitsService" as CU <<application>>
+participant "StationSettings" as ST <<domain>>
+participant "weather.StorePort" as STP <<port>>
+participant "weather.DisplayPort" as DP <<port>>
+participant "store adapter" as STA <<driven adapter>>
+participant "LCD adapter" as LA <<driven adapter>>
+
+W -> KA : 2. ENTER at UNITS
+activate KA
+KA -> KI : keyPressed(ENTER)
+KI -> KC : keyPressed(ENTER)
+activate KC
+KC -> CU : begin()
+activate CU
+CU -> ST : units()
+ST --> CU : metric
+CU -> KM : show(ChoosingUnits)
+CU -> DP : message("UNITS METRIC")
+DP -> LA : message(text)
+deactivate CU
+deactivate KC
+deactivate KA
+W -> KA : 4. ENTER
+activate KA
+KA -> KI : keyPressed(ENTER)
+KI -> KC : keyPressed(ENTER)
+activate KC
+KC -> CU : commit(imperial)
+activate CU
+CU -> ST : choose(imperial)
+CU -> STP : save(settings)
+STP -> STA : save(settings)
+activate STA
+STA --> CU : saved
+deactivate STA
+CU -> KM : show(Normal)
+deactivate CU
+deactivate KC
+deactivate KA
+note over KC : 3a. CANCEL here, or 30 s on the tick (Schedule), sets Normal with the Units unchanged
+@enduml

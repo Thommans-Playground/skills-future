@@ -1,0 +1,61 @@
+@startuml uc-002-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-002 Show the weather (draft)
+
+participant "Timer" as TI <<external>>
+participant "Weather station" as S
+participant "Clock" as CL <<external>>
+participant "Display" as DI <<external>>
+
+TI -> S : 1. tick (once a second)
+activate S
+' Proves AC-002-08: a change reaches the display within 2 s.
+group within 2 s of a sensor change (AC-002-08)
+  S -> CL : 1. time and date?
+  activate CL
+  CL --> S : time
+  deactivate CL
+  S -> S : 2. wind chill (AC-002-02)
+  activate S
+  alt cold and windy
+    S -> S : by the index
+  else 2a. warm or calm
+    S -> S : equals the temperature (AC-002-03)
+  else #FBE3D6 2b. temperature or wind missing
+    S -[#B34A00]> S : wind chill missing (AC-002-07)
+  end
+  deactivate S
+  S -> S : 3. dew point (AC-002-04)
+  activate S
+  deactivate S
+  S -> S : 4. Trends (AC-002-05)
+  activate S
+  alt 3 hours of history
+    S -> S : rising, steady or falling
+  else 4a. under 3 hours
+    S -> S : not yet known (AC-002-06)
+  end
+  deactivate S
+  S -> S : 5. build WeatherReport in the chosen Units, with the rainfall over the previous 24 hours (AC-002-10)
+  activate S
+  alt rain gauge Working
+    S -> S : rainfall total from RainfallTotal
+  else #FBE3D6 5a. rain gauge Failed
+    S -[#B34A00]> S : rainfall shown as --- (AC-002-07)
+  end
+  deactivate S
+  S -> DI : 6. draw what changed (AC-002-01, AC-002-09)
+  activate DI
+  DI --> S : drawn
+  deactivate DI
+end
+deactivate S
+
+note over S #FFF4A8 : OPEN-003: the trend threshold is assumed\nOPEN-014: which rainfall is shown
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

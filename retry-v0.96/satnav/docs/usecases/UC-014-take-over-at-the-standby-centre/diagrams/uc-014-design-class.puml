@@ -1,0 +1,94 @@
+@startuml uc-014-design-class
+title UC-014 Take over control at the standby control centre: ports and adapters (design) (draft)
+
+package "core" {
+  class "TakeOverControlService" as S <<application>> {
+    --
+    + reportCentreLost(centre) : void
+    + syncStandby(centre) : void
+    + startTakeover(centre, supervisor) : void
+    + confirmControl(centre) : void
+  }
+  class "ControlCentre" as D0 <<domain>> {
+    - role : Role
+    - dataAge : duration
+    - state : State
+    --
+    + lost() : void
+    + startTakeover(other) : void
+    + confirm(checks) : void
+    + rejoin() : void
+  }
+}
+
+interface "TakeOverControl" as IP <<port>> {
+  + reportCentreLost(centre) : void
+  + syncStandby(centre) : void
+  + startTakeover(centre, supervisor) : void
+  + confirmControl(centre) : void
+}
+interface "StandbySync" as OP0 <<port>> {
+  + dataAge(centre) : duration
+  + fence(centre) : void
+  + takeControl(centre) : Checks
+}
+interface "ControlCentres" as OP1 <<port>> {
+  + find(id) : ControlCentre
+  + save(centre) : void
+}
+interface "EventPublisher" as OP2 <<port>> {
+  + publish(event) : void
+}
+interface "Clock" as OP3 <<port>> {
+  + now() : time
+}
+interface "AlertSink" as OP4 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP5 <<port>> {
+  + record(entry) : void
+}
+
+class "SupervisorConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "CentreReplication" as DR0 <<driven adapter>> {
+  + dataAge(centre) : duration
+  + fence(centre) : void
+  + takeControl(centre) : Checks
+}
+class "GroundStore" as DR1 <<driven adapter>> {
+  + find(id) : ControlCentre
+  + save(centre) : void
+}
+class "BrokerPublisher" as DR2 <<driven adapter>> {
+  + publish(event) : void
+}
+class "ClockAdapter" as DR3 <<driven adapter>> {
+  + now() : time
+}
+class "OperationsAlertClient" as DR4 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR5 <<driven adapter>> {
+  + record(entry) : void
+}
+class "Other control centre" as X0 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+DR0 --> X0 : talks to
+@enduml

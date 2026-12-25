@@ -1,0 +1,95 @@
+@startuml uc-014-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-014 Take over control at the standby control centre: design sequence (draft)
+
+actor "Supervisor" as A
+participant "SupervisorConsole" as DA <<driving adapter>>
+participant "TakeOverControl" as IP <<port>>
+participant "TakeOverControlService" as S <<application>>
+participant "ControlCentre" as D0 <<domain>>
+participant "StandbySync" as OP0 <<port>>
+participant "ControlCentres" as OP1 <<port>>
+participant "EventPublisher" as OP2 <<port>>
+participant "Clock" as OP3 <<port>>
+participant "AlertSink" as OP4 <<port>>
+participant "AuditTrail" as OP5 <<port>>
+participant "CentreReplication" as DR0 <<driven adapter>>
+participant "GroundStore" as DR1 <<driven adapter>>
+participant "BrokerPublisher" as DR2 <<driven adapter>>
+participant "ClockAdapter" as DR3 <<driven adapter>>
+participant "OperationsAlertClient" as DR4 <<driven adapter>>
+participant "OperationsAuditClient" as DR5 <<driven adapter>>
+participant "Other control centre" as X0 <<external>>
+
+A -> DA : 3. start takeover
+activate DA
+DA -> IP : reportCentreLost(centre)
+IP -> S : reportCentreLost(centre)
+activate S
+S -> OP1 : find(centre)
+OP1 -> DR1 : find(centre)
+activate DR1
+DR1 --> S : ControlCentre
+deactivate DR1
+S -> D0 : startTakeover(other)
+D0 --> S : TakingOver
+S -> OP0 : 4. fence(centre)
+OP0 -> DR0 : 4. fence(centre)
+activate DR0
+DR0 -> X0 : fence old prime
+X0 --> DR0 : done
+DR0 --> S : fenced
+deactivate DR0
+S -> OP0 : dataAge(centre)
+OP0 -> DR0 : dataAge(centre)
+activate DR0
+DR0 -> X0 : dataAge(centre)
+X0 --> DR0 : done
+DR0 --> S : age
+deactivate DR0
+S -> OP0 : 5. takeControl(centre)
+OP0 -> DR0 : 5. takeControl(centre)
+activate DR0
+DR0 -> X0 : take lease
+X0 --> DR0 : done
+DR0 --> S : checks
+deactivate DR0
+S -> D0 : 6. confirm(checks)
+D0 --> S : Prime
+S -> OP1 : save(centre)
+OP1 -> DR1 : save(centre)
+activate DR1
+DR1 --> S : done
+deactivate DR1
+S -> OP2 : publish(controlMoved)
+OP2 -> DR2 : publish(controlMoved)
+activate DR2
+DR2 --> S : done
+deactivate DR2
+S -> OP3 : now()
+OP3 -> DR3 : now()
+activate DR3
+DR3 --> S : time
+deactivate DR3
+S -> OP5 : record(takeover)
+OP5 -> DR5 : record(takeover)
+activate DR5
+DR5 --> S : done
+deactivate DR5
+alt main scenario
+  S --> DA : done
+else 3a or 3b. refused
+  S -> D0 : startTakeover(other)
+  D0 --> S #pink : refused
+else 4a. data old
+  S -> OP4 : raise(dataAge)
+  OP4 -> DR4 : raise(dataAge)
+  activate DR4
+  DR4 --> S : done
+  deactivate DR4
+end
+S --> DA : centre state
+deactivate S
+DA --> A : centre in control
+deactivate DA
+@enduml

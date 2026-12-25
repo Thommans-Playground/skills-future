@@ -1,0 +1,8 @@
+name: cryptanalysis
+type: product
+card:
+  maturity: 1
+  criticality: 1
+  security: 1
+  exposure: 1
+  obligations: 1

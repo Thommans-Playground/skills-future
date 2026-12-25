@@ -1,0 +1,11 @@
+@startuml uc-007-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-007 Hand over control of a region: how Region moves (draft)
+
+state Controlled
+state HandoverOffered
+Controlled --> HandoverOffered : UC-007 step 2 offer
+HandoverOffered --> Controlled : UC-007 step 5 accept / 3a decline / 3b take back
+note right of HandoverOffered : 4a: a wrong receiver leaves it here (AC-007-04)
+@enduml

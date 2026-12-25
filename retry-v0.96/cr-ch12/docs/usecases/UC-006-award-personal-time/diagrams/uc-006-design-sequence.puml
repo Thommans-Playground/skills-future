@@ -1,0 +1,50 @@
+@startuml uc-006-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-006 Award personal time: design sequence (draft)
+
+actor "Manager" as A
+participant "AwardPage" as DA <<driving adapter>>
+participant "leave.AwardPersonalTime" as IP <<port>>
+participant "AwardPersonalTimeService" as S <<application>>
+participant "AccessPolicy" as AP <<domain>>
+participant "leave.StaffDirectory" as SD <<port>>
+participant "leave.RulesCheck" as RCP <<port>>
+participant "leave.LeaveBalances" as LBP <<port>>
+participant "LeaveBalance" as B <<domain>>
+participant "BalanceEntry" as BE <<domain>>
+participant "audit.ActivityLog" as LOG <<port>>
+
+A -> DA : 3. submit award
+activate DA
+DA -> IP : awardPersonalTime(employee, days, reason, awardKey)
+IP -> S : awardPersonalTime(employee, days, reason, awardKey)
+activate S
+S -> SD : employee(employee)
+SD --> S : approver, site
+S -> AP : allows(actor, "award", employee)
+alt #pink 1b. not the approver, or themselves
+  AP --> S : no
+  S --> DA : Refused(leave-request.not-found)
+end
+S -> RCP : awardLimit(site, year)
+RCP --> S : 3 days a year, or none (1a)
+S -> LBP : balance(employee, personal, year)
+LBP --> S : LeaveBalance
+S -> B : award(days, reason, actor, limit, awardKey)
+activate B
+alt within the limit
+  B -> BE : create(award, days, reason, actor)
+  B --> S : new balance
+else #pink 3a. over the limit
+  B --> S : Refused(award.over-limit)
+else #pink 2a. wrong days
+  B --> S : Refused(leave-request.invalid)
+end
+deactivate B
+S -> LBP : save(balance)
+S -> LOG : append(entry)
+S --> DA : the new balance
+deactivate S
+DA --> A : 4. Awarded <n> days
+deactivate DA
+@enduml

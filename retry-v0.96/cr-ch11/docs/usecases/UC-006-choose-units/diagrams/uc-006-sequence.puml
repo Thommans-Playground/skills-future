@@ -1,0 +1,41 @@
+@startuml uc-006-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-006 Choose units (draft)
+
+actor "Weather watcher" as W
+participant "Keypad" as KP <<external>>
+participant "Weather station" as S
+participant "Display" as DI <<external>>
+participant "NonVolatileStore" as NV <<external>>
+
+W -> KP : 1. MODE
+KP -> S : MODE
+activate S
+S -> DI : menu
+W -> KP : 2. DOWN, DOWN, ENTER (UNITS)
+KP -> S : keys
+S -> DI : 2. "UNITS METRIC"
+W -> KP : 3. UP
+KP -> S : UP
+S -> DI : 3. "UNITS IMPERIAL"
+alt 4. ENTER
+  W -> KP : ENTER
+  KP -> S : ENTER
+  S -> NV : save StationSettings whole (AC-006-04)
+  activate NV
+  NV --> S : saved
+  deactivate NV
+  S -> DI : next report in imperial (AC-006-01)
+else #FBE3D6 3a. CANCEL, or 30 s with no key
+  ... 30 seconds later ...
+  S -[#B34A00]> DI : clear the message line (AC-006-02)
+  note over S : Units unchanged
+end
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

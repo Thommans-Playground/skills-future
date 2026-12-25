@@ -1,0 +1,13 @@
+@startuml uc-008-state
+!include ../../../diagrams/_style.puml
+title UC-008 Keep a satellite in its orbital slot: how Manoeuvre moves (draft)
+
+[*] --> Planned : UC-008 step 2
+Planned --> Approved : UC-008 step 3
+Planned --> Cancelled : UC-008 3b
+Approved --> Cancelled : UC-008 3b
+Approved --> Executing : UC-008 step 4
+Executing --> Completed : UC-008 step 6
+Executing --> Failed : UC-008 6a
+note right of Planned : 3c: approval by a non-supervisor is refused (AC-008-08)
+@enduml

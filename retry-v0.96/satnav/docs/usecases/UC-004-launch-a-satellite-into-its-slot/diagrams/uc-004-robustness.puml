@@ -1,0 +1,33 @@
+@startuml uc-004-robustness
+title UC-004 Launch a satellite into its orbital slot: robustness (analysis) (draft)
+
+actor "Supervisor" as A
+boundary "campaign console" as B1
+control "Launch a satellite into its orbital slot (the use case)" as C1
+entity "LaunchCampaign" as E0
+entity "PreparationStep" as E1
+entity "Satellite" as E2
+entity "OrbitalSlot" as E3
+entity "Manoeuvre" as E4
+boundary "LaunchService" as B2
+actor "Launch provider" as X0
+boundary "SatelliteLink" as B3
+actor "Uplink station" as X1
+
+A -- B1
+B1 -- C1 : openCampaign
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- E3
+C1 -- E4
+C1 -- B2
+B2 -- X0
+C1 -- B3
+B3 -- X1
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml

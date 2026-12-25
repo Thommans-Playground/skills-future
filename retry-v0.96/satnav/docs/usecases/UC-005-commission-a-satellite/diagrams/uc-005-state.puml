@@ -1,0 +1,8 @@
+@startuml uc-005-state
+!include ../../../diagrams/_style.puml
+title UC-005 Check out and commission a satellite: how Satellite moves (draft)
+
+InCheckout --> Operational : UC-005 step 5
+InCheckout --> Failed : UC-005 2a
+note right of InCheckout : 4a: refused while a test has not passed (AC-005-04)
+@enduml
