@@ -1,0 +1,25 @@
+@startuml dependency-graph
+title Use case dependencies: the order of work
+
+rectangle "Wave 1" as W1 {
+  usecase "UC-006\nStart the station" as UC_006
+}
+rectangle "Wave 2" as W2 {
+  usecase "UC-001\nKeep the weather on the display" as UC_001
+  usecase "UC-004\nSet the time and date" as UC_004
+  usecase "UC-007\nReset a replaced sensor" as UC_007
+}
+rectangle "Wave 3" as W3 {
+  usecase "UC-002\nSee a 24-hour high or low" as UC_002
+  usecase "UC-003\nCalibrate a sensor" as UC_003
+  usecase "UC-005\nChoose the units" as UC_005
+}
+
+UC_006 --> UC_001 : then
+UC_001 --> UC_002 : then
+UC_001 --> UC_003 : then
+UC_006 --> UC_004 : then
+UC_001 --> UC_005 : then
+UC_006 --> UC_007 : then
+
+@enduml

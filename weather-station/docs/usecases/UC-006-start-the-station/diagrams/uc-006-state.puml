@@ -1,0 +1,5 @@
+@startuml uc-006-state
+title UC-006: Sensor
+Unchecked --> Answering : 3. answers
+Unchecked --> Failed : 3. does not answer
+@enduml

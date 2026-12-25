@@ -1,0 +1,24 @@
+@startuml uc-006-robustness
+title UC-006 Start the station: robustness (analysis)
+actor "Maintainer" as A
+boundary "Start-up" as B0
+control "Start the station" as C
+entity "Sensor" as E0
+boundary "Kept data" as P0
+boundary "Sensor devices" as P1
+boundary "The clock" as P2
+boundary "The display" as P3
+A -- B0
+B0 -- C : start
+C -- E0
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+note bottom of B0 : driving adapter start-up + inbound port weather.Start
+note bottom of C : application service StartStationService (core)
+note bottom of P0 : outbound port weather.Store + driven adapter flash file
+note bottom of P1 : outbound port weather.SensorDevices + driven adapter sensor adapters
+note bottom of P2 : outbound port weather.Clock + driven adapter clock
+note bottom of P3 : outbound port weather.Display + driven adapter LCD
+@enduml

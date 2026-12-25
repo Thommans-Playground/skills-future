@@ -1,0 +1,16 @@
+@startuml uc-002-sequence
+title UC-002 See a 24-hour high or low
+actor "Weather watcher" as A
+box "Weather station" #f8f8f8
+participant System
+end box
+A -> System : 1. The watcher presses the key for a primary measurement, then high or low.
+System --> A : 2. The system shows that measurement's 24-hour high or low, in the chosen units, with its time.
+A -> System : 3. After a few seconds, or a key press, the system returns to the usual display.
+alt 2a
+  System --> A #pink : There are no readings yet for that measurement: the system shows it as missing.
+end
+alt 1a
+  System --> A #pink : The watcher presses a key that is not a primary measurement: nothing changes.
+end
+@enduml

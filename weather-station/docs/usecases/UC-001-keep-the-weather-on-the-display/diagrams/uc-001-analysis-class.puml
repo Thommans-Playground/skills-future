@@ -1,0 +1,19 @@
+@startuml uc-001-analysis-class
+title UC-001: analysis
+class Sensor <<aggregate-root>>
+class Reading <<value-object>>
+class DailyExtremes <<aggregate-root>>
+class Trend <<value-object>>
+class DerivedMeasures <<domain-service>>
+class WeatherReport <<value-object>>
+class StationSettings <<aggregate-root>>
+Sensor -- "0..*" Reading : produces
+Reading -- "1" Sensor : is taken by
+DailyExtremes -- "0..*" Reading : is built from
+Trend -- "2..*" Reading : is worked out from
+DerivedMeasures -- "1..*" Reading : uses
+DerivedMeasures -- "2" Trend : gives
+WeatherReport -- "0..*" Reading : is made from
+WeatherReport -- "2" Trend : includes
+StationSettings -- "0..*" WeatherReport : shapes
+@enduml

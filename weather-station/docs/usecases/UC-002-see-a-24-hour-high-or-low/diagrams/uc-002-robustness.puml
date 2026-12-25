@@ -1,0 +1,20 @@
+@startuml uc-002-robustness
+title UC-002 See a 24-hour high or low: robustness (analysis)
+actor "Weather watcher" as A
+boundary "Keypad" as B0
+control "See a 24-hour high or low" as C
+entity "DailyExtremes" as E0
+entity "StationSettings" as E1
+boundary "Kept data" as P0
+boundary "The display" as P1
+A -- B0
+B0 -- C : showExtreme
+C -- E0
+C -- E1
+C -- P0
+C -- P1
+note bottom of B0 : driving adapter keypad + inbound port weather.ShowExtreme
+note bottom of C : application service ShowExtremeService (core)
+note bottom of P0 : outbound port weather.Store + driven adapter flash file
+note bottom of P1 : outbound port weather.Display + driven adapter LCD
+@enduml

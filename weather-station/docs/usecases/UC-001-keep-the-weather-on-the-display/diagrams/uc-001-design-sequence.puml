@@ -1,0 +1,39 @@
+@startuml uc-001-design-sequence
+title UC-001 Keep the weather on the display: design sequence
+actor "Timer" as A
+participant "timer" as W <<driving adapter>>
+participant "weather.Tick" as IP <<port>>
+participant "KeepWeatherShownService" as S <<application>>
+participant "Sensor" as Sensor <<aggregate-root>>
+participant "DailyExtremes" as DailyExtremes <<aggregate-root>>
+participant "DerivedMeasures" as DerivedMeasures <<domain-service>>
+participant "StationSettings" as StationSettings <<aggregate-root>>
+participant "WeatherReport" as WeatherReport <<value-object>>
+participant "weather.Clock" as OP0 <<port>>
+participant "weather.SensorDevices" as OP1 <<port>>
+participant "weather.Display" as OP2 <<port>>
+participant "weather.Store" as OP3 <<port>>
+participant "clock" as AD0 <<driven adapter>>
+participant "sensor adapters" as AD1 <<driven adapter>>
+participant "LCD" as AD2 <<driven adapter>>
+participant "flash file" as AD3 <<driven adapter>>
+A -> W : 1-4, 2a-2c, 3a
+W -> IP : tick()
+IP -> S : tick()
+activate S
+S -> OP0 : now()
+OP0 -> AD0 : now()
+S -> OP1 : raw(kind)
+OP1 -> AD1 : raw(kind)
+S -> Sensor : read(raw, now)
+S -> DailyExtremes : add(reading)
+S -> DerivedMeasures : derive(readings)
+S -> StationSettings : show(readings)
+S -> WeatherReport : create(figures, now)
+S -> OP2 : draw(report)
+OP2 -> AD2 : draw(report)
+S -> OP3 : saveReadings(extremes)
+OP3 -> AD3 : saveReadings(extremes)
+S --> W : due sensors are read and corrected, extremes updated, derived values worked out; the displ
+deactivate S
+@enduml

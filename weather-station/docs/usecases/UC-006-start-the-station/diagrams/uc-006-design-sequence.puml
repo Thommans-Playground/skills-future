@@ -1,0 +1,31 @@
+@startuml uc-006-design-sequence
+title UC-006 Start the station: design sequence
+actor "Maintainer" as A
+participant "start-up" as W <<driving adapter>>
+participant "weather.Start" as IP <<port>>
+participant "StartStationService" as S <<application>>
+participant "Sensor" as Sensor <<aggregate-root>>
+participant "weather.Store" as OP0 <<port>>
+participant "weather.SensorDevices" as OP1 <<port>>
+participant "weather.Clock" as OP2 <<port>>
+participant "weather.Display" as OP3 <<port>>
+participant "flash file" as AD0 <<driven adapter>>
+participant "sensor adapters" as AD1 <<driven adapter>>
+participant "clock" as AD2 <<driven adapter>>
+participant "LCD" as AD3 <<driven adapter>>
+A -> W : 1-4, 2a, 3a
+W -> IP : start()
+IP -> S : start()
+activate S
+S -> OP0 : loadAll()
+OP0 -> AD0 : loadAll()
+S -> OP1 : check(kind)
+OP1 -> AD1 : check(kind)
+S -> Sensor : checked(answers)
+S -> OP2 : now()
+OP2 -> AD2 : now()
+S -> OP3 : drawMessage(text)
+OP3 -> AD3 : drawMessage(text)
+S --> W : kept data loaded or defaults; each sensor Answering or Failed; any failure shown
+deactivate S
+@enduml

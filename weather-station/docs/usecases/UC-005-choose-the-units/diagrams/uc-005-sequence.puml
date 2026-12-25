@@ -1,0 +1,13 @@
+@startuml uc-005-sequence
+title UC-005 Choose the units
+actor "Weather watcher" as A
+box "Weather station" #f8f8f8
+participant System
+end box
+A -> System : 1. The watcher chooses units, then a measurement: temperature, pressure or wind speed.
+A -> System : 2. The watcher picks a unit.
+System --> A : 3. The system keeps the choice and redraws the display in it.
+alt 1a
+  System --> A #pink : The watcher picks wind direction or humidity: the system says there is only one unit.
+end
+@enduml

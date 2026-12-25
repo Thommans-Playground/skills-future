@@ -1,0 +1,31 @@
+@startuml uc-003-design-sequence
+title UC-003 Calibrate a sensor: design sequence
+actor "Weather watcher" as A
+participant "keypad" as W <<driving adapter>>
+participant "weather.Calibrate" as IP <<port>>
+participant "CalibrateService" as S <<application>>
+participant "Sensor" as Sensor <<aggregate-root>>
+participant "weather.SensorDevices" as OP0 <<port>>
+participant "weather.Clock" as OP1 <<port>>
+participant "weather.Store" as OP2 <<port>>
+participant "weather.Display" as OP3 <<port>>
+participant "sensor adapters" as AD0 <<driven adapter>>
+participant "clock" as AD1 <<driven adapter>>
+participant "flash file" as AD2 <<driven adapter>>
+participant "LCD" as AD3 <<driven adapter>>
+A -> W : 1-4, 1a, 1b, 3a
+W -> IP : calibrate(kind, trueValue)
+IP -> S : calibrate(kind, trueValue)
+activate S
+S -> OP0 : raw(kind)
+OP0 -> AD0 : raw(kind)
+S -> Sensor : calibrate(raw, trueValue, now)
+S -> OP1 : now()
+OP1 -> AD1 : now()
+S -> OP2 : saveSensor(sensor)
+OP2 -> AD2 : saveSensor(sensor)
+S -> OP3 : drawMessage(text)
+OP3 -> AD3 : drawMessage(text)
+S --> W : the sensor's calibration makes its current reading equal the true value; kept
+deactivate S
+@enduml

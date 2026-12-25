@@ -1,0 +1,35 @@
+@startuml uc-005-design-class
+title UC-005 Choose the units: ports and adapters (design)
+package "core" {
+  class "ChooseUnitsService" as S <<application>> {
+    + chooseUnits(kind, unit)
+  }
+  class "StationSettings" as StationSettings <<aggregate-root>> {
+    + setUnit(kind, unit)
+  }
+  class "WeatherReport" as WeatherReport <<value-object>> {
+    + create(figures, now)
+  }
+}
+interface "weather.ChooseUnits" as IP <<port>> {
+  + chooseUnits(kind, unit)
+}
+interface "weather.Store" as OP0 <<port>> {
+  + saveSettings(settings)
+}
+interface "weather.Display" as OP1 <<port>> {
+  + draw(report)
+}
+class "keypad" as W <<driving adapter>>
+class "flash file" as AD0 <<driven adapter>>
+class "LCD" as AD1 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> StationSettings : uses
+S ..> WeatherReport : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+note bottom of AD0 : technology waits for the platform choice (NFR-004)
+@enduml

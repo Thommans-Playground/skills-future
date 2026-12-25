@@ -1,0 +1,20 @@
+@startuml uc-003-sequence
+title UC-003 Calibrate a sensor
+actor "Weather watcher" as A
+box "Weather station" #f8f8f8
+participant System
+end box
+A -> System : 1. The watcher chooses calibrate and a sensor.
+System --> A : 2. The system shows the sensor's current reading.
+A -> System : 3. The watcher enters the true value.
+System --> A : 4. The system sets the sensor's calibration so the current reading equals the true value, keeps it, and shows the corrected reading.
+alt 1a
+  System --> A #pink : The sensor is Failed: the system says it cannot be calibrated now.
+end
+alt 3a
+  System --> A #pink : The true value is outside the sensor's range: the system refuses it.
+end
+alt 1b
+  System --> A #pink : The sensor is the wind vane: the system asks for the true direction as one of 16 points.
+end
+@enduml

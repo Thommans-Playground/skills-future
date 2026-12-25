@@ -1,0 +1,31 @@
+@startuml uc-007-design-class
+title UC-007 Reset a replaced sensor: ports and adapters (design)
+package "core" {
+  class "CalibrateService" as S <<application>> {
+    + clearCalibration(kind)
+  }
+  class "Sensor" as Sensor <<aggregate-root>> {
+    + clearCalibration()
+  }
+}
+interface "weather.Calibrate" as IP <<port>> {
+  + clearCalibration(kind)
+}
+interface "weather.Store" as OP0 <<port>> {
+  + saveSensor(sensor)
+}
+interface "weather.Display" as OP1 <<port>> {
+  + drawMessage(text)
+}
+class "keypad" as W <<driving adapter>>
+class "flash file" as AD0 <<driven adapter>>
+class "LCD" as AD1 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> Sensor : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+note bottom of AD0 : technology waits for the platform choice (NFR-004)
+@enduml

@@ -1,0 +1,8 @@
+@startuml uc-006-analysis-class
+title UC-006: analysis
+class Sensor <<aggregate-root>>
+class Calibration <<value-object>>
+class DailyExtremes <<aggregate-root>>
+class StationSettings <<aggregate-root>>
+Sensor *-- "0..1" Calibration : has
+@enduml

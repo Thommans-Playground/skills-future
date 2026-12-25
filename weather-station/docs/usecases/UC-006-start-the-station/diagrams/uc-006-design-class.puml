@@ -1,0 +1,43 @@
+@startuml uc-006-design-class
+title UC-006 Start the station: ports and adapters (design)
+package "core" {
+  class "StartStationService" as S <<application>> {
+    + start()
+  }
+  class "Sensor" as Sensor <<aggregate-root>> {
+    + checked(answers)
+  }
+}
+interface "weather.Start" as IP <<port>> {
+  + start()
+}
+interface "weather.Store" as OP0 <<port>> {
+  + loadAll()
+}
+interface "weather.SensorDevices" as OP1 <<port>> {
+  + check(kind)
+}
+interface "weather.Clock" as OP2 <<port>> {
+  + now()
+}
+interface "weather.Display" as OP3 <<port>> {
+  + drawMessage(text)
+}
+class "start-up" as W <<driving adapter>>
+class "flash file" as AD0 <<driven adapter>>
+class "sensor adapters" as AD1 <<driven adapter>>
+class "clock" as AD2 <<driven adapter>>
+class "LCD" as AD3 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> Sensor : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD3 ..|> OP3 : implements
+note bottom of AD0 : technology waits for the platform choice (NFR-004)
+@enduml

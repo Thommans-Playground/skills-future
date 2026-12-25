@@ -1,0 +1,6 @@
+@startuml uc-005-analysis-class
+title UC-005: analysis
+class StationSettings <<aggregate-root>>
+class WeatherReport <<value-object>>
+StationSettings -- "0..*" WeatherReport : shapes
+@enduml

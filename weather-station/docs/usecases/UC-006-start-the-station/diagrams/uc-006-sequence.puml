@@ -1,0 +1,17 @@
+@startuml uc-006-sequence
+title UC-006 Start the station
+actor "Maintainer" as A
+box "Weather station" #f8f8f8
+participant System
+end box
+A -> System : 1. The maintainer powers the station on.
+System --> A : 2. The system loads the kept calibrations, settings and the day's readings.
+System --> A : 3. The system checks each sensor and device and marks each sensor Answering or Failed.
+System --> A : 4. The system shows which devices do not answer, if any, then the usual display.
+alt 2a
+  System --> A #pink : Nothing was kept, or it cannot be read: the system starts with no calibrations, default units and no history, and says so.
+end
+alt 3a
+  System --> A #pink : The clock does not answer: the system says so and asks for the time (UC-004).
+end
+@enduml

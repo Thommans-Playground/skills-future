@@ -1,0 +1,5 @@
+@startuml uc-001-state
+title UC-001: Sensor
+Answering --> Failed : 2a. no good reading
+Failed --> Answering : 2b. good again
+@enduml
