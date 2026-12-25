@@ -12,7 +12,7 @@ extends:
 needs: [UC-006]
 requirement: [REQ-009]
 realises: [FR-016]
-status: draft
+status: approved
 ---
 
 # UC-007: Reset a replaced sensor
@@ -103,3 +103,4 @@ In [UC-007.feature](UC-007.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

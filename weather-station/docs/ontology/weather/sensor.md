@@ -2,7 +2,7 @@
 name: Sensor
 context: weather
 type: aggregate-root
-status: draft
+status: approved
 definition: "One measuring device as the station knows it: what it measures, its calibration, and whether it is giving good readings."
 relations:
   - { verb: has, to: Calibration, from_count: "1", to_count: "0..1", kind: composition }

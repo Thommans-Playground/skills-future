@@ -1,7 +1,7 @@
 ---
 id: RULE-004
 type: rule
-status: draft
+status: approved
 statement: "A measurement with no good reading is shown as missing, and so is every derived figure that needs it."
 satisfies: [FR-013]
 ---

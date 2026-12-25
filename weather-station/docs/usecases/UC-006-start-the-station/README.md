@@ -12,7 +12,7 @@ extends:
 needs: []
 requirement: [REQ-009, REQ-010]
 realises: [FR-015, FR-014]
-status: draft
+status: approved
 ---
 
 # UC-006: Start the station
@@ -104,3 +104,4 @@ In [UC-006.feature](UC-006.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

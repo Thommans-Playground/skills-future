@@ -2,7 +2,7 @@
 name: SensorDevice
 context: devices
 type: external-system
-status: draft
+status: approved
 definition: "The hardware behind a sensor: a remote sensor, the wind vane or the cup counter."
 relations:
   - { verb: feeds, to: Sensor, from_count: "1", to_count: "1" }

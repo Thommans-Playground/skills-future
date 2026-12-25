@@ -2,7 +2,7 @@
 name: Clock
 context: devices
 type: external-system
-status: draft
+status: approved
 definition: "The hardware clock giving and keeping the time and date."
 relations:
   - { verb: dates, to: Reading, from_count: "1", to_count: "0..*" }
