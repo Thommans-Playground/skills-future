@@ -1,0 +1,56 @@
+@startuml uc-002-design-sequence
+title UC-002 Decide a leave request: design sequence
+actor "Manager" as A
+participant "web" as W <<driving adapter>>
+participant "leave.DecideRequest" as IP <<port>>
+participant "DecideRequestService" as S <<application>>
+participant "Visibility" as Visibility <<domain>>
+participant "LeaveRequest" as LeaveRequest <<aggregate-root>>
+participant "LeaveBalance" as LeaveBalance <<aggregate-root>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Directory" as OP1 <<port>>
+participant "leave.Requests" as OP2 <<port>>
+participant "leave.Balances" as OP3 <<port>>
+participant "leave.AuditLog" as OP4 <<port>>
+participant "leave.Notifications" as OP5 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "people module" as AD1 <<driven adapter>>
+participant "store" as AD2 <<driven adapter>>
+participant "audit module" as AD3 <<driven adapter>>
+participant "outbox" as AD4 <<driven adapter>>
+A -> W : 1, 2
+W -> IP : pendingForMe()
+IP -> S : pendingForMe()
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : reportsOf(manager)
+OP1 -> AD1 : reportsOf(manager)
+S -> OP2 : pendingFor(reports)
+OP2 -> AD2 : pendingFor(reports)
+S -> Visibility : of(viewer, request)
+S --> W : nothing changes; their reports' pending requests and who else is away are returned, withou
+deactivate S
+A -> W : 3, 4, 3a-3c
+W -> IP : decide(requestId, approve, reason)
+IP -> S : decide(requestId, approve, reason)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP2 : load(requestId)
+OP2 -> AD2 : load(requestId)
+S -> OP1 : managerOf(employee)
+OP1 -> AD1 : managerOf(employee)
+S -> LeaveRequest : decide(by, approve, reason)
+S -> LeaveBalance : book(hours)
+S -> OP2 : save(request)
+OP2 -> AD2 : save(request)
+S -> OP3 : save(balance)
+OP3 -> AD2 : save(balance)
+S -> OP4 : record(entry)
+OP4 -> AD3 : record(entry)
+S -> OP5 : publish(event)
+OP5 -> AD4 : publish(event)
+S --> W : the request is Approved (balance reduced) or Refused with the reason; logged; `request.dec
+deactivate S
+@enduml

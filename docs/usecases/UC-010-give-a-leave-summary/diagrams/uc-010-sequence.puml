@@ -1,0 +1,15 @@
+@startuml uc-010-sequence
+title UC-010 Give a leave summary
+actor "Other system" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+System --> A : 1. The system asks for an employee's leave summary.
+A -> System : 2. The leave system returns their balances and approved leave ahead, showing sick leave only as away.
+alt 1a
+  System --> A #pink : The employee is unknown: the service says so.
+end
+alt 1b
+  System --> A #pink : The caller is not known to the portal: the service refuses.
+end
+@enduml

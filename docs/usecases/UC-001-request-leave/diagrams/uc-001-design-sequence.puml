@@ -1,0 +1,66 @@
+@startuml uc-001-design-sequence
+title UC-001 Request leave: design sequence
+actor "Employee" as A
+participant "web" as W <<driving adapter>>
+participant "leave.RequestLeave" as IP <<port>>
+participant "RequestLeaveService" as S <<application>>
+participant "RuleCheck" as RuleCheck <<domain>>
+participant "LeaveRequest" as LeaveRequest <<aggregate-root>>
+participant "LeaveBalance" as LeaveBalance <<aggregate-root>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Directory" as OP1 <<port>>
+participant "leave.Rules" as OP2 <<port>>
+participant "leave.Balances" as OP3 <<port>>
+participant "leave.Clock" as OP4 <<port>>
+participant "leave.Requests" as OP5 <<port>>
+participant "leave.AuditLog" as OP6 <<port>>
+participant "leave.Notifications" as OP7 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "people module" as AD1 <<driven adapter>>
+participant "store" as AD2 <<driven adapter>>
+participant "clock" as AD3 <<driven adapter>>
+participant "audit module" as AD4 <<driven adapter>>
+participant "outbox" as AD5 <<driven adapter>>
+A -> W : 2, 2a
+W -> IP : preview(category, dates)
+IP -> S : preview(category, dates)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : employee(id)
+OP1 -> AD1 : employee(id)
+S -> OP2 : rulesFor(category, site)
+OP2 -> AD2 : rulesFor(category, site)
+S -> OP3 : balance(employee, category, year)
+OP3 -> AD2 : balance(employee, category, year)
+S -> RuleCheck : check(request, balance, rules)
+S --> W : nothing changes; the balance and each failed rule's explanation are returned
+deactivate S
+A -> W : 3, 4, 4a-4c
+W -> IP : submit(category, dates)
+IP -> S : submit(category, dates)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : employee(id)
+OP1 -> AD1 : employee(id)
+S -> OP4 : now()
+OP4 -> AD3 : now()
+S -> OP2 : rulesFor(category, site)
+OP2 -> AD2 : rulesFor(category, site)
+S -> OP3 : balance(employee, category, year)
+OP3 -> AD2 : balance(employee, category, year)
+S -> RuleCheck : check(request, balance, rules)
+S -> LeaveRequest : submit(verdict, needsApproval)
+S -> LeaveBalance : book(hours)
+S -> OP5 : save(request)
+OP5 -> AD2 : save(request)
+S -> OP3 : save(balance)
+OP3 -> AD2 : save(balance)
+S -> OP6 : record(entry)
+OP6 -> AD4 : record(entry)
+S -> OP7 : publish(event)
+OP7 -> AD5 : publish(event)
+S --> W : a LeaveRequest is made, Pending, Approved or Refused; if Approved, the balance is reduced;
+deactivate S
+@enduml

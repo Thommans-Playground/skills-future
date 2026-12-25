@@ -1,0 +1,16 @@
+@startuml uc-001-analysis-class
+title UC-001: analysis
+class LeaveRequest <<aggregate-root>>
+class LeaveCategory <<aggregate-root>>
+class Site <<aggregate-root>>
+class Rule <<value-object>>
+class LeaveBalance <<aggregate-root>>
+class Employee <<aggregate-root>>
+LeaveRequest -- "1" LeaveCategory : is of
+LeaveRequest -- "1" Employee : is made by
+LeaveCategory *-- "0..*" Rule : has
+Site *-- "0..*" Rule : has
+LeaveBalance -- "1" Employee : belongs to
+LeaveBalance -- "1" LeaveCategory : is for
+Employee -- "1" Site : works at
+@enduml

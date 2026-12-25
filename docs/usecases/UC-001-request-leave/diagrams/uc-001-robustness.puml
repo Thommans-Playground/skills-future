@@ -1,0 +1,38 @@
+@startuml uc-001-robustness
+title UC-001 Request leave: robustness (analysis)
+actor "Employee" as A
+boundary "Request page" as B0
+control "Request leave" as C
+entity "LeaveRequest" as E0
+entity "LeaveBalance" as E1
+boundary "Who is signed in" as P0
+boundary "Who works where" as P1
+boundary "Rules kept" as P2
+boundary "Balances kept" as P3
+boundary "The time now" as P4
+boundary "Requests kept" as P5
+boundary "The log" as P6
+boundary "E-mail events" as P7
+A -- B0
+B0 -- C : preview, submit
+C -- E0
+C -- E1
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+C -- P4
+C -- P5
+C -- P6
+C -- P7
+note bottom of B0 : driving adapter web + inbound port leave.RequestLeave
+note bottom of C : application service RequestLeaveService (core)
+note bottom of P0 : outbound port leave.Identity + driven adapter sign-in
+note bottom of P1 : outbound port leave.Directory + driven adapter people module
+note bottom of P2 : outbound port leave.Rules + driven adapter store
+note bottom of P3 : outbound port leave.Balances + driven adapter store
+note bottom of P4 : outbound port leave.Clock + driven adapter clock
+note bottom of P5 : outbound port leave.Requests + driven adapter store
+note bottom of P6 : outbound port leave.AuditLog + driven adapter audit module
+note bottom of P7 : outbound port leave.Notifications + driven adapter outbox
+@enduml

@@ -1,0 +1,46 @@
+@startuml uc-008-design-class
+title UC-008 Set allowances and balances: ports and adapters (design)
+package "core" {
+  class "ManageBalancesService" as S <<application>> {
+    + setAllowance(employeeId, category, year, hours, reason)
+    + setAwardLimit(managerId, hours)
+  }
+  class "LeaveBalance" as LeaveBalance <<aggregate-root>> {
+    + setAllowance(hours)
+  }
+}
+interface "leave.ManageBalances" as IP <<port>> {
+  + setAllowance(employeeId, category, year, hours, reason)
+  + setAwardLimit(managerId, hours)
+}
+interface "leave.Identity" as OP0 <<port>> {
+  + whoIsSignedIn()
+}
+interface "leave.Balances" as OP1 <<port>> {
+  + balance(employee, category, year)
+  + save(balance)
+}
+interface "leave.AuditLog" as OP2 <<port>> {
+  + record(entry)
+}
+interface "leave.Directory" as OP3 <<port>> {
+  + setAwardLimit(manager, hours)
+}
+class "web" as W <<driving adapter>>
+class "sign-in" as AD0 <<driven adapter>>
+class "store" as AD1 <<driven adapter>>
+class "audit module" as AD2 <<driven adapter>>
+class "people module" as AD3 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> LeaveBalance : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD3 ..|> OP3 : implements
+note bottom of AD1 : technology waits for an ADR (OPEN-007)
+@enduml

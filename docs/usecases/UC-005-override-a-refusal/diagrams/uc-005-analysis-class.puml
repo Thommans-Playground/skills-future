@@ -1,0 +1,7 @@
+@startuml uc-005-analysis-class
+title UC-005: analysis
+class LeaveRequest <<aggregate-root>>
+class Override <<entity>>
+class LeaveBalance <<aggregate-root>>
+LeaveRequest *-- "0..1" Override : may carry
+@enduml

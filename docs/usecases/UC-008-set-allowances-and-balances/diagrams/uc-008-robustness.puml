@@ -1,0 +1,24 @@
+@startuml uc-008-robustness
+title UC-008 Set allowances and balances: robustness (analysis)
+actor "HR clerk" as A
+boundary "Employee leave page" as B0
+control "Set allowances and balances" as C
+entity "LeaveBalance" as E0
+boundary "Who is signed in" as P0
+boundary "Balances kept" as P1
+boundary "The log" as P2
+boundary "Who works where" as P3
+A -- B0
+B0 -- C : setAllowance, setAwardLimit
+C -- E0
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+note bottom of B0 : driving adapter web + inbound port leave.ManageBalances
+note bottom of C : application service ManageBalancesService (core)
+note bottom of P0 : outbound port leave.Identity + driven adapter sign-in
+note bottom of P1 : outbound port leave.Balances + driven adapter store
+note bottom of P2 : outbound port leave.AuditLog + driven adapter audit module
+note bottom of P3 : outbound port leave.Directory + driven adapter people module
+@enduml

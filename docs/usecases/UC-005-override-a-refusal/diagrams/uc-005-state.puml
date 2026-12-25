@@ -1,0 +1,5 @@
+@startuml uc-005-state
+title UC-005: LeaveRequest
+Refused --> Pending : 4. override, approval needed
+Refused --> Approved : 4. override, none needed
+@enduml

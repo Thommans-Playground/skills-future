@@ -1,0 +1,5 @@
+@startuml uc-002-state
+title UC-002: LeaveRequest
+Pending --> Approved : 3. approve
+Pending --> Refused : 3a. refuse
+@enduml

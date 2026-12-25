@@ -1,0 +1,21 @@
+@startuml uc-011-robustness
+title UC-011 Remind a manager who has not answered: robustness (analysis)
+actor "Timer" as A
+boundary "Timer" as B0
+control "Remind a manager who has not answered" as C
+entity "LeaveRequest" as E0
+boundary "The time now" as P0
+boundary "Requests kept" as P1
+boundary "E-mail events" as P2
+A -- B0
+B0 -- C : run
+C -- E0
+C -- P0
+C -- P1
+C -- P2
+note bottom of B0 : driving adapter timer + inbound port leave.RunTimers
+note bottom of C : application service RunTimersService (core)
+note bottom of P0 : outbound port leave.Clock + driven adapter clock
+note bottom of P1 : outbound port leave.Requests + driven adapter store
+note bottom of P2 : outbound port leave.Notifications + driven adapter outbox
+@enduml

@@ -1,0 +1,62 @@
+@startuml uc-003-design-class
+title UC-003 Withdraw or cancel a request: ports and adapters (design)
+package "core" {
+  class "ManageMyRequestsService" as S <<application>> {
+    + withdraw(requestId)
+    + cancel(requestId)
+  }
+  class "LeaveRequest" as LeaveRequest <<aggregate-root>> {
+    + withdraw(by)
+    + cancel(by, today)
+  }
+  class "LeaveBalance" as LeaveBalance <<aggregate-root>> {
+    + release(hours)
+  }
+}
+interface "leave.ManageMyRequests" as IP <<port>> {
+  + withdraw(requestId)
+  + cancel(requestId)
+}
+interface "leave.Identity" as OP0 <<port>> {
+  + whoIsSignedIn()
+}
+interface "leave.Requests" as OP1 <<port>> {
+  + load(requestId)
+  + save(request)
+}
+interface "leave.AuditLog" as OP2 <<port>> {
+  + record(entry)
+}
+interface "leave.Notifications" as OP3 <<port>> {
+  + publish(event)
+}
+interface "leave.Clock" as OP4 <<port>> {
+  + now()
+}
+interface "leave.Balances" as OP5 <<port>> {
+  + save(balance)
+}
+class "web" as W <<driving adapter>>
+class "sign-in" as AD0 <<driven adapter>>
+class "store" as AD1 <<driven adapter>>
+class "audit module" as AD2 <<driven adapter>>
+class "outbox" as AD3 <<driven adapter>>
+class "clock" as AD4 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> LeaveRequest : uses
+S ..> LeaveBalance : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD3 ..|> OP3 : implements
+S ..> OP4 : needs
+AD4 ..|> OP4 : implements
+S ..> OP5 : needs
+AD1 ..|> OP5 : implements
+note bottom of AD1 : technology waits for an ADR (OPEN-007)
+@enduml

@@ -1,0 +1,16 @@
+@startuml uc-008-sequence
+title UC-008 Set allowances and balances
+actor "HR clerk" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The clerk opens an employee's leave.
+A -> System : 2. The clerk sets the allowance for a category and year, with a reason.
+System --> A : 3. The system saves the balance and logs the change.
+alt 2a
+  System --> A #pink : The clerk sets a manager's award limit: the system saves it on the employee.
+end
+alt 2b
+  System --> A #pink : The allowance would leave the balance below what is already booked: the system warns and saves only if the clerk confirms.
+end
+@enduml

@@ -1,0 +1,44 @@
+@startuml uc-007-design-class
+title UC-007 Manage leave categories, sites and rules: ports and adapters (design)
+package "core" {
+  class "ManageRulesService" as S <<application>> {
+    + saveRule(owner, rule)
+    + addSite(name)
+  }
+  class "LeaveCategory" as LeaveCategory <<aggregate-root>> {
+    + putRule(rule)
+  }
+  class "Site" as Site <<aggregate-root>> {
+    + create(name)
+  }
+}
+interface "leave.ManageRules" as IP <<port>> {
+  + saveRule(owner, rule)
+  + addSite(name)
+}
+interface "leave.Identity" as OP0 <<port>> {
+  + whoIsSignedIn()
+}
+interface "leave.Rules" as OP1 <<port>> {
+  + load(owner)
+  + save(owner)
+}
+interface "leave.AuditLog" as OP2 <<port>> {
+  + record(entry)
+}
+class "web" as W <<driving adapter>>
+class "sign-in" as AD0 <<driven adapter>>
+class "store" as AD1 <<driven adapter>>
+class "audit module" as AD2 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> LeaveCategory : uses
+S ..> Site : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+note bottom of AD1 : technology waits for an ADR (OPEN-007)
+@enduml

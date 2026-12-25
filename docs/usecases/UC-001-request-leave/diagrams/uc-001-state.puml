@@ -1,0 +1,6 @@
+@startuml uc-001-state
+title UC-001: LeaveRequest
+[*] --> Pending : 4. passes, approval needed
+[*] --> Approved : 4b. no approval needed
+[*] --> Refused : 4a. a rule fails
+@enduml

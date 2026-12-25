@@ -1,0 +1,37 @@
+@startuml uc-006-design-sequence
+title UC-006 Award personal time: design sequence
+actor "Manager" as A
+participant "web" as W <<driving adapter>>
+participant "leave.AwardTime" as IP <<port>>
+participant "AwardTimeService" as S <<application>>
+participant "LeaveBalance" as LeaveBalance <<aggregate-root>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Directory" as OP1 <<port>>
+participant "leave.Clock" as OP2 <<port>>
+participant "leave.Balances" as OP3 <<port>>
+participant "leave.AuditLog" as OP4 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "people module" as AD1 <<driven adapter>>
+participant "clock" as AD2 <<driven adapter>>
+participant "store" as AD3 <<driven adapter>>
+participant "audit module" as AD4 <<driven adapter>>
+A -> W : 1, 2, 1a, 1b
+W -> IP : award(employeeId, hours, reason)
+IP -> S : award(employeeId, hours, reason)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : managerOf(employee)
+OP1 -> AD1 : managerOf(employee)
+S -> OP2 : now()
+OP2 -> AD2 : now()
+S -> OP3 : balance(employee, category, year)
+OP3 -> AD3 : balance(employee, category, year)
+S -> LeaveBalance : award(by, hours, limit)
+S -> OP3 : save(balance)
+OP3 -> AD3 : save(balance)
+S -> OP4 : record(entry)
+OP4 -> AD4 : record(entry)
+S --> W : an Award is added to the report's personal time balance; logged; past the limit or not a r
+deactivate S
+@enduml

@@ -1,0 +1,29 @@
+@startuml uc-011-design-sequence
+title UC-011 Remind a manager who has not answered: design sequence
+actor "Timer" as A
+participant "timer" as W <<driving adapter>>
+participant "leave.RunTimers" as IP <<port>>
+participant "RunTimersService" as S <<application>>
+participant "LeaveRequest" as LeaveRequest <<aggregate-root>>
+participant "leave.Clock" as OP0 <<port>>
+participant "leave.Requests" as OP1 <<port>>
+participant "leave.Notifications" as OP2 <<port>>
+participant "clock" as AD0 <<driven adapter>>
+participant "store" as AD1 <<driven adapter>>
+participant "outbox" as AD2 <<driven adapter>>
+A -> W : 1, 2, 2a
+W -> IP : run()
+IP -> S : run()
+activate S
+S -> OP0 : now()
+OP0 -> AD0 : now()
+S -> OP1 : waitingSince(time)
+OP1 -> AD1 : waitingSince(time)
+S -> LeaveRequest : remindIfWaiting(now)
+S -> OP1 : save(request)
+OP1 -> AD1 : save(request)
+S -> OP2 : publish(event)
+OP2 -> AD2 : publish(event)
+S --> W : each request waiting longer than the set time sends `request.waiting`; approved leave past
+deactivate S
+@enduml

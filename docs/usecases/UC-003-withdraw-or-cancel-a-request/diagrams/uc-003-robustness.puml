@@ -1,0 +1,32 @@
+@startuml uc-003-robustness
+title UC-003 Withdraw or cancel a request: robustness (analysis)
+actor "Employee" as A
+boundary "My requests page" as B0
+control "Withdraw or cancel a request" as C
+entity "LeaveRequest" as E0
+entity "LeaveBalance" as E1
+boundary "Who is signed in" as P0
+boundary "Requests kept" as P1
+boundary "The log" as P2
+boundary "E-mail events" as P3
+boundary "The time now" as P4
+boundary "Balances kept" as P5
+A -- B0
+B0 -- C : withdraw, cancel
+C -- E0
+C -- E1
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+C -- P4
+C -- P5
+note bottom of B0 : driving adapter web + inbound port leave.ManageMyRequests
+note bottom of C : application service ManageMyRequestsService (core)
+note bottom of P0 : outbound port leave.Identity + driven adapter sign-in
+note bottom of P1 : outbound port leave.Requests + driven adapter store
+note bottom of P2 : outbound port leave.AuditLog + driven adapter audit module
+note bottom of P3 : outbound port leave.Notifications + driven adapter outbox
+note bottom of P4 : outbound port leave.Clock + driven adapter clock
+note bottom of P5 : outbound port leave.Balances + driven adapter store
+@enduml

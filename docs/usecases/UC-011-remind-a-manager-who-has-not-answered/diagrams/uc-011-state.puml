@@ -1,0 +1,4 @@
+@startuml uc-011-state
+title UC-011: LeaveRequest
+Approved --> Taken : 2a. first day passes
+@enduml

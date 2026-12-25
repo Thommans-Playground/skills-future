@@ -1,0 +1,20 @@
+@startuml uc-002-sequence
+title UC-002 Decide a leave request
+actor "Manager" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The manager opens their team's pending requests.
+System --> A : 2. The system lists each pending request of their direct reports, with who else in the team is away on those dates, never showing that leave is sick leave.
+A -> System : 3. The manager approves a request.
+System --> A : 4. The system records it as Approved, reduces the balance and e-mails the employee.
+alt 3a
+  System --> A #pink : The manager refuses it: they give a reason; the system records it as Refused and e-mails the employee with the reason.
+end
+alt 3b
+  System --> A #pink : The request is not their direct report's: the system says it is not theirs to decide.
+end
+alt 3c
+  System --> A #pink : The employee withdrew it meanwhile: the system says it is no longer pending.
+end
+@enduml

@@ -1,0 +1,8 @@
+@startuml uc-006-analysis-class
+title UC-006: analysis
+class Award <<entity>>
+class LeaveBalance <<aggregate-root>>
+class Employee <<aggregate-root>>
+LeaveBalance -- "1" Employee : belongs to
+LeaveBalance *-- "0..*" Award : includes
+@enduml

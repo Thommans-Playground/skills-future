@@ -1,0 +1,67 @@
+@startuml uc-002-design-class
+title UC-002 Decide a leave request: ports and adapters (design)
+package "core" {
+  class "DecideRequestService" as S <<application>> {
+    + pendingForMe()
+    + decide(requestId, approve, reason)
+  }
+  class "Visibility" as Visibility <<domain>> {
+    + of(viewer, request)
+  }
+  class "LeaveRequest" as LeaveRequest <<aggregate-root>> {
+    + decide(by, approve, reason)
+  }
+  class "LeaveBalance" as LeaveBalance <<aggregate-root>> {
+    + book(hours)
+  }
+}
+interface "leave.DecideRequest" as IP <<port>> {
+  + pendingForMe()
+  + decide(requestId, approve, reason)
+}
+interface "leave.Identity" as OP0 <<port>> {
+  + whoIsSignedIn()
+}
+interface "leave.Directory" as OP1 <<port>> {
+  + reportsOf(manager)
+  + managerOf(employee)
+}
+interface "leave.Requests" as OP2 <<port>> {
+  + pendingFor(reports)
+  + load(requestId)
+  + save(request)
+}
+interface "leave.Balances" as OP3 <<port>> {
+  + save(balance)
+}
+interface "leave.AuditLog" as OP4 <<port>> {
+  + record(entry)
+}
+interface "leave.Notifications" as OP5 <<port>> {
+  + publish(event)
+}
+class "web" as W <<driving adapter>>
+class "sign-in" as AD0 <<driven adapter>>
+class "people module" as AD1 <<driven adapter>>
+class "store" as AD2 <<driven adapter>>
+class "audit module" as AD3 <<driven adapter>>
+class "outbox" as AD4 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> Visibility : uses
+S ..> LeaveRequest : uses
+S ..> LeaveBalance : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD2 ..|> OP3 : implements
+S ..> OP4 : needs
+AD3 ..|> OP4 : implements
+S ..> OP5 : needs
+AD4 ..|> OP5 : implements
+note bottom of AD2 : technology waits for an ADR (OPEN-007)
+@enduml

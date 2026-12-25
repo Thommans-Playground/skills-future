@@ -1,0 +1,8 @@
+@startuml uc-002-analysis-class
+title UC-002: analysis
+class LeaveRequest <<aggregate-root>>
+class LeaveBalance <<aggregate-root>>
+class Employee <<aggregate-root>>
+LeaveRequest -- "1" Employee : is made by
+LeaveBalance -- "1" Employee : belongs to
+@enduml

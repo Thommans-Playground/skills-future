@@ -1,0 +1,20 @@
+@startuml uc-005-sequence
+title UC-005 Override a refusal
+actor "HR clerk" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The clerk opens the refused request.
+System --> A : 2. The system shows the rule that refused it.
+A -> System : 3. The clerk overrides it, giving a reason.
+System --> A : 4. The system records the override, sets the request to Pending and e-mails the manager, or to Approved if no approval is needed, and logs it.
+alt 3a
+  System --> A #pink : No reason is given: the system asks for one and changes nothing.
+end
+alt 3b
+  System --> A #pink : The person is not an HR clerk: the system refuses (OPEN-005).
+end
+alt 2a
+  System --> A #pink : The manager refused it, not a rule: the system says only rule refusals can be overridden.
+end
+@enduml

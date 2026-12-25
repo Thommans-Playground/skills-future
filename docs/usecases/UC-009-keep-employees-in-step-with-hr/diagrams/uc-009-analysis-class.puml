@@ -1,0 +1,8 @@
+@startuml uc-009-analysis-class
+title UC-009: analysis
+class Employee <<aggregate-root>>
+class Site <<aggregate-root>>
+class LeaveRequest <<aggregate-root>>
+Employee -- "1" Site : works at
+LeaveRequest -- "1" Employee : is made by
+@enduml

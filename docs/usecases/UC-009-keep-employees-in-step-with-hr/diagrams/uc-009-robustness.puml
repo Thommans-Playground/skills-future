@@ -1,0 +1,26 @@
+@startuml uc-009-robustness
+title UC-009 Keep employees in step with HR: robustness (analysis)
+actor "HR systems" as A
+boundary "HR feed" as B0
+control "Keep employees in step with HR" as C
+entity "Employee" as E0
+entity "LeaveRequest" as E1
+boundary "HR systems" as P0
+boundary "Requests kept" as P1
+boundary "The log" as P2
+boundary "E-mail events" as P3
+A -- B0
+B0 -- C : sync
+C -- E0
+C -- E1
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+note bottom of B0 : driving adapter HR feed + inbound port people.Employees
+note bottom of C : application service SyncEmployeesService (core)
+note bottom of P0 : outbound port people.EmployeeFeed + driven adapter HR feed
+note bottom of P1 : outbound port leave.Requests + driven adapter store
+note bottom of P2 : outbound port leave.AuditLog + driven adapter audit module
+note bottom of P3 : outbound port leave.Notifications + driven adapter outbox
+@enduml

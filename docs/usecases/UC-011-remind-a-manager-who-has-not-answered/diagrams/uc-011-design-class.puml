@@ -1,0 +1,38 @@
+@startuml uc-011-design-class
+title UC-011 Remind a manager who has not answered: ports and adapters (design)
+package "core" {
+  class "RunTimersService" as S <<application>> {
+    + run()
+  }
+  class "LeaveRequest" as LeaveRequest <<aggregate-root>> {
+    + remindIfWaiting(now)
+  }
+}
+interface "leave.RunTimers" as IP <<port>> {
+  + run()
+}
+interface "leave.Clock" as OP0 <<port>> {
+  + now()
+}
+interface "leave.Requests" as OP1 <<port>> {
+  + waitingSince(time)
+  + save(request)
+}
+interface "leave.Notifications" as OP2 <<port>> {
+  + publish(event)
+}
+class "timer" as W <<driving adapter>>
+class "clock" as AD0 <<driven adapter>>
+class "store" as AD1 <<driven adapter>>
+class "outbox" as AD2 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> LeaveRequest : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+note bottom of AD1 : technology waits for an ADR (OPEN-007)
+@enduml

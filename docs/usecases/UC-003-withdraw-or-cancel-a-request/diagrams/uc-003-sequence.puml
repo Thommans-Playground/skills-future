@@ -1,0 +1,16 @@
+@startuml uc-003-sequence
+title UC-003 Withdraw or cancel a request
+actor "Employee" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The employee opens their requests and chooses a Pending one.
+A -> System : 2. The employee withdraws it.
+System --> A : 3. The system records it as Withdrawn and tells the manager it no longer needs them.
+alt 1a
+  System --> A #pink : They choose an Approved request that has not started and cancel it: the system records it as Cancelled, restores the balance and e-mails the manager.
+end
+alt 1b
+  System --> A #pink : The approved leave has started: the system says it can no longer be cancelled.
+end
+@enduml

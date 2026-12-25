@@ -1,0 +1,8 @@
+@startuml uc-007-analysis-class
+title UC-007: analysis
+class LeaveCategory <<aggregate-root>>
+class Site <<aggregate-root>>
+class Rule <<value-object>>
+LeaveCategory *-- "0..*" Rule : has
+Site *-- "0..*" Rule : has
+@enduml

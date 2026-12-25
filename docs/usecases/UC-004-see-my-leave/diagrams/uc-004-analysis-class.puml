@@ -1,0 +1,5 @@
+@startuml uc-004-analysis-class
+title UC-004: analysis
+class LeaveRequest <<aggregate-root>>
+class LeaveBalance <<aggregate-root>>
+@enduml

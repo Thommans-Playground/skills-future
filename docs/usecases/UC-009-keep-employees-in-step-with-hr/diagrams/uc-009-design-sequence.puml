@@ -1,0 +1,35 @@
+@startuml uc-009-design-sequence
+title UC-009 Keep employees in step with HR: design sequence
+actor "HR systems" as A
+participant "HR feed" as W <<driving adapter>>
+participant "people.Employees" as IP <<port>>
+participant "SyncEmployeesService" as S <<application>>
+participant "Employee" as Employee <<aggregate-root>>
+participant "LeaveRequest" as LeaveRequest <<aggregate-root>>
+participant "people.EmployeeFeed" as OP0 <<port>>
+participant "leave.Requests" as OP1 <<port>>
+participant "leave.AuditLog" as OP2 <<port>>
+participant "leave.Notifications" as OP3 <<port>>
+participant "HR feed" as AD0 <<driven adapter>>
+participant "store" as AD1 <<driven adapter>>
+participant "audit module" as AD2 <<driven adapter>>
+participant "outbox" as AD3 <<driven adapter>>
+A -> W : 1, 2, 1a, 2a, 2b
+W -> IP : sync(changes)
+IP -> S : sync(changes)
+activate S
+S -> OP0 : changesSince(time)
+OP0 -> AD0 : changesSince(time)
+S -> Employee : applyChange(change)
+S -> OP1 : pendingOf(employee)
+OP1 -> AD1 : pendingOf(employee)
+S -> LeaveRequest : withdraw(by)
+S -> OP1 : save(request)
+OP1 -> AD1 : save(request)
+S -> OP2 : record(entry)
+OP2 -> AD2 : record(entry)
+S -> OP3 : publish(event)
+OP3 -> AD3 : publish(event)
+S --> W : employees are added or updated; leavers marked; their pending requests withdrawn or moved;
+deactivate S
+@enduml

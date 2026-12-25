@@ -1,0 +1,28 @@
+@startuml uc-004-design-sequence
+title UC-004 See my leave: design sequence
+actor "Employee" as A
+participant "web" as W <<driving adapter>>
+participant "leave.ViewLeave" as IP <<port>>
+participant "ViewLeaveService" as S <<application>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Clock" as OP1 <<port>>
+participant "leave.Balances" as OP2 <<port>>
+participant "leave.Requests" as OP3 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "clock" as AD1 <<driven adapter>>
+participant "store" as AD2 <<driven adapter>>
+A -> W : 1, 2, 2a
+W -> IP : myLeave()
+IP -> S : myLeave()
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : now()
+OP1 -> AD1 : now()
+S -> OP2 : balancesOf(employee, year)
+OP2 -> AD2 : balancesOf(employee, year)
+S -> OP3 : since(employee, date)
+OP3 -> AD2 : since(employee, date)
+S --> W : nothing changes; balances and requests since the start of last year are returned
+deactivate S
+@enduml

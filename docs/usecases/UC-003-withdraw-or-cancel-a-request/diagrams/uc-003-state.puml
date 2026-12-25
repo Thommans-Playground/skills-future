@@ -1,0 +1,5 @@
+@startuml uc-003-state
+title UC-003: LeaveRequest
+Pending --> Withdrawn : 2. withdraw
+Approved --> Cancelled : 1a. cancel
+@enduml

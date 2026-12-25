@@ -1,0 +1,43 @@
+@startuml uc-007-design-sequence
+title UC-007 Manage leave categories, sites and rules: design sequence
+actor "HR clerk" as A
+participant "web" as W <<driving adapter>>
+participant "leave.ManageRules" as IP <<port>>
+participant "ManageRulesService" as S <<application>>
+participant "LeaveCategory" as LeaveCategory <<aggregate-root>>
+participant "Site" as Site <<aggregate-root>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Rules" as OP1 <<port>>
+participant "leave.AuditLog" as OP2 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "store" as AD1 <<driven adapter>>
+participant "audit module" as AD2 <<driven adapter>>
+A -> W : 1, 2, 3, 2a
+W -> IP : saveRule(owner, rule)
+IP -> S : saveRule(owner, rule)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : load(owner)
+OP1 -> AD1 : load(owner)
+S -> LeaveCategory : putRule(rule)
+S -> OP1 : save(owner)
+OP1 -> AD1 : save(owner)
+S -> OP2 : record(entry)
+OP2 -> AD2 : record(entry)
+S --> W : the category or site holds the rule; logged; no explanation: nothing changes
+deactivate S
+A -> W : 1a
+W -> IP : addSite(name)
+IP -> S : addSite(name)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> Site : create(name)
+S -> OP1 : save(owner)
+OP1 -> AD1 : save(owner)
+S -> OP2 : record(entry)
+OP2 -> AD2 : record(entry)
+S --> W : a Site is made with no rules; logged
+deactivate S
+@enduml

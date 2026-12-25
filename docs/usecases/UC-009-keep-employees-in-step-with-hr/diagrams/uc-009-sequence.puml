@@ -1,0 +1,18 @@
+@startuml uc-009-sequence
+title UC-009 Keep employees in step with HR
+actor "HR systems" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The HR feed reads the employees changed since the last read.
+System --> A : 2. The system adds new employees and updates the site, manager and contact details of the others.
+alt 2a
+  System --> A #pink : An employee has left: the system marks them as left; their pending requests are withdrawn.
+end
+alt 2b
+  System --> A #pink : A manager changes: pending requests move to the new manager, who is e-mailed.
+end
+alt 1a
+  System --> A #pink : HR's systems cannot be read: the system keeps what it has and records the failure.
+end
+@enduml
