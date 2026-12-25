@@ -1,0 +1,49 @@
+@startuml uc-008-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-008 Adjust an employee's leave data: design sequence (draft)
+
+actor "HR clerk" as A
+participant "EmployeeLeavePage" as DA <<driving adapter>>
+participant "leave.AdjustLeaveData" as IP <<port>>
+participant "AdjustLeaveDataService" as S <<application>>
+participant "AccessPolicy" as AP <<domain>>
+participant "leave.LeaveBalances" as LBP <<port>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "LeaveBalance" as B <<domain>>
+participant "leave.StaffDirectory" as SD <<port>>
+participant "audit.ActivityLog" as LOG <<port>>
+
+A -> DA : 3. save adjustment
+activate DA
+DA -> IP : adjustBalance(employee, leaveType, year, days, reason, adjustKey)
+IP -> S : adjustBalance(employee, leaveType, year, days, reason, adjustKey)
+activate S
+S -> AP : allows(actor, "adjust", employee)
+alt #pink *b, 3c. not allowed
+  AP --> S : no
+  S --> DA : Refused(auth.forbidden)
+end
+S -> LRP : lockEmployee(employee)
+S -> LBP : balance(employee, leaveType, year)
+LBP --> S : LeaveBalance
+S -> B : adjust(days, reason, actor, adjustKey)
+alt fits
+  B --> S : entry; days left
+else #pink 3b. wrong days or no reason
+  B --> S : Refused(leave-request.invalid)
+end
+S -> LBP : save(balance)
+S -> LOG : append(entry with before and after)
+S --> DA : the new balance
+deactivate S
+DA --> A : 4. new balance
+deactivate DA
+A -> DA : 3a. set the mark
+DA -> IP : setApprovalMark(employee, needsApproval)
+IP -> S : setApprovalMark(employee, needsApproval)
+activate S
+S -> SD : setApprovalMark(employee, needsApproval, actor)
+S -> LOG : append(entry)
+S --> DA : the mark
+deactivate S
+@enduml

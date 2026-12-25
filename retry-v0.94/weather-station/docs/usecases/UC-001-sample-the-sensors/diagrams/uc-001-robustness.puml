@@ -1,0 +1,41 @@
+@startuml uc-001-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-001 Sample the sensors: robustness (analysis) (draft)
+
+actor "Timer" as TI
+boundary "tick" as B1
+control "Schedule" as C0
+control "Sample the sensors" as C1
+entity "Sensor" as E1
+entity "Calibration" as E2
+entity "Reading" as E3
+entity "DailyExtremes" as E4
+boundary "read a device" as B2
+boundary "the time" as B3
+boundary "keep a record" as B4
+actor "SensorHardware" as SH
+actor "Clock" as CL
+actor "NonVolatileStore" as NV
+
+TI -- B1
+B1 -- C0 : 1. onTick
+C0 -- C1 : 2. run the job due
+C1 -- B3 : 1. now
+C1 -- B2 : 2. read
+C1 -- E1 : 3. correct, check range
+E1 -- E2 : 3. apply offset
+E1 -- E3 : 3. make Reading
+C1 -- E4 : 4. add Reading
+C1 -- B4 : 5. save once a minute
+B2 -- SH
+B3 -- CL
+B4 -- NV
+
+note bottom of B1 : driving adapter (tick adapter) + inbound port weather.Tick
+note bottom of C0 : application: the tick schedule mechanism
+note bottom of C1 : application service SamplingService (core)
+note bottom of E1 : domain object (core)
+note bottom of B2 : outbound port weather.SensorPort + sensor adapters
+note bottom of B3 : outbound port weather.ClockPort + clock adapter
+note bottom of B4 : outbound port weather.StorePort + store adapter
+@enduml

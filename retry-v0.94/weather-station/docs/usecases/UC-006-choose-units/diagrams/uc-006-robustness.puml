@@ -1,0 +1,32 @@
+@startuml uc-006-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-006 Choose units: robustness (analysis) (draft)
+
+actor "Weather watcher" as W
+boundary "keypad" as B1
+control "Keypad controller" as C0
+control "Choose units" as C1
+entity "KeypadMode" as E0
+entity "StationSettings" as E1
+entity "Units" as E2
+boundary "message line" as B2
+boundary "keep a record" as B3
+actor "Display" as DI
+actor "NonVolatileStore" as NV
+
+W -- B1
+B1 -- C0 : keyPressed
+C0 -- E0 : which mode?
+C0 -- C1 : 2-4. pass the key on
+C1 -- E1 : 4. choose(units)
+E1 -- E2 : holds
+C1 -- B2 : 2, 3. message
+C1 -- B3 : 4. save
+B2 -- DI
+B3 -- NV
+
+note bottom of B1 : driving adapter (keypad adapter) + inbound port weather.KeyInput
+note bottom of C1 : application service ChooseUnitsService (core)
+note bottom of B3 : outbound port weather.StorePort + store adapter
+note bottom of B2 : outbound port weather.DisplayPort + LCD adapter
+@enduml

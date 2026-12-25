@@ -1,0 +1,34 @@
+@startuml uc-004-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-004 Calibrate a sensor: robustness (analysis) (draft)
+
+actor "Maintainer" as M
+boundary "keypad" as B1
+control "Keypad controller" as C0
+control "Calibrate a sensor" as C1
+entity "KeypadMode" as E0
+entity "Sensor" as E1
+entity "Calibration" as E2
+entity "Reading" as E3
+boundary "message line" as B2
+boundary "keep a record" as B3
+actor "Display" as DI
+actor "NonVolatileStore" as NV
+
+M -- B1
+B1 -- C0 : keyPressed
+C0 -- E0 : which mode?
+C0 -- C1 : 3-6. pass the key on
+C1 -- E1 : 4. current Reading; 6. calibrate(reference)
+E1 -- E3 : latest
+E1 -- E2 : 6. replace
+C1 -- B2 : 2, 4, 6. message
+C1 -- B3 : 6. save Sensor
+B2 -- DI
+B3 -- NV
+
+note bottom of B1 : driving adapter (keypad adapter) + inbound port weather.KeyInput
+note bottom of C1 : application service CalibrateSensorService (core)
+note bottom of B3 : outbound port weather.StorePort + store adapter
+note bottom of B2 : outbound port weather.DisplayPort + LCD adapter
+@enduml

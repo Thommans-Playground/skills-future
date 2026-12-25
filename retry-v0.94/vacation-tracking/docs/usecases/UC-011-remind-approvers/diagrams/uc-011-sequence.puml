@@ -1,0 +1,21 @@
+@startuml uc-011-sequence
+!include ../../../diagrams/_style.puml
+title UC-011 Remind approvers (draft)
+
+participant "Vacation tracking" as S
+participant "CompanyEmail" as M <<external>>
+
+== 08:00, working days ==
+S -> S : 1. find Pending requests due a reminder
+alt some due
+  loop each approver
+    S -> S : 3. note reminded today
+    S ->> M : 2. one e-mail listing the requests
+  end
+else 1a. none due
+  note over S : nothing sent
+end
+legend right
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

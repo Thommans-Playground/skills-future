@@ -1,0 +1,31 @@
+@startuml uc-004-analysis-class
+title UC-004 See my leave: the words (analysis) (draft)
+
+entity "Employee" as EM <<draft>> <<aggregate-root>>
+entity "LeaveRequest" as LR <<draft>> <<aggregate-root>> {
+  + leaveType : LeaveType
+  + days : decimal
+  + status : text
+}
+entity "LeaveBalance" as LB <<draft>> <<aggregate-root>> {
+  + leaveType : LeaveType
+  + year : integer
+}
+entity "BalanceEntry" as BE <<draft>> <<entity>> {
+  + kind : adjustment | award
+  + days : decimal
+}
+entity "LeavePolicy" as PO <<draft>> <<aggregate-root>>
+class "RuleBreach" as RB <<draft>> <<value-object>> <<(V,white)>> {
+  + message : text
+}
+class "LeaveType" as LT <<draft>> <<value-object>> <<(V,white)>>
+
+LR "0..*" --> "1" EM : is for
+LB "0..*" --> "1" EM : belongs to
+LB "1" *-- "0..*" BE : holds
+LR "1" --> "0..*" RB : is refused by
+LB --> LT : is of
+PO ..> LB : gives the yearly entitlement
+note bottom of LR : RULE-003: shown from the first day of last year
+@enduml

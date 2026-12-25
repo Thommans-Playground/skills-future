@@ -1,0 +1,35 @@
+@startuml uc-008-sequence
+!include ../../../diagrams/_style.puml
+title UC-008 Adjust an employee's leave data (draft)
+
+actor "HR clerk" as A
+participant "Vacation tracking" as S
+
+A -> S : 1. find by name or number
+activate S
+alt found
+  S --> A : balances with entries; approval mark
+else 1a. none
+  S --> A : No active employee matches.
+end
+deactivate S
+A -> S : 2. Adjust; 3. days and reason
+activate S
+alt fits
+  S -> S : 4. add adjustment; log before and after
+  S --> A : the new balance (3d. a warning if below zero)
+else #FBE3D6 3b. wrong days or no reason
+  S -[#B34A00]-> A : message beside the field
+else #FBE3D6 3c. own record
+  S -[#B34A00]-> A : You cannot change your own leave data.
+end
+deactivate S
+A -> S : 3a. set or remove the mark
+activate S
+S -> S : save the mark; log
+S --> A : the mark
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+endlegend
+@enduml

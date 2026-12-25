@@ -1,0 +1,62 @@
+@startuml uc-001-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Sample the sensors: design sequence (draft)
+
+participant "Timer" as TI <<external>>
+participant "tick adapter" as TA <<driving adapter>>
+participant "weather.Tick" as TP <<port>>
+participant "Schedule" as SC <<application>>
+participant "SamplingService" as SS <<application>>
+participant "weather.ClockPort" as CP <<port>>
+participant "weather.SensorPort" as SP <<port>>
+participant "Sensor" as SE <<domain>>
+participant "DailyExtremes" as DE <<domain>>
+participant "weather.StorePort" as STP <<port>>
+participant "sensor adapters" as SA <<driven adapter>>
+participant "store adapter" as STA <<driven adapter>>
+
+TI -> TA : 1. interrupt
+activate TA
+TA -> TP : onTick()
+TP -> SC : onTick()
+activate SC
+SC -> CP : now()
+CP --> SC : now
+SC -> SS : sample(now)
+activate SS
+loop each Sensor due
+  SS -> SP : 2. read(kind)
+  SP -> SA : read(kind)
+  activate SA
+  SA --> SS : raw value, or NoAnswer
+  deactivate SA
+  SS -> SE : 3. correct(raw, now)
+  activate SE
+  alt in range
+    SE --> SS : Reading; state Working
+  else 3a. NoAnswer or out of range
+    SE --> SS #pink : missing Reading; state Failed
+  end
+  deactivate SE
+  opt primary
+    SS -> DE : 4. add(reading)
+    activate DE
+    DE -> DE : roll(now)
+    DE --> SS : extremes updated (missing skipped)
+    deactivate DE
+  end
+end
+opt once a minute
+  SS -> STP : 5. save(dailyExtremes)
+  STP -> STA : save(dailyExtremes)
+  activate STA
+  STA --> SS : saved (5a. a cut leaves the last whole copy)
+  deactivate STA
+end
+SS --> SC : done
+deactivate SS
+SC --> TA : done
+deactivate SC
+deactivate TA
+@enduml

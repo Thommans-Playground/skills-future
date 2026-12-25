@@ -1,0 +1,24 @@
+@startuml uc-007-analysis-class
+title UC-007 Maintain the leave rules: the words (analysis) (draft)
+
+entity "LeavePolicy" as PO <<draft>> <<aggregate-root>> {
+  + scope : company | site
+}
+entity "LeaveRule" as RU <<draft>> <<entity>> {
+  + kind : text
+  + values : text
+  + inForceFrom : date
+  + retiredFrom : date
+  + plainWords : text
+  + state : Scheduled | InForce | Retired
+}
+class "LeaveType" as LT <<draft>> <<value-object>> <<(V,white)>>
+class "Site" as SI <<draft>> <<value-object>> <<(V,white)>>
+entity "ActivityLogEntry" as AL <<draft>> <<aggregate-root>>
+
+PO "1" *-- "0..*" RU : holds
+PO "0..*" --> "0..1" SI : is for
+RU "0..*" --> "0..1" LT : applies to
+AL ..> RU : records
+note bottom of RU : RULE-009: a request is checked against the rules in force on its submit date
+@enduml

@@ -1,0 +1,40 @@
+@startuml uc-005-sequence
+!include ../../../diagrams/_style.puml
+title UC-005 Override a rule refusal (draft)
+
+actor "HR clerk" as A
+participant "Vacation tracking" as S
+participant "CompanyEmail" as M <<external>>
+
+A -> S : 1. open Refused by the rules
+activate S
+S --> A : refused requests with reasons
+deactivate S
+A -> S : 2. open one; 3. override with a reason
+activate S
+alt allowed and RuleRefused
+  alt employee needs approval
+    S -> S : 4. Override; Pending with approver; log with reason
+    S --> A : 5. Overridden. Sent to <manager> for approval.
+    S ->> M : e-mail the manager a link
+  else 4a. no approval needed
+    S -> S : Override; Approved; log
+    S --> A : Overridden and approved.
+    S ->> M : e-mail the employee
+  end
+else #FBE3D6 3a. reason shorter than 10 characters
+  S -[#B34A00]-> A : Give a reason of at least 10 characters.
+else #FBE3D6 3b. own request, or *b. not HR or administrator
+  S -[#B34A00]-> A : You cannot do this.
+else #FBE3D6 3c. not RuleRefused
+  S -[#B34A00]-> A : Only a request the rules refused can be overridden.
+else #FBE3D6 4b. no approving manager on record
+  S -[#B34A00]-> A : We cannot find this employee's approving manager.
+end
+note over S : on any failure the request stays RuleRefused
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

@@ -1,0 +1,43 @@
+@startuml uc-008-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-008 Clear a replaced sensor's calibration (draft)
+
+actor "Maintainer" as M
+participant "Keypad" as KP <<external>>
+participant "Weather station" as S
+participant "Display" as DI <<external>>
+participant "NonVolatileStore" as NV <<external>>
+
+M -> KP : 1-3. MODE, ENTER, TEMP
+KP -> S : keys
+activate S
+S -> DI : 3. "CAL TEMP 21.4" or "CAL TEMP NO READING"
+M -> KP : 4. MODE
+KP -> S : MODE
+S -> DI : 4. "CLEAR CAL TEMP? ENTER"
+alt 5. ENTER
+  M -> KP : ENTER
+  KP -> S : ENTER
+  S -> S : clear Calibration; Sensor Unchecked (AC-008-01, AC-008-03)
+  activate S
+  deactivate S
+  S -> NV : save the Sensor whole (AC-008-04)
+  activate NV
+  NV --> S : saved
+  deactivate NV
+  S -> DI : "CAL TEMP CLEARED"
+else #FBE3D6 4a. CANCEL, or 30 s with no key
+  ... 30 seconds later ...
+  S -[#B34A00]> DI : clear the message line (AC-008-02)
+  note over S : Calibration unchanged
+end
+deactivate S
+
+note over KP #FFF4A8 : OPEN-011: should clearing be guarded?
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

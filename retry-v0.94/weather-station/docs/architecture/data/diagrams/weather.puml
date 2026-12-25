@@ -1,0 +1,22 @@
+@startuml weather-data
+!include ../../../diagrams/_style.puml
+title Weather: kept records (draft)
+hide circle
+entity "ws_sensor" as S <<draft>> {
+  * kind : MeasurementKind
+  --
+  offset : number (SI), empty when none
+  setAt : datetime UTC
+}
+entity "ws_daily_extremes" as D <<draft>> {
+  * one record
+  --
+  window : per primary, list of (minute high, minute low, takenAt, wind direction)
+}
+entity "ws_station_settings" as T <<draft>> {
+  * one record
+  --
+  units : metric | imperial
+}
+note bottom of D : RULE-003: entries older than 24 hours dropped
+@enduml

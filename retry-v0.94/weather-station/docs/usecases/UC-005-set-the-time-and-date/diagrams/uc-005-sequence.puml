@@ -1,0 +1,51 @@
+@startuml uc-005-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-005 Set the time and date (draft)
+
+actor "Maintainer" as M
+participant "Keypad" as KP <<external>>
+participant "Weather station" as S
+participant "Clock" as CL <<external>>
+participant "Display" as DI <<external>>
+
+M -> KP : 1. MODE
+KP -> S : MODE
+activate S
+S -> DI : menu
+M -> KP : 2. DOWN, ENTER (CLOCK)
+KP -> S : DOWN, ENTER
+S -> CL : now?
+activate CL
+CL --> S : 2026-12-25 14:32
+deactivate CL
+S -> DI : 2. "SET 2026-12-25 14:32", year flashing
+loop 3-4. each field
+  M -> KP : UP / DOWN, ENTER
+  KP -> S : keys
+  S -> DI : field changed; next flashes
+end
+alt 5. real date
+  S -> CL : set(new time, seconds 00) (AC-005-01)
+  activate CL
+  CL --> S : set
+  deactivate CL
+  S -> S : keep Readings of the 24 h before the new time (AC-005-04)
+  activate S
+  deactivate S
+  S -> DI : "CLOCK SET"
+else #FBE3D6 5a. impossible date
+  S -[#B34A00]> DI : "INVALID DATE", day flashes (AC-005-02)
+  note over S : Clock unchanged; stays SettingClock
+else #FBE3D6 3a. CANCEL, or 30 s with no key
+  ... 30 seconds later ...
+  S -[#B34A00]> DI : clear the message line (AC-005-03)
+  note over S : Clock unchanged
+end
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

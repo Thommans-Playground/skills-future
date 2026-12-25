@@ -1,0 +1,15 @@
+@startuml uc-011-analysis-class
+title UC-011 Remind approvers: the words (analysis) (draft)
+
+entity "LeaveRequest" as LR <<draft>> <<aggregate-root>> {
+  + status : Pending
+  + pendingSince : timestamp
+  + lastRemindedOn : date
+}
+entity "Employee" as EM <<draft>> <<aggregate-root>>
+class "CompanyEmail" as CE <<draft>> <<external>>
+
+LR "0..*" --> "0..1" EM : waits for
+CE ..> EM : delivers the reminder to
+note bottom of LR : due: Pending two working days or more, not reminded today
+@enduml

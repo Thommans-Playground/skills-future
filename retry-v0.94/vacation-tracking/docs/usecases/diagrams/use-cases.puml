@@ -1,0 +1,60 @@
+@startuml use-cases
+' Syntax: https://plantuml.com/use-case-diagram
+!include ../../diagrams/_style.puml
+!include ../../diagrams/_legend.puml
+title Vacation tracking use cases (draft)
+left to right direction
+
+actor "Employee" as EMP
+actor "Manager" as MGR
+actor "HR clerk" as HR
+actor "System administrator" as ADM
+actor "InternalSystem" as IS <<external>>
+actor "HrLegacySystem" as HRL <<external>>
+actor "CompanyEmail" as MAIL <<external>>
+actor "PortalSignOn" as SSO <<external>>
+actor "Timer" as TIM
+
+rectangle "Vacation tracking" {
+  package "Leave requests" {
+    usecase "UC-001\nRequest leave" as UC001 <<draft>>
+    usecase "UC-002\nDecide a leave request" as UC002 <<draft>>
+    usecase "UC-003\nWithdraw or cancel a leave request" as UC003 <<draft>>
+    usecase "UC-004\nSee my leave" as UC004 <<draft>>
+    usecase "UC-011\nRemind approvers" as UC011 <<draft>>
+  }
+  package "Leave administration" {
+    usecase "UC-005\nOverride a rule refusal" as UC005 <<draft>>
+    usecase "UC-006\nAward personal time" as UC006 <<draft>>
+    usecase "UC-007\nMaintain the leave rules" as UC007 <<draft>>
+    usecase "UC-008\nAdjust an employee's leave data" as UC008 <<draft>>
+    usecase "UC-012\nSearch the activity log" as UC012 <<draft>>
+  }
+  package "HR integration" {
+    usecase "UC-009\nTake in employee changes from HR" as UC009 <<draft>>
+    usecase "UC-010\nGive a leave summary" as UC010 <<draft>>
+  }
+}
+
+EMP --> UC001
+EMP --> UC003
+EMP --> UC004
+MGR --> UC002
+MGR --> UC006
+HR --> UC005
+HR --> UC007
+HR --> UC008
+HR --> UC012
+ADM --> UC005
+ADM --> UC012
+IS --> UC010
+TIM --> UC009
+TIM --> UC011
+UC009 --> HRL
+UC001 --> MAIL
+UC002 --> MAIL
+UC003 --> MAIL
+UC011 --> MAIL
+UC001 --> SSO
+UC011 .> UC001 : <<extend>>
+@enduml

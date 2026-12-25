@@ -1,0 +1,30 @@
+@startuml uc-005-analysis-class
+title UC-005 Override a rule refusal: the words (analysis) (draft)
+
+entity "LeaveRequest" as LR <<draft>> <<aggregate-root>> {
+  + status : RuleRefused | Pending | Approved
+  + approver : EmployeeId
+}
+class "Override" as OV <<draft>> <<value-object>> <<(V,white)>> {
+  + by : EmployeeId
+  + role : HR clerk | system administrator
+  + reason : text
+  + at : timestamp
+}
+class "RuleBreach" as RB <<draft>> <<value-object>> <<(V,white)>> {
+  + message : text
+}
+entity "Employee" as EM <<draft>> <<aggregate-root>> {
+  + needsApproval : boolean
+  + roles : set
+}
+entity "ActivityLogEntry" as AL <<draft>> <<aggregate-root>>
+class "LeaveRequestStatusChanged" as EV <<draft>> <<domain-event>>
+
+LR "1" *-- "0..1" OV : is let through by
+LR "1" --> "0..*" RB : is refused by
+LR "0..*" --> "1" EM : is for
+LR ..> EV : publishes
+AL ..> LR : records
+note bottom of OV : RULE-005: HR clerk or administrator, a reason of 10 characters or more, never their own
+@enduml

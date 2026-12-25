@@ -1,0 +1,93 @@
+@startuml uc-007-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-007 Start up the station: ports and adapters (design) (draft)
+
+package "core" {
+  class "StartupService" as SS <<application>> {
+    --
+    + start() : void
+  }
+  class "Schedule" as SC <<application>> {
+    --
+    + begin() : void
+  }
+  class "Sensor" as SE <<domain>> {
+    --
+    + restore(calibration : Calibration) : void
+    + correct(raw : RawValue, now : datetime) : Reading
+  }
+  class "DailyExtremes" as DE <<domain>> {
+    --
+    + restore(window : Window) : void
+    + roll(now : datetime) : void
+  }
+  class "StationSettings" as ST <<domain>> {
+    --
+    + restore(units : Units) : void
+  }
+  class "KeypadMode" as KM <<domain>> {
+    --
+    + show(mode : Mode) : void
+  }
+}
+
+interface "weather.PowerOn" as PO <<port>> {
+  + start() : void
+}
+interface "weather.StorePort" as STP <<port>> {
+  + load(kind : RecordKind) : Record
+}
+interface "weather.ClockPort" as CP <<port>> {
+  + now() : datetime
+}
+interface "weather.SensorPort" as SP <<port>> {
+  + read(kind : MeasurementKind) : RawValue
+}
+interface "weather.DisplayPort" as DP <<port>> {
+  + show(report : WeatherReport) : void
+  + message(text : String) : void
+}
+
+class "start-up adapter" as SA <<driving adapter>> {
+  + main() : void
+}
+class "store adapter" as STA <<driven adapter>> {
+  + load(kind : RecordKind) : Record
+}
+class "clock adapter" as CA <<driven adapter>> {
+  + now() : datetime
+}
+class "sensor adapters" as SEA <<driven adapter>> {
+  + read(kind : MeasurementKind) : RawValue
+}
+class "LCD adapter" as LA <<driven adapter>> {
+  + show(report : WeatherReport) : void
+  + message(text : String) : void
+}
+class "NonVolatileStore" as NV <<external>>
+class "Clock" as CL <<external>>
+class "SensorHardware" as SH <<external>>
+class "Display" as DI <<external>>
+
+SS ..|> PO : implements
+SA ..> PO : calls
+SS ..> STP : needs
+SS ..> CP : needs
+SS ..> SP : needs
+SS ..> DP : needs
+SS ..> SE : uses
+SS ..> DE : uses
+SS ..> ST : uses
+SS ..> KM : uses
+SS ..> SC : starts
+STA ..|> STP : implements
+CA ..|> CP : implements
+SEA ..|> SP : implements
+LA ..|> DP : implements
+STA --> NV : talks to
+CA --> CL : talks to
+SEA --> SH : talks to
+LA --> DI : talks to
+
+note bottom of SEA : every adapter's technology waits for an ADR (Choices still open)
+@enduml

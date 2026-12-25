@@ -1,0 +1,25 @@
+@startuml uc-005-robustness
+title UC-005 Override a rule refusal: robustness (analysis) (draft)
+
+actor "HR clerk" as A
+boundary "Refused by the rules page" as B1
+control "Override a refusal" as C1
+entity "LeaveRequest" as E1
+entity "Employee" as E2
+entity "ActivityLogEntry" as E3
+boundary "E-mail out" as B2
+actor "CompanyEmail" as X
+
+A -- B1
+B1 -- C1 : 1. listRefusedRequests, 3. overrideRefusal
+C1 -- E1 : override
+C1 -- E2 : approver, mark
+C1 -- E3 : log with reason
+C1 -- B2 : 4. tell the manager
+B2 -- X
+
+note bottom of B1 : driving adapter web + inbound port leave.OverrideRefusal
+note bottom of C1 : application service OverrideRefusalService (core)
+note bottom of E2 : read through port leave.StaffDirectory
+note bottom of B2 : outbound port leave.Mailer + driven adapter email
+@enduml

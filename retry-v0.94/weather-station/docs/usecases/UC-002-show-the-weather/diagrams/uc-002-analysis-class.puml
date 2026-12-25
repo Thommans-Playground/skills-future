@@ -1,0 +1,36 @@
+@startuml uc-002-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-002 Show the weather: the words (analysis) (draft)
+
+class "Reading" as RE <<draft>> <<value-object>> <<(V,white)>> {
+  + kind : MeasurementKind
+  + value : number or missing
+  + takenAt : datetime
+}
+class "WeatherCalculator" as WC <<draft>> <<domain-service>>
+class "Trend" as TR <<draft>> <<value-object>> <<(V,white)>> {
+  + kind : temperature | pressure
+  + direction : rising | steady | falling | not yet known
+}
+class "WeatherReport" as WR <<draft>> <<value-object>> <<(V,white)>> {
+  + values : eight values, each or missing
+  + time : datetime
+}
+entity "StationSettings" as SS <<draft>> <<entity>> {
+  + units : Units
+}
+class "Units" as UN <<draft>> <<value-object>> <<(V,white)>> {
+  + system : metric | imperial
+}
+
+WC ..> RE : uses
+WC "1" --> "2" TR : makes
+WR "1" --> "5" RE : shows
+WR "1" --> "2" TR : shows
+SS "1" *-- "1" UN : holds
+WR ..> UN : shown in
+
+note bottom of WC : RULE-004 wind chill, RULE-005 dew point, RULE-006 trends
+note bottom of UN : RULE-007: kept in SI, converted only to be shown
+note right of RE : RULE-002: missing in, missing out
+@enduml

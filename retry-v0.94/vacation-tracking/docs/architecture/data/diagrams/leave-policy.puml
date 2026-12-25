@@ -1,0 +1,29 @@
+@startuml leave-policy-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Leave policy data model (draft)
+
+package "leave-policy (owns these)" {
+  entity "lp_leave_policy" as P <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * scope : text
+    site_code : text <<unique with scope>>
+    * version : integer
+  }
+  entity "lp_leave_rule" as R <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * policy_id : uuid <<FK>>
+    * kind : text
+    leave_type : text
+    * rule_values : json
+    * plain_words : text
+    * in_force_from : date
+    retired_from : date
+    * status : text
+  }
+}
+P ||--o{ R
+@enduml

@@ -1,0 +1,30 @@
+@startuml uc-005-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-005 Set the time and date: robustness (analysis) (draft)
+
+actor "Maintainer" as M
+boundary "keypad" as B1
+control "Keypad controller" as C0
+control "Set the time and date" as C1
+entity "KeypadMode" as E0
+entity "DailyExtremes" as E1
+boundary "the time" as B2
+boundary "message line" as B3
+actor "Clock" as CL
+actor "Display" as DI
+
+M -- B1
+B1 -- C0 : keyPressed
+C0 -- E0 : which mode?
+C0 -- C1 : 2-5. pass the key on
+C1 -- B2 : 2. now; 5. set
+C1 -- E1 : 5. re-cut the window
+C1 -- B3 : 2-5. message
+B2 -- CL
+B3 -- DI
+
+note bottom of B1 : driving adapter (keypad adapter) + inbound port weather.KeyInput
+note bottom of C1 : application service SetClockService (core)
+note bottom of B2 : outbound port weather.ClockPort + clock adapter
+note bottom of B3 : outbound port weather.DisplayPort + LCD adapter
+@enduml

@@ -1,0 +1,19 @@
+@startuml uc-008-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-008 Clear a replaced sensor's calibration: the words (analysis) (draft)
+
+entity "Sensor" as SE <<draft>> <<entity>> {
+  + kind : MeasurementKind
+  + state : Unchecked | Working | Failed
+}
+class "Calibration" as CA <<draft>> <<value-object>> <<(V,white)>> {
+  + offset : number
+}
+class "KeypadMode" as KM <<draft>> <<value-object>> <<(V,white)>> {
+  + mode : Normal | Calibrating | ...
+}
+
+SE "1" *-- "0..1" CA : has
+
+note bottom of CA : RULE-001: no Calibration means the raw value
+@enduml

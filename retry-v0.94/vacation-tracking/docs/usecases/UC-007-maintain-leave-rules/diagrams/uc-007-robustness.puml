@@ -1,0 +1,22 @@
+@startuml uc-007-robustness
+title UC-007 Maintain the leave rules: robustness (analysis) (draft)
+
+actor "HR clerk" as A
+boundary "Leave rules page" as B1
+boundary "Daily timer" as B2
+control "Maintain rules" as C1
+control "Activate due rules" as C2
+entity "LeavePolicy" as E1
+entity "ActivityLogEntry" as E2
+
+A -- B1
+B1 -- C1 : listRules, addRule, changeRule, retireRule
+B2 -- C2 : activateDueRules
+C1 -- E1 : add, change, retire
+C2 -- E1 : Scheduled to InForce
+C1 -- E2 : log
+
+note bottom of B1 : driving adapter web + inbound port policy.MaintainRules
+note bottom of B2 : driving adapter scheduler + inbound port policy.ActivateRules
+note bottom of C1 : application service MaintainRulesService (core)
+@enduml

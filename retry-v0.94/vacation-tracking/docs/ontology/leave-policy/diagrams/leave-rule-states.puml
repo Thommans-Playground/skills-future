@@ -1,0 +1,13 @@
+@startuml leave-rule-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title LeaveRule lifecycle (draft)
+hide empty description
+
+[*] -down-> Scheduled : UC-007 add, from a later date
+[*] -down-> InForce : UC-007 add, from today
+Scheduled -down-> InForce : UC-007 in-force date reached
+Scheduled -left-> Scheduled : UC-007 change
+Scheduled -right-> Retired : UC-007 retire
+InForce -down-> Retired : UC-007 retire
+@enduml

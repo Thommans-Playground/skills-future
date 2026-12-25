@@ -1,0 +1,80 @@
+@startuml uc-001-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-001 Sample the sensors: ports and adapters (design) (draft)
+
+package "core" {
+  class "Schedule" as SC <<application>> {
+    - jobs : job per tick
+    --
+    + onTick() : void
+  }
+  class "SamplingService" as SS <<application>> {
+    --
+    + sample(now : datetime) : void
+  }
+  class "Sensor" as SE <<domain>> {
+    - kind : MeasurementKind
+    - calibration : Calibration
+    - state : SensorState
+    - possibleRange : Range
+    --
+    + correct(raw : RawValue, now : datetime) : Reading
+  }
+  class "DailyExtremes" as DE <<domain>> {
+    - window : Map<MeasurementKind, List<Reading>>
+    --
+    + add(reading : Reading) : void
+    + roll(now : datetime) : void
+    + extreme(kind : MeasurementKind, which : HighLow) : Extreme
+  }
+}
+
+interface "weather.Tick" as TP <<port>> {
+  + onTick() : void
+}
+interface "weather.ClockPort" as CP <<port>> {
+  + now() : datetime
+}
+interface "weather.SensorPort" as SP <<port>> {
+  + read(kind : MeasurementKind) : RawValue
+}
+interface "weather.StorePort" as STP <<port>> {
+  + save(record : Record) : void
+}
+
+class "tick adapter" as TA <<driving adapter>> {
+  + onInterrupt() : void
+}
+class "clock adapter" as CA <<driven adapter>> {
+  + now() : datetime
+}
+class "sensor adapters" as SA <<driven adapter>> {
+  + read(kind : MeasurementKind) : RawValue
+}
+class "store adapter" as STA <<driven adapter>> {
+  + save(record : Record) : void
+}
+class "Timer" as TI <<external>>
+class "Clock" as CL <<external>>
+class "SensorHardware" as SH <<external>>
+class "NonVolatileStore" as NV <<external>>
+
+SC ..|> TP : implements
+TA ..> TP : calls
+TI --> TA : interrupts
+SC ..> CP : needs
+SC ..> SS : runs
+SS ..> SP : needs
+SS ..> SE : uses
+SS ..> DE : uses
+SS ..> STP : needs
+CA ..|> CP : implements
+SA ..|> SP : implements
+STA ..|> STP : implements
+CA --> CL : talks to
+SA --> SH : talks to
+STA --> NV : talks to
+
+note bottom of SA : one adapter per device; technology waits for an ADR (Choices still open)
+note bottom of STA : write-new-then-swap; medium waits for an ADR (Choices still open)
+@enduml

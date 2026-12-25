@@ -1,0 +1,67 @@
+@startuml uc-004-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-004 Calibrate a sensor: design sequence (draft)
+
+actor "Maintainer" as M
+participant "keypad adapter" as KA <<driving adapter>>
+participant "weather.KeyInput" as KI <<port>>
+participant "KeypadController" as KC <<application>>
+participant "KeypadMode" as KM <<domain>>
+participant "CalibrateSensorService" as CS <<application>>
+participant "Sensor" as SE <<domain>>
+participant "weather.StorePort" as STP <<port>>
+participant "weather.DisplayPort" as DP <<port>>
+participant "store adapter" as STA <<driven adapter>>
+participant "LCD adapter" as LA <<driven adapter>>
+
+M -> KA : 3. ENTER, TEMP
+activate KA
+KA -> KI : keyPressed(TEMP)
+KI -> KC : keyPressed(TEMP)
+activate KC
+KC -> CS : begin(temperature)
+activate CS
+CS -> KM : show(Calibrating)
+CS -> SE : 4. latestReading()
+activate SE
+alt has a Reading
+  SE --> CS : 21.4 °C
+  CS -> DP : message("CAL TEMP 21.4")
+else 4a. Failed or Unchecked
+  SE --> CS #pink : none
+  CS -> DP : message("CAL TEMP NO READING")
+end
+deactivate SE
+deactivate CS
+deactivate KC
+deactivate KA
+M -> KA : 6. ENTER
+activate KA
+KA -> KI : keyPressed(ENTER)
+KI -> KC : keyPressed(ENTER)
+activate KC
+KC -> CS : commit(reference)
+activate CS
+CS -> SE : calibrate(reference, now)
+activate SE
+alt inside the range
+  SE --> CS : Calibration replaced
+  CS -> STP : save(sensor)
+  STP -> STA : save(sensor)
+  activate STA
+  STA --> CS : saved
+  deactivate STA
+  CS -> KM : show(Normal)
+  CS -> DP : message("CAL TEMP DONE")
+else 6a. outside the range
+  SE --> CS #pink : Refused("OUT OF RANGE")
+  CS -> DP : message("OUT OF RANGE")
+end
+deactivate SE
+deactivate CS
+deactivate KC
+deactivate KA
+DP -> LA : message(text)
+note over KC : 5a. CANCEL here, or 30 s on the tick (Schedule), sets Normal with nothing saved
+@enduml

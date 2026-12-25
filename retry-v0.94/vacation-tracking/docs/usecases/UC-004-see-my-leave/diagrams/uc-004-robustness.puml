@@ -1,0 +1,20 @@
+@startuml uc-004-robustness
+title UC-004 See my leave: robustness (analysis) (draft)
+
+actor "Employee" as A
+boundary "My leave page" as B1
+control "See my leave" as C1
+entity "LeaveRequest" as E1
+entity "LeaveBalance" as E2
+entity "LeavePolicy" as E3
+
+A -- B1
+B1 -- C1 : 1, 3. viewMyLeave
+C1 -- E1 : requests in the window
+C1 -- E2 : entries
+C1 -- E3 : entitlement
+
+note bottom of B1 : driving adapter web + inbound port leave.SeeMyLeave
+note bottom of C1 : application service SeeMyLeaveService (core)
+note bottom of E3 : read through port leave.RulesCheck
+@enduml

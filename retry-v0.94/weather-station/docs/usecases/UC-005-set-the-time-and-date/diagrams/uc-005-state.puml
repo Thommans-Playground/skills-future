@@ -1,0 +1,16 @@
+@startuml uc-005-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-005 Set the time and date: how the KeypadMode moves (draft)
+
+state "Normal" as Normal <<draft>>
+state "SettingClock" as SettingClock <<draft>>
+
+[*] --> Normal
+Normal --> SettingClock : steps 1-2 MODE, CLOCK, ENTER
+SettingClock --> Normal : step 5 ENTER, Clock set
+SettingClock --> Normal : 3a CANCEL or 30 s
+SettingClock --> SettingClock : 5a INVALID DATE
+
+note right of SettingClock : AC-005-02, AC-005-03
+@enduml

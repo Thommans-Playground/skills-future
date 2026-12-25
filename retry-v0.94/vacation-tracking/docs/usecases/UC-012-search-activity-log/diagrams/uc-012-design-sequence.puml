@@ -1,0 +1,36 @@
+@startuml uc-012-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-012 Search the activity log: design sequence (draft)
+
+actor "HR clerk" as A
+participant "ActivityLogPage" as DA <<driving adapter>>
+participant "audit.SearchLog" as IP <<port>>
+participant "SearchLogService" as S <<application>>
+participant "AccessPolicy" as AP <<domain>>
+participant "LogQuery" as Q <<domain>>
+participant "audit.LogEntries" as REP <<port>>
+participant "ActivityLogEntry" as E <<domain>>
+
+A -> DA : 1. search
+activate DA
+DA -> IP : searchActivityLog(employee, requestId, from, to, page)
+IP -> S : searchActivityLog(employee, requestId, from, to, page)
+activate S
+S -> AP : allows(actor, "search-log", all)
+alt #pink *b. not allowed
+  AP --> S : no
+  S --> DA : Refused(auth.forbidden)
+end
+S -> Q : of(employee, requestId, from, to)
+alt #pink 1a, 1b. no filter or range too long
+  Q --> S : Refused(log.bad-query)
+end
+S -> REP : query(logQuery, page)
+REP --> S : entries
+S -> E : shownTo(role)
+E --> S : entry, sick leave hidden if not HR
+S --> DA : entries
+deactivate S
+DA --> A : 2. entries, newest first
+deactivate DA
+@enduml

@@ -1,0 +1,56 @@
+@startuml uc-004-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-004 Calibrate a sensor (draft)
+
+actor "Maintainer" as M
+participant "Keypad" as KP <<external>>
+participant "Weather station" as S
+participant "Display" as DI <<external>>
+participant "NonVolatileStore" as NV <<external>>
+
+M -> KP : 1. MODE
+KP -> S : MODE
+activate S
+S -> DI : 2. "MODE: CAL"
+M -> KP : 3. ENTER, TEMP
+KP -> S : ENTER, TEMP
+alt 4. the Sensor has a Reading
+  S -> DI : 4. "CAL TEMP 21.4"
+  loop 5. until the reference value
+    M -> KP : UP or DOWN
+    KP -> S : UP or DOWN
+    S -> DI : value one step on
+  end
+  alt 6. ENTER, inside the range
+    M -> KP : ENTER
+    KP -> S : ENTER
+    S -> S : offset = reference - raw (AC-004-01)
+    activate S
+    deactivate S
+    S -> NV : save the Sensor whole (AC-004-05)
+    activate NV
+    NV --> S : saved
+    deactivate NV
+    S -> DI : "CAL TEMP DONE"
+  else #FBE3D6 6a. outside the range
+    S -[#B34A00]> DI : "OUT OF RANGE" (AC-004-02)
+    note over S : stays Calibrating; Calibration unchanged
+  else #FBE3D6 5a. CANCEL, or 30 s with no key
+    ... 30 seconds later ...
+    S -[#B34A00]> DI : clear the message line (AC-004-04)
+    note over S : Calibration unchanged
+  end
+else #FBE3D6 4a. Sensor Failed or Unchecked
+  S -[#B34A00]> DI : "CAL TEMP NO READING" (AC-004-03)
+  note over S : ENTER does nothing; MODE clears (UC-008), CANCEL leaves
+end
+deactivate S
+
+note over NV #FFF4A8 : OPEN-011: should calibrating be guarded?
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

@@ -1,0 +1,19 @@
+@startuml uc-010-robustness
+title UC-010 Give a leave summary: robustness (analysis) (draft)
+
+actor "InternalSystem" as A
+boundary "Summary API" as B1
+control "Give a leave summary" as C1
+entity "Employee" as E0
+entity "LeaveBalance" as E1
+entity "LeaveRequest" as E2
+
+A -- B1
+B1 -- C1 : getLeaveSummary
+C1 -- E0 : by number
+C1 -- E1 : days left
+C1 -- E2 : approved leave
+
+note bottom of B1 : driving adapter summary-api + inbound port leave.GiveLeaveSummary
+note bottom of C1 : application service GiveLeaveSummaryService (core)
+@enduml

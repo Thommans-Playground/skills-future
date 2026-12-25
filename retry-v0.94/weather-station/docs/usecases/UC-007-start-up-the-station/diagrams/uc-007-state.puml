@@ -1,0 +1,17 @@
+@startuml uc-007-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-007 Start up the station: how a Sensor and the KeypadMode begin (draft)
+
+state "Unchecked" as Unchecked <<draft>>
+state "Working" as Working <<draft>>
+state "Failed" as Failed <<draft>>
+state "Normal" as Normal <<draft>>
+
+[*] --> Unchecked : step 1 power on
+Unchecked --> Working : step 3 answer in range
+Unchecked --> Failed : 3a no answer or out of range
+[*] --> Normal : step 5
+
+note right of Failed : AC-007-03
+@enduml

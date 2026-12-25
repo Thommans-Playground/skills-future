@@ -1,0 +1,25 @@
+@startuml keypad-mode-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title KeypadMode lifecycle (draft): the one keypad controller
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Normal : UC-007 power on
+Normal -left-> ShowingExtreme : UC-003 HIGH/LOW + key
+ShowingExtreme -right-> Normal : UC-003 CANCEL or 10 s
+ShowingExtreme -> ShowingExtreme : UC-003 4c
+Normal -down-> Calibrating : UC-004, UC-008 MODE, CAL, key
+Calibrating -up-> Normal : UC-004 ENTER (saved)\nUC-008 MODE, ENTER (cleared)\nCANCEL or 30 s
+Normal -right-> SettingClock : UC-005 MODE, CLOCK
+SettingClock -left-> Normal : UC-005 ENTER (set)\nCANCEL or 30 s
+Normal -down-> ChoosingUnits : UC-006 MODE, UNITS
+ChoosingUnits -up-> Normal : UC-006 ENTER (saved)\nCANCEL or 30 s
+
+note bottom of Normal #FFF4A8 : OPEN-012: actual keypad keys unknown
+legend right
+  | any key with no meaning in a mode is ignored (AC-003-04) |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

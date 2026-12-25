@@ -1,0 +1,48 @@
+@startuml uc-005-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-005 Override a rule refusal: design sequence (draft)
+
+actor "HR clerk" as A
+participant "RefusedRequestsPage" as DA <<driving adapter>>
+participant "leave.OverrideRefusal" as IP <<port>>
+participant "OverrideRefusalService" as S <<application>>
+participant "AccessPolicy" as AP <<domain>>
+participant "leave.StaffDirectory" as SD <<port>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "LeaveRequest" as R <<domain>>
+participant "Override" as OV <<domain>>
+participant "audit.ActivityLog" as LOG <<port>>
+
+A -> DA : 3. override with a reason
+activate DA
+DA -> IP : overrideRefusal(requestId, reason)
+IP -> S : overrideRefusal(requestId, reason)
+activate S
+S -> AP : allows(actor, "override", request)
+alt #pink *b, 3b. not allowed
+  AP --> S : no
+  S --> DA : Refused(auth.forbidden)
+end
+S -> LRP : lockEmployee(employee)
+S -> LRP : find(requestId)
+LRP --> S : LeaveRequest
+S -> SD : employee(request.employee)
+SD --> S : approver, needsApproval
+S -> R : override(actor, role, reason, needsApproval, approver)
+activate R
+alt RuleRefused, reason long enough
+  R -> OV : create(actor, role, reason, now)
+  R --> S : Pending or Approved
+else #pink 3a. reason too short
+  R --> S : Refused(leave-request.invalid)
+else #pink 3c. not RuleRefused
+  R --> S : Refused(leave-request.not-refused)
+end
+deactivate R
+S -> LRP : save(request, statusChanged)
+S -> LOG : append(entry with reason)
+S --> DA : the request
+deactivate S
+DA --> A : 5. Overridden. Sent to <manager> for approval.
+deactivate DA
+@enduml

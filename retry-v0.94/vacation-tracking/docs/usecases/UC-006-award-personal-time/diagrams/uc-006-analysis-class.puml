@@ -1,0 +1,28 @@
+@startuml uc-006-analysis-class
+title UC-006 Award personal time: the words (analysis) (draft)
+
+entity "LeaveBalance" as LB <<draft>> <<aggregate-root>> {
+  + leaveType : personal
+  + year : integer
+}
+entity "BalanceEntry" as BE <<draft>> <<entity>> {
+  + kind : award
+  + days : decimal
+  + reason : text
+  + by : EmployeeId
+}
+entity "Employee" as EM <<draft>> <<aggregate-root>>
+entity "LeavePolicy" as PO <<draft>> <<aggregate-root>>
+entity "LeaveRule" as RU <<draft>> <<entity>> {
+  + kind : award limit
+  + values : days a year per employee
+}
+entity "ActivityLogEntry" as AL <<draft>> <<aggregate-root>>
+
+LB "0..*" --> "1" EM : belongs to
+LB "1" *-- "0..*" BE : holds
+BE "0..*" --> "1" EM : is made by
+PO "1" *-- "0..*" RU : holds
+AL ..> BE : records
+note bottom of BE : RULE-006: within the award limit, to employees the manager approves for
+@enduml

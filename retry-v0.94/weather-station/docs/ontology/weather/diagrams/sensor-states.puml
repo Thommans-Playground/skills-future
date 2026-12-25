@@ -1,0 +1,23 @@
+@startuml sensor-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Sensor lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Unchecked : UC-007 power on
+Unchecked -down-> Working : UC-007, UC-001 reading in range
+Unchecked -right-> Failed : UC-007, UC-001 no reading
+Working -right-> Failed : UC-001 no reading or out of range
+Failed -left-> Working : UC-001 reading in range
+Working -> Working : UC-004 calibrate
+Working -up-> Unchecked : UC-008 clear calibration
+Failed -up-> Unchecked : UC-008 clear calibration
+
+note right of Failed #FFF4A8 : OPEN-010: wind speed may need a per-boom factor
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

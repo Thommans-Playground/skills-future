@@ -1,0 +1,37 @@
+@startuml uc-003-sequence
+!include ../../../diagrams/_style.puml
+title UC-003 Withdraw or cancel a leave request (draft)
+
+actor "Employee" as A
+participant "Vacation tracking" as S
+participant "CompanyEmail" as M <<external>>
+
+A -> S : 1. open a request
+activate S
+S --> A : Withdraw (Pending) or Cancel (Approved, not started)
+deactivate S
+A -> S : 2. withdraw; 3. confirm
+activate S
+alt Pending
+  S -> S : 3. Withdrawn; log
+  S --> A : 4. withdrawn; days free again
+  S ->> M : confirmation e-mail
+else 1a. Approved, before the first day
+  S -> S : Cancelled; log
+  S --> A : cancelled; days free again
+  S ->> M : confirmation e-mail
+else #FBE3D6 1b. Approved and started
+  S -[#B34A00]-> A : Leave that has started cannot be cancelled. Ask HR to correct it.
+else #FBE3D6 1c. withdraw asked for an Approved request
+  S -[#B34A00]-> A : This request is already approved. Cancel it instead.
+else #FBE3D6 3a. decided a moment before
+  S -[#B34A00]-> A : This request is no longer waiting for a decision.
+  note over S : the request stays as the manager left it
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

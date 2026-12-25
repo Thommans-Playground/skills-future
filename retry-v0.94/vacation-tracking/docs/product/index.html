@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100vh; font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; color: #1f2328; background: #f5f6f7; }
+nav { overflow: auto; padding: 20px 12px; background: #fff; border-right: 1px solid #e1e4e8; }
+nav h1 { font-size: 18px; padding: 0 8px 8px; }
+nav h2 { font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #c8102e; padding: 18px 8px 6px; }
+nav a { display: block; padding: 5px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+nav a[aria-current] { background: #1f2328; color: #fff; }
+main { overflow: auto; display: flex; flex-direction: column; }
+section { flex: 1; display: flex; flex-direction: column; }
+section[hidden] { display: none; }
+header { padding: 14px 32px; border-bottom: 1px solid #e1e4e8; background: #fff; color: #5a6170; }
+header b { color: #1f2328; margin-right: 10px; }
+header a { float: right; color: #c8102e; }
+article { padding: 24px 32px 48px; max-width: 900px; }
+article > * { margin-bottom: 12px; }
+article h3 { margin-top: 28px; }
+ul, ol { padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #c9cdd6; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f1f2f4; }
+pre.mermaid[data-processed] { text-align: center; }
+pre { background: #fff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 12px; overflow: auto; font-size: 13px; }
+iframe { flex: 1; width: 100%; border: 0; min-height: 320px; }
+@media (max-width: 640px) { body { grid-template-columns: 1fr; height: auto; } iframe { min-height: 70vh; } }
+</style>
+</head>
+<body>
+<nav>
+<h1>Product</h1>
+<h2>Thinking</h2>
+<a href="#discover">Discovery</a>
+<a href="#strategy">Strategy</a>
+<a href="#plan">Plan</a>
+</nav>
+<main>
+<section id="s-discover" hidden>
+<header><b>Discovery</b>nobody yet · 2026-12-25</header>
+<article>
+<h2>Discovery: leave that runs itself, with one approval at most</h2>
+<p>Built from the <a href="../notes/2026-12-25-vacation-tracking-brief.md">brief</a> and its requests REQ-001 to REQ-012 only. No employee, manager or HR clerk has been talked to, and no web search was made, so every reading here is unconfirmed.</p>
+<h3>At a glance</h3>
+<table><tr><th></th><th></th></tr><tr><td>The idea</td><td>An intranet application where employees ask for leave, rules check it at once, and at most their manager approves it.</td></tr><tr><td>The pain</td><td>Employees wait days for a two-step approval, and managers who share staff across projects lose track of who is away.</td></tr><tr><td>What is special</td><td>Rules replace the HR clerk&#x27;s check, so most requests need one person or none (REQ-002, REQ-003). Ordinary otherwise.</td></tr><tr><td>Quick win</td><td>Check a request against the rules the moment it is made, and say why if it is refused (REQ-002).</td></tr><tr><td>Biggest potential</td><td>Leave becomes a company-wide service other systems ask (REQ-010); true only if HR data is reliable (REQ-011).</td></tr><tr><td>Question to take forward</td><td>How might we let an employee know within a day whether they can take their leave, without anyone checking policy by hand?</td></tr></table>
+<h3>The problem</h3>
+<p>Employees who work across several projects wait days to learn whether they can take leave, because every request passes their manager and then an HR clerk who checks it against policy by hand, which costs them certainty about their plans and costs HR clerk time (REQ-002, REQ-003; brief, background).</p>
+<p><strong>Opportunity:</strong> we can shorten the time from asking to knowing, for employees and their managers, by checking each request with rules and keeping at most one approval, leading to fewer days of waiting and no clerk time per request.</p>
+<p><strong>Why chain:</strong> the employee waits days ← two people must act in turn ← policy is checked by a person ← the policy is complex and differs by site (brief) ← nobody has written it as rules (guess).</p>
+<p><strong>One cause behind:</strong> the slow answer (employee), lost track of leave (manager) and clerk workload (HR) all come from leave living in people&#x27;s heads and inboxes rather than in one place that knows the rules. A guess, from the brief.</p>
+<p><strong>Who feels it most:</strong> employees who report to several project managers, because no single manager sees all their leave (brief, background).</p>
+<pre class="mermaid">flowchart LR
+  A[&quot;Employee asks manager&quot;] --&gt; B[&quot;Manager approves&quot;] --&gt; C[&quot;HR clerk checks policy&quot;] --&gt; D[&quot;Days later: answer&quot;]</pre>
+<h3>People</h3>
+<table><tr><th></th><th>Employee</th><th>Manager</th><th>HR clerk</th></tr><tr><td>Who</td><td>staff who split time across projects (brief)</td><td>project or line manager with shared staff (brief)</td><td>keeps leave data and today checks every request (brief)</td></tr><tr><td>Today</td><td>asks a manager, waits for two people (brief)</td><td>approves, then forgets who is away (brief)</td><td>checks each request against policy by hand (brief)</td></tr><tr><td>Practical job</td><td>book time off and know it is confirmed</td><td>know who is away and approve quickly</td><td>keep balances right; handle exceptions</td></tr><tr><td>Emotional job</td><td>feel sure the trip is on (guess)</td><td>feel in control of the team&#x27;s time (guess)</td><td>not be the bottleneck (guess)</td></tr><tr><td>Social job</td><td>not seem to be gaming the rules (guess)</td><td>be seen as fair to everyone (guess)</td><td>be trusted on policy (guess)</td></tr><tr><td>Pains</td><td>waiting days; not knowing the policy (REQ-001)</td><td>losing track (brief); approval e-mails pile up (guess)</td><td>manual checking of every request (REQ-002)</td></tr><tr><td>Gains</td><td>an answer within a day (guess)</td><td>one place to see the team&#x27;s leave (guess)</td><td>only exceptions reach HR (REQ-007)</td></tr><tr><td>In their words</td><td>none yet</td><td>none yet</td><td>none yet</td></tr></table>
+<h3>Who has a say</h3>
+<table><tr><th>Who</th><th>Influence</th><th>Interest</th><th>What we do</th></tr><tr><td>HR lead</td><td>high</td><td>high</td><td>work closely: owns the rules and the data (REQ-002, REQ-006)</td></tr><tr><td>IT lead</td><td>high</td><td>high</td><td>work closely: owns the portal, single sign-on and hardware (brief)</td></tr><tr><td>Employees</td><td>low</td><td>high</td><td>keep informed; test the request screen with them (REQ-012)</td></tr><tr><td>Managers</td><td>medium</td><td>medium</td><td>keep satisfied: one e-mail, one click (REQ-005)</td></tr><tr><td>Owners of other internal systems</td><td>low</td><td>low</td><td>watch; agree the summary contract (REQ-010)</td></tr></table>
+<h3>What is good and unique</h3>
+<table><tr><th>Strength</th><th>Verdict</th><th>Evidence</th></tr><tr><td>Rules check every request, so HR leaves the chain</td><td>better</td><td>REQ-002</td></tr><tr><td>At most one approval, none for some senior staff</td><td>better</td><td>REQ-003</td></tr><tr><td>Employees need not know company or site policy</td><td>better</td><td>REQ-001</td></tr><tr><td>Override of any rule refusal, logged</td><td>ordinary</td><td>REQ-007, REQ-009</td></tr><tr><td>Managers award personal leave within limits</td><td>ordinary</td><td>REQ-008</td></tr><tr><td>Leave summary served to other systems</td><td>unproven</td><td>REQ-010</td></tr><tr><td>Lives inside the existing portal with its single sign-on</td><td>ordinary</td><td>2026-12-25-vacation-tracking-brief.md, item 13</td></tr></table>
+<p>&quot;Unique&quot; is a judgement from general knowledge, not market research. Leave management is a crowded, well-known product category; nothing here is unique, and the value is in fitting this company&#x27;s rules, portal and HR systems.</p>
+<h3>Top 5 possibilities</h3>
+<table><tr><th>Idea</th><th>What it would open up</th><th>Value</th><th>Effort (guess)</th><th>Evidence</th><th>Think about</th></tr><tr><td>Check each request at once and say why a refusal happened</td><td>most answers in seconds, no clerk</td><td>high</td><td>medium</td><td>REQ-002</td><td>Which rules cause most refusals today?</td></tr><tr><td>Approve from the e-mail itself, in one step</td><td>managers decide without opening the app</td><td>high</td><td>small</td><td>REQ-005, REQ-003</td><td>Is a link in an e-mail safe enough with single sign-on?</td></tr><tr><td>One team calendar of who is away, across projects</td><td>managers stop losing track</td><td>high</td><td>medium</td><td>brief, background; guess</td><td>Which managers would see whose leave?</td></tr><tr><td>Auto-approve within rules for staff marked as not needing approval</td><td>zero-touch for senior staff</td><td>medium</td><td>small</td><td>REQ-003</td><td>Who marks them, and can it be abused?</td></tr><tr><td>Leave as a service for payroll, staffing and project planning</td><td>one source of leave for the company</td><td>medium</td><td>large</td><td>REQ-010; guess</td><td>Which system would use it first?</td></tr></table>
+<h3>Top 3 issues</h3>
+<table><tr><th>Issue</th><th>What we claim, and where</th><th>Why it may not hold</th><th>Cheapest check</th></tr><tr><td>The rules may not be writable</td><td>Policy can be checked by rules (REQ-002)</td><td>Site policies may hold judgement calls that no rule captures</td><td>Ask HR for last month&#x27;s refused requests and try to state each refusal as a rule</td></tr><tr><td>Data may be wrong at the start</td><td>Balances come from HR and its legacy systems (REQ-006, REQ-011)</td><td>If balances are wrong, rules refuse good requests and trust is lost</td><td>Compare a sample of legacy balances with HR&#x27;s own records</td></tr><tr><td>&quot;The immediate manager&quot; may not exist</td><td>One approver (REQ-003)</td><td>Staff report to several project managers (brief)</td><td>Ask HR whether every employee has one line manager on record (OPEN-001)</td></tr></table>
+<h3>What to find out</h3>
+<table><tr><th>Guess</th><th>Method</th><th>Whom to ask</th></tr><tr><td>Waiting is the pain employees feel most</td><td>in-depth interview about their last leave request</td><td>five employees on several projects</td></tr><tr><td>Managers lose track mainly of cross-project staff</td><td>shadowing a manager through a week of requests</td><td>two project managers</td></tr><tr><td>Most refusals follow a few rules</td><td>read last quarter&#x27;s requests and refusals</td><td>HR clerk</td></tr></table>
+<h3>How might we</h3>
+<ol><li><strong>How might we let an employee know within a day whether they can take their leave, without anyone checking policy by hand?</strong> — it names the employee&#x27;s pain and HR&#x27;s cost, and leaves open how.</li><li>How might we let a manager who shares staff across projects see who is away without asking each project?</li><li>How might we let HR spend time only on the exceptions?</li></ol>
+<h3>Set aside</h3>
+<ul><li>Pain reading &quot;managers are overloaded with approvals&quot;: kept as a face of the one cause, not its own pain.</li><li>Idea &quot;a mobile app&quot;: the brief says intranet portal; nothing asks for mobile.</li><li>Idea &quot;predict leave clashes on projects&quot;: no request asks for it; a guess with large effort.</li><li>The sceptic&#x27;s strike: &quot;employees will love it because it is easy&quot; rests on no evidence; easy to use stays a requirement to test (REQ-012), not a strength.</li></ul>
+</article>
+</section>
+<section id="s-strategy" hidden>
+<header><b>Strategy</b>draft · 2026-12-25</header>
+<article>
+<h2>Strategy</h2>
+<p>A draft built from the brief and the <a href="discover.md">discovery</a>, with no market page: market research was skipped because no web searches are approved. Every figure nobody has given is <code>unknown</code>.</p>
+<h3>Vision</h3>
+<p>Every employee knows within a day whether they can take their leave, and nobody checks leave policy by hand.</p>
+<h3>Positioning</h3>
+<p>For employees and managers who share staff across projects and need a quick, sure answer on leave, the vacation tracking application is an intranet leave service that checks each request against company and site rules at once and needs at most one approval. Unlike today&#x27;s manager-then-HR-clerk chain, it takes HR out of the routine path and leaves only exceptions to people (REQ-002, REQ-003, REQ-007).</p>
+<h3>Who first</h3>
+<table><tr><th>Segment</th><th>Why first</th><th>What they gain</th><th>What it costs them</th></tr><tr><td>Employees on several projects, and their managers</td><td>they feel the wait and the lost track most (discover.md, The problem)</td><td>a fast answer; one view of leave</td><td>learning a new screen; trusting the rules</td></tr><tr><td>HR clerks</td><td>the routine check leaves their desk (REQ-002)</td><td>time for exceptions only</td><td>moving the policy into rules; keeping data right</td></tr></table>
+<p><strong>Unit economics:</strong> an internal tool, so there is no customer to win. Lifetime value and cost of winning one do not apply; the cost to compare with is HR clerk time per request, <code>unknown</code>.</p>
+<h3>Strengths, weaknesses, opportunities, threats</h3>
+<table><tr><th></th><th>Item</th><th>What we do about it</th></tr><tr><td>Strength</td><td>Rules replace a manual check (REQ-002)</td><td>build the rule check first, with the reason for each refusal</td></tr><tr><td>Strength</td><td>Fits the portal and its single sign-on (brief)</td><td>no new sign-in to learn</td></tr><tr><td>Weakness</td><td>Depends on HR legacy data being right (REQ-011)</td><td>compare a sample before go-live (plan, riskiest assumptions)</td></tr><tr><td>Weakness</td><td>Policy may not all be rules (discover.md, issue 1)</td><td>keep the logged override (REQ-007) as the safety valve</td></tr><tr><td>Opportunity</td><td>Other systems could use leave as a service (REQ-010)</td><td>publish a small, versioned summary</td></tr><tr><td>Threat</td><td>Managers ignore approval e-mails (guess)</td><td>reminders, if OPEN-006 says so</td></tr><tr><td>Threat</td><td>Sick leave is sensitive data (OPEN-009)</td><td>show it only to those who need it</td></tr></table>
+<h3>North Star</h3>
+<p><strong>Share of leave requests with a final answer within one working day</strong>: the employee&#x27;s real gain is knowing soon.</p>
+<table><tr><th>Input measure</th><th>Kind</th><th>Leading or lagging</th><th>Read from</th><th>Baseline</th><th>Target</th><th>Worked out as</th><th>Why this level</th></tr><tr><td>Requests decided by rules alone (no person)</td><td>efficiency</td><td>leading</td><td>activity log (REQ-009)</td><td>unknown</td><td>unknown</td><td>measured in the pilot</td><td>shows how much of policy became rules</td></tr><tr><td>Median time a manager takes to decide</td><td>efficiency</td><td>leading</td><td>activity log</td><td>unknown</td><td>unknown</td><td>measured in the pilot</td><td>the one manual step left</td></tr><tr><td>Overrides per hundred requests</td><td>depth</td><td>lagging</td><td>activity log</td><td>unknown</td><td>unknown</td><td>measured in the pilot</td><td>many overrides mean the rules are wrong</td></tr><tr><td>Employees who use it at least once a quarter</td><td>breadth</td><td>lagging</td><td>activity log</td><td>unknown</td><td>unknown</td><td>measured in the pilot</td><td>whether people use it rather than e-mail</td></tr></table>
+<p><strong>Balancing measure:</strong> employee satisfaction with the answer they got, asked in a short survey, so that speed is not bought by refusing more.</p>
+<h3>Objectives</h3>
+<table><tr><th>Objective</th><th>Key result</th><th>Baseline</th><th>Target</th><th>By</th></tr><tr><td>Employees get a fast, sure answer on leave</td><td>share of requests answered within one working day</td><td>unknown</td><td>unknown</td><td>unknown</td></tr><tr><td>HR handles only exceptions</td><td>HR clerk minutes per request</td><td>unknown</td><td>unknown</td><td>unknown</td></tr></table>
+<h3>Open questions</h3>
+<ul><li>OPEN-011: measure today&#x27;s time from request to answer, and HR minutes per request, before the pilot.</li><li>OPEN-001: which manager approves, needed before the north star can be read per team.</li></ul>
+</article>
+</section>
+<section id="s-plan" hidden>
+<header><b>Plan</b>draft · 2026-12-25</header>
+<article>
+<h2>Plan</h2>
+<p>Planned from the requests REQ-001 to REQ-012, before requirements exist. The first slice is one leave request that goes all the way: checked, decided, and seen by the employee.</p>
+<h3>Story map</h3>
+<table><tr><th></th><th>Set up</th><th>Ask for leave</th><th>Decide</th><th>Follow and change</th><th>Administer</th><th>Share</th></tr><tr><td>First slice</td><td>Employees and their managers come from the HR systems (REQ-011)</td><td>Ask for vacation days (REQ-001)&lt;br&gt;The rules check the request at once (REQ-002)</td><td>The manager approves or refuses, asked by e-mail (REQ-003, REQ-005)</td><td>See my requests and their status (REQ-004)&lt;br&gt;E-mail when my request changes (REQ-005)</td><td>Every change is logged (REQ-009)</td><td></td></tr><tr><td>Next</td><td>HR enters and corrects balances (REQ-006)</td><td>Ask for sick leave and personal time (REQ-001)&lt;br&gt;No approval for staff who need none (REQ-003)</td><td>HR or an administrator overrides a refusal (REQ-007)</td><td>Withdraw or cancel my request (new)</td><td>Managers award personal leave (REQ-008)&lt;br&gt;HR keeps the leave rules (REQ-002)</td><td>Other systems ask for a leave summary (REQ-010)</td></tr><tr><td>Later</td><td></td><td></td><td>Remind a manager who has not answered (new)</td><td></td><td></td><td></td></tr></table>
+<h3>What breaks without each part</h3>
+<table><tr><th>Part</th><th>Without it, the user</th><th>First slice, later or drop</th></tr><tr><td>Employee data from HR (REQ-011)</td><td>cannot start: no employee, no manager to ask</td><td>first slice</td></tr><tr><td>Rules check (REQ-002)</td><td>is answered by nobody: HR left the chain</td><td>first slice, with one rule (enough balance)</td></tr><tr><td>Manager decision (REQ-003)</td><td>stays pending</td><td>first slice</td></tr><tr><td>E-mail (REQ-005)</td><td>the manager never hears of it; the employee must keep looking</td><td>first slice</td></tr><tr><td>Seeing my requests (REQ-004)</td><td>cannot tell whether to book the trip</td><td>first slice</td></tr><tr><td>Activity log (REQ-009)</td><td>notices nothing at once; HR loses the audit later</td><td>first slice, because the log is cheapest written from the start</td></tr><tr><td>Override (REQ-007)</td><td>a wrongly refused request waits for a rule change</td><td>next</td></tr><tr><td>Award (REQ-008), summary (REQ-010)</td><td>notices nothing in the first path</td><td>next</td></tr></table>
+<h3>What comes before what</h3>
+<p>The first slices in order: employee data from the HR systems, then asking for leave with the rules check, then the manager&#x27;s decision with its e-mails, then seeing my leave. The use case order is in the <a href="../usecases/diagrams/dependency-graph.puml">dependency graph</a>: UC-007 and UC-009 first, then UC-001, UC-006 and UC-008, then UC-002, UC-003, UC-004, UC-005, UC-010 and UC-012, then UC-011.</p>
+<h3>Priorities</h3>
+<table><tr><th>Item</th><th>ID</th><th>Must, Should, Could, Won&#x27;t</th><th>Why</th></tr><tr><td>Manage my own leave</td><td>REQ-001</td><td>Must</td><td>the core of the vision</td></tr><tr><td>Rules check each request</td><td>REQ-002</td><td>Must</td><td>HR leaves the chain only if rules check</td></tr><tr><td>At most one manual approval</td><td>REQ-003</td><td>Must</td><td>the speed promise</td></tr><tr><td>How far back and ahead</td><td>REQ-004</td><td>Must</td><td>employees must see their leave</td></tr><tr><td>E-mail on approval and status change</td><td>REQ-005</td><td>Must</td><td>nobody keeps checking the app</td></tr><tr><td>HR keeps leave data</td><td>REQ-006</td><td>Must</td><td>rules need right balances</td></tr><tr><td>Override a rule refusal</td><td>REQ-007</td><td>Should</td><td>a safety valve; rare at first</td></tr><tr><td>Award personal leave</td><td>REQ-008</td><td>Should</td><td>asked for, not on the first path</td></tr><tr><td>Activity log</td><td>REQ-009</td><td>Must</td><td>every transaction, and the obligations score is 3</td></tr><tr><td>Leave summary for other systems</td><td>REQ-010</td><td>Should</td><td>no consumer is named yet (OPEN-009)</td></tr><tr><td>Employee data from HR legacy systems</td><td>REQ-011</td><td>Must</td><td>no employees without it</td></tr><tr><td>Easy to use</td><td>REQ-012</td><td>Must</td><td>the overriding goal</td></tr><tr><td>Withdraw or cancel my request</td><td>new</td><td>Must</td><td>an employee&#x27;s plans change; part of managing one&#x27;s own leave</td></tr><tr><td>Remind a manager who has not answered</td><td>new</td><td>Could</td><td>depends on OPEN-006</td></tr><tr><td>A mobile app</td><td>new</td><td>Won&#x27;t</td><td>the brief says intranet portal</td></tr></table>
+<h3>Riskiest assumptions</h3>
+<table><tr><th>Assumption</th><th>Cheapest test, and its kind</th><th>What would change the plan</th></tr><tr><td>Company and site policy can be written as rules (REQ-002)</td><td>proof of concept: write last quarter&#x27;s refusals as rules and replay the requests</td><td>if many need judgement, keep a person in the chain for those leave types</td></tr><tr><td>HR legacy data is right enough to check balances (REQ-011, REQ-006)</td><td>proof of value: compare a sample of balances with HR&#x27;s records</td><td>if wrong, HR cleans data before go-live, and the pilot slips</td></tr><tr><td>Every employee has one approving manager on record (REQ-003, OPEN-001)</td><td>ask HR for the share of employees with one line manager in the legacy data</td><td>if not, the approver must be chosen per request</td></tr><tr><td>Managers act on an e-mail (REQ-005)</td><td>prototype: a click-through of the e-mail and approval page with three managers</td><td>if not, add reminders sooner</td></tr></table>
+<h3>Hypotheses</h3>
+<p>&gt; We believe <strong>checking each request with rules and keeping at most one approval</strong> for <strong>employees on several &gt; projects</strong> will lead to <strong>answers within a working day</strong>. We will know we are right when <strong>the share of requests &gt; answered within one working day</strong> reaches <strong>a threshold HR sets before the pilot</strong> by <strong>the end of the pilot</strong>. We &gt; will check it by <strong>the activity log against a baseline measured first</strong>.</p>
+<table><tr><th>#</th><th>Hypothesis</th><th>Risk if wrong, and why that level</th><th>Threshold</th><th>Test</th><th>Compared with</th></tr><tr><td>H1</td><td>Rules can decide most requests without HR</td><td>high: the whole case for removing HR from the chain rests on it</td><td>unknown: set by the HR lead before the test</td><td>replay last quarter&#x27;s requests through the rules</td><td>the clerk&#x27;s decisions on the same requests</td></tr><tr><td>H2</td><td>Managers decide within a working day when asked by e-mail</td><td>medium: a slow manager only slows their own team</td><td>unknown: set before the pilot</td><td>pilot, activity log</td><td>baseline only: today&#x27;s times, measured first</td></tr></table>
+<h3>Releases and gates</h3>
+<table><tr><th>Release</th><th>What it proves</th><th>In it</th><th>Exit criteria</th><th>If missed</th></tr><tr><td>Pilot</td><td>rules and one approval give fast, right answers</td><td>the first slice, for one site</td><td>H1 and H2 thresholds met; no balance error found by HR</td><td>fix the rules or the data, run the pilot again</td></tr><tr><td>Company-wide</td><td>it works for every site&#x27;s policy</td><td>the Next row</td><td>each site&#x27;s rules replay its last quarter without a wrong answer</td><td>the site stays on the old process</td></tr></table>
+<p><strong>What each release needs inside:</strong></p>
+<table><tr><th>Promise to users</th><th>Engineering</th><th>Compliance and data</th><th>Support and sales</th><th>People</th></tr><tr><td>A fast answer on leave</td><td>rules engine, HR feed, e-mail, portal page</td><td>data protection for sick leave (OPEN-009); log retention (OPEN-010)</td><td>a help page in the portal</td><td>HR writes the pilot site&#x27;s rules</td></tr><tr><td>Other systems can ask for leave</td><td>the summary service</td><td>which systems may ask (OPEN-009)</td><td>the contract published for system owners</td><td>none</td></tr></table>
+<h3>Service blueprint</h3>
+<table><tr><th></th><th>Ask</th><th>Check</th><th>Decide</th><th>Tell</th></tr><tr><td>User does</td><td>the employee fills in dates and type</td><td>waits seconds</td><td>the manager approves or refuses</td><td>the employee reads the e-mail</td></tr><tr><td>Frontstage</td><td>the request page in the portal</td><td>the result and its reason</td><td>the approval page, from the e-mail</td><td>the request&#x27;s new status</td></tr><tr><td>Backstage</td><td>the request is saved and logged</td><td>the rules read balances and policy</td><td>the decision is saved and logged</td><td>the e-mail is sent</td></tr><tr><td>Support</td><td>single sign-on, HR feed</td><td>rules kept by HR</td><td>e-mail middleware</td><td>e-mail middleware</td></tr></table>
+<h3>Suggested changes</h3>
+<ul><li>New request for <code>/vbench:requirements</code>: an employee withdraws a pending request or cancels an approved one (story map, Follow and change).</li><li>New request for <code>/vbench:requirements</code>: remind a manager who has not answered, once OPEN-006 is settled.</li><li>REQ-002: say who keeps the rules (OPEN-007), since the story map needs a &quot;HR keeps the leave rules&quot; story.</li></ul>
+</article>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+// Diagrams are drawn when their page is first shown: Mermaid cannot measure a hidden one. Offline, the source stays.
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+function show() {
+  const wanted = location.hash.slice(1);
+  const current = links.find(a => a.hash === '#' + wanted) || links[0];
+  if (!current) return;
+  for (const a of links) {
+    a.toggleAttribute('aria-current', a === current);
+    const section = document.getElementById('s-' + a.hash.slice(1));
+    section.hidden = a !== current;
+    const frame = section.querySelector('iframe');
+    if (frame && a === current && !frame.src) frame.src = frame.dataset.src;
+    if (window.mermaid && a === current) mermaid.run({ nodes: section.querySelectorAll('pre.mermaid') }).catch(() => {});
+  }
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

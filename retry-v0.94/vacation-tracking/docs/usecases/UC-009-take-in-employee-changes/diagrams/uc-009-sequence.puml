@@ -1,0 +1,31 @@
+@startuml uc-009-sequence
+!include ../../../diagrams/_style.puml
+title UC-009 Take in employee changes from HR (draft)
+
+participant "Vacation tracking" as S
+participant "HrLegacySystem" as HR <<external>>
+participant "CompanyEmail" as M <<external>>
+
+== 02:00 ==
+S -> HR : 1. changes since the last finished run
+alt #FBE3D6 1a. no answer
+  S -[#B34A00]-> S : retry every 15 minutes; alert at 06:00
+else records
+  HR --> S : records
+  loop each record
+    alt usable
+      S -> S : 2, 3. translate; join, change or leave; log; publish employee.changed
+      S -> S : 4. leave: balances, move or withdraw Pending requests
+      S ->> M : e-mail the new approver
+    else #FBE3D6 2a. unreadable, unknown site or manager
+      S -[#B34A00]-> S : employee unchanged; kept in the run log; alert
+    end
+  end
+  S -> S : 5. run finished, with counts
+end
+note over S : 5a. not finished by 07:00: alert
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

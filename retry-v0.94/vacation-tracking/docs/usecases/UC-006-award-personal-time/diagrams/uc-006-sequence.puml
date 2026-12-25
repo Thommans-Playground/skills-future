@@ -1,0 +1,33 @@
+@startuml uc-006-sequence
+!include ../../../diagrams/_style.puml
+title UC-006 Award personal time (draft)
+
+actor "Manager" as A
+participant "Vacation tracking" as S
+
+A -> S : 1. Award personal time for an employee
+activate S
+alt limit set, manager approves for them
+  S --> A : days left; how much more may be awarded
+else #FBE3D6 1a. no limit set
+  S -[#B34A00]-> A : No award limit is set for <site>. Ask HR.
+else #FBE3D6 1b. not their employee, or themselves
+  S -[#B34A00]-> A : We could not find that employee.
+end
+deactivate S
+A -> S : 2. days and reason; 3. submit
+activate S
+alt within the limit
+  S -> S : 4. add award; log
+  S --> A : Awarded <n> days to <employee>.
+else #FBE3D6 2a. wrong days or no reason
+  S -[#B34A00]-> A : message beside the field
+else #FBE3D6 3a. over the limit
+  S -[#B34A00]-> A : This award would pass the limit of <n> days a year for this employee.
+end
+note over S : on any failure the balance is as it was
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+endlegend
+@enduml
