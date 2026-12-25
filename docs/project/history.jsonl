@@ -30,3 +30,5 @@
 {"at":"2026-12-25T02:31:05Z","id":"REQ-011","uid":"01a2ab09-a41b-795c-801f-25069c302d68","type":"request","path":"docs/requirements/leave.md","event":"created","from":null,"to":null,"by":"adopt","branch":"master","commit":"0cad25e"}
 {"at":"2026-12-25T02:31:05Z","id":"REQ-012","uid":"01a2ab09-a41b-7bde-8507-f0a52d5cf60f","type":"request","path":"docs/requirements/leave.md","event":"created","from":null,"to":null,"by":"adopt","branch":"master","commit":"0cad25e"}
 {"at":"2026-12-25T02:34:56Z","id":null,"uid":"01a2ab0d-2bd7-7e05-9112-027cedb0563a","type":"product","path":"docs/product/discover.md","event":"created","from":null,"to":null,"by":"ids.py","branch":"master","commit":"598fd9b"}
+{"at":"2026-12-25T02:35:31Z","id":null,"uid":"01a2ab0d-b469-717a-ade6-2221e13fc71d","type":"product","path":"docs/product/strategy.md","event":"created","from":null,"to":"draft","by":"ids.py","branch":"master","commit":"ab7d70e"}
+{"at":"2026-12-25T02:35:31Z","id":null,"uid":"01a2ab0d-b46e-7e6b-aaf9-75d1aef08373","type":"product","path":"docs/product/plan.md","event":"created","from":null,"to":"draft","by":"ids.py","branch":"master","commit":"ab7d70e"}
