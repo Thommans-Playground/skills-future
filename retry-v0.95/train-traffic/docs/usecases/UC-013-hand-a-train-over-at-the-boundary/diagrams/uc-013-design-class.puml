@@ -1,0 +1,77 @@
+@startuml uc-013-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-013 Hand a train over at the boundary: ports and adapters (design) (draft)
+
+package "core" {
+  class "HandOverTrainService" as S <<application>> {
+    --
+    + receiveOffer(offer) : TrainHandover
+    + acceptHandover(handoverId) : void
+    + refuseHandover(handoverId, reason) : void
+    + trainNearBoundary(trainId) : void
+  }
+  class "TrainHandover" as TH <<domain>> {
+    --
+    + offer(train, point, at) : TrainHandover
+    + accept(by) : void
+    + refuse(by, reason) : void
+    + complete(at) : void
+  }
+}
+interface "interchange.Handover" as IH <<port>> {
+  + acceptHandover(handoverId) : void
+  + refuseHandover(handoverId, reason) : void
+}
+interface "interchange.NeighbourInbox" as IN <<port>> {
+  + receiveOffer(offer) : TrainHandover
+}
+interface "interchange.BoundaryWatch" as IB <<port>> {
+  + trainNearBoundary(trainId) : void
+}
+interface "interchange.HandoverStore" as OS <<port>> {
+  + find(handoverId) : TrainHandover
+  + forTrain(trainId) : TrainHandover
+  + save(handover) : void
+}
+interface "interchange.Neighbour" as ONb <<port>> {
+  + send(message) : void
+}
+interface "planning.Routes" as OR <<port>> {
+  + reachingBoundary(trainId) : TrainRoute
+}
+interface "network.Control" as OC <<port>> {
+  + controller(regionId) : dispatcher
+}
+interface "operations.Log" as OL <<port>> {
+  + write(entry) : void
+}
+class "console/dispatcher" as DC <<driving adapter>>
+class "neighbour-link (inbox)" as DX <<driving adapter>>
+class "messaging (events in)" as DE <<driving adapter>>
+class "store" as DS <<driven adapter>>
+class "neighbour-link" as DNb <<driven adapter>>
+class "Neighbour traffic system" as XN <<external>>
+class "planning-client" as DP <<driven adapter>>
+class "network-client" as DN <<driven adapter>>
+class "log-client" as DL <<driven adapter>>
+
+S ..|> IH : implements
+S ..|> IN : implements
+S ..|> IB : implements
+DC ..> IH : calls
+DX ..> IN : calls
+DE ..> IB : calls
+S ..> TH : uses
+S ..> OS : needs
+DS ..|> OS : implements
+S ..> ONb : needs
+DNb ..|> ONb : implements
+DNb --> XN : talks to
+S ..> OR : needs
+DP ..|> OR : implements
+S ..> OC : needs
+DN ..|> OC : implements
+S ..> OL : needs
+DL ..|> OL : implements
+note bottom of DS : technology not chosen: Choices still open on the hexagons page
+@enduml

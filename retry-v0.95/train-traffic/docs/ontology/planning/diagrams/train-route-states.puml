@@ -1,0 +1,27 @@
+@startuml train-route-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title TrainRoute lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Proposed
+state Issued
+state Active
+state Completed
+state Cancelled
+state Replaced
+
+[*] -down-> Proposed : UC-004 step 1 draw up
+Proposed -down-> Issued : UC-004 step 5 submit
+Issued -down-> Active : UC-004 step 7 acknowledge
+Active -down-> Replaced : UC-005 step 6 change
+Issued -down-> Cancelled : UC-005 1a cancel
+Active -down-> Completed : UC-004 step 8 reach end
+note right of Proposed #FFF4A8 : OPEN-011: how many sections a route may hold
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

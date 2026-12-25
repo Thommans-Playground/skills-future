@@ -1,0 +1,11 @@
+@startuml uc-009-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-009 Order a train to slow, stop or hold: how MovementOrder moves (draft)
+
+state Issued
+state InForce
+[*] --> Issued : UC-009 step 2 order
+Issued --> InForce : UC-009 step 4 acknowledged
+note right of Issued : 3b: no acknowledgement, it stays here and the dispatcher is alerted (AC-009-03)
+@enduml

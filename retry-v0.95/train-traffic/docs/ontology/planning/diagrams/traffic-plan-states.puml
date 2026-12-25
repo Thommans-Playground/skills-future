@@ -1,0 +1,26 @@
+@startuml traffic-plan-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title TrafficPlan lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Draft
+state Checked
+state Published
+state Withdrawn
+
+[*] -down-> Draft : UC-003 step 1 build
+[*] -down-> Draft : UC-003 step 1 copy
+Draft -down-> Checked : UC-003 step 4 check
+Draft -down-> Draft : UC-003 4a check
+Checked -down-> Draft : UC-003 *b change
+Checked -down-> Published : UC-003 step 5 publish
+Published -down-> Withdrawn : UC-003 6a withdraw
+note right of Draft #FFF4A8 : OPEN-011: how many planned services a plan may hold
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

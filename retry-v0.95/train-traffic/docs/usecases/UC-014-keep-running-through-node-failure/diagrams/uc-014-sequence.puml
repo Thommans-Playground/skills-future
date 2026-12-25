@@ -1,0 +1,36 @@
+@startuml uc-014-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-014 Keep the system running through a node failure (draft)
+
+participant "Node (active)" as NA
+participant "Train traffic management system" as S
+actor "System operator" as O
+
+NA -[#B34A00]x S : 1. heartbeats stop
+activate S
+group within 1 second (AC-014-01)
+  S -> S : 2. Failed; standby Active; NodeFailed
+end
+S -> O : 3. alert
+deactivate S
+O -> S : 4. open the node display
+activate S
+S --> O : every node and link
+O -> S : 5. return the repaired node
+alt Failed or OutOfService
+  S --> O : 6. in step; Standby
+else #FBE3D6 4b. an active node
+  S -[#B34A00]-> O : "Take out only a standby node"
+end
+O -> S : 4c. restore from backup
+S --> O : "restored to <time>; nothing accepted lost"
+deactivate S
+note over S #FFF4A8 : OPEN-004: off-the-shelf redundancy
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

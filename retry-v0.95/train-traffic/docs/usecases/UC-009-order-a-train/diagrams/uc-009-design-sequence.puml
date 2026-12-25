@@ -1,0 +1,53 @@
+@startuml uc-009-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-009 Order a train to slow, stop or hold: design sequence (draft)
+
+actor "Dispatcher" as ACT
+participant "console/dispatcher" as DC <<driving adapter>>
+participant "cab/order-ack" as DA <<driving adapter>>
+participant "protection.OrderTrain" as IP <<port>>
+participant "OrderTrainService" as S <<application>>
+participant "MovementOrder" as MO <<domain>>
+participant "network.Control" as ON <<port>>
+participant "protection.OrderStore" as OO <<port>>
+participant "protection.Onboard" as OB <<port>>
+participant "operations.Log" as OL <<port>>
+participant "network-client" as DN <<driven adapter>>
+participant "store" as DS <<driven adapter>>
+participant "onboard-link" as DO <<driven adapter>>
+participant "log-client" as DL <<driven adapter>>
+participant "Onboard computer" as XO <<external>>
+
+ACT -> DC : 1. order T101 to stop
+activate DC
+DC -> IP : submitOrder(T101, stop)
+IP -> S : submitOrder(T101, stop)
+activate S
+S -> ON : isController(North, Dana)
+ON -> DN : isController(North, Dana)
+DN --> S : yes (1a: no, refused)
+S -> OO : inForce(T101)
+S -> MO : give(stop, -, inForce)
+alt valid
+  MO --> S : Issued
+else 1b or 1c
+  MO --> S #pink : Refused(code, message)
+end
+S -> OO : 2. save(order)
+S -> OB : sendOrder(T101, order)
+OB -> DO : sendOrder(T101, order)
+DO -> XO : signed order
+S -> OL : write(order)
+OL -> DL : write(order)
+deactivate S
+deactivate DC
+XO -> DA : 3. acknowledged
+DA -> IP : acknowledgeOrder(orderId)
+IP -> S : acknowledgeOrder(orderId)
+activate S
+S -> MO : 4. acknowledge()
+S -> OO : save(order)
+S -> OL : write(acknowledged)
+deactivate S
+@enduml

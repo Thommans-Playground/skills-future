@@ -1,0 +1,25 @@
+@startuml train-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Train lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Reporting
+state Degraded
+state Silent
+state Gone
+
+[*] -down-> Reporting : UC-013 step 4 enter the network
+Reporting -down-> Degraded : UC-001 3a lose GPS
+Degraded -down-> Reporting : UC-001 3b regain GPS
+Reporting -down-> Silent : UC-001 *a no report within staleness limit
+Degraded -down-> Silent : UC-001 *a no report within staleness limit
+Silent -down-> Reporting : UC-001 *a report arrives
+Reporting -down-> Gone : UC-013 step 5 pass the boundary point
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

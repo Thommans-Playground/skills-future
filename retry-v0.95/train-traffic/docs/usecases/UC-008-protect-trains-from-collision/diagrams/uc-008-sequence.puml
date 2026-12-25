@@ -1,0 +1,45 @@
+@startuml uc-008-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-008 Protect trains from collision (draft)
+
+participant "Train traffic management system" as S
+participant "Onboard computer (T101)" as OB <<external>>
+actor "Train engineer" as E
+actor "Dispatcher" as D
+
+[-> S : PositionUpdated, TrainWentSilent or RouteIssued
+activate S
+group within 1 second (AC-008-11)
+  S -> S : 1-2. project each pair against safe separation
+  activate S
+  deactivate S
+end
+alt 3. conflict predicted
+  S -> D : 4. warning
+  S -> OB : 4. warning
+  OB -> E : red, continuous tone
+  alt 5. removed
+    S -> D : 5. cleared
+    S -> OB : warning ends
+  else #FBE3D6 5a. braking point reached, no order
+    S -[#B34A00]> OB : brake to a stop
+    activate OB
+    OB --> S : confirmed (5b: repeated if not in 1 s)
+    deactivate OB
+    S -[#B34A00]> D : T101 stopped by protection
+    note over S : the stop stays until a dispatcher releases it
+  end
+else #FBE3D6 1a. a train is silent
+  S -[#B34A00]> D : treated as occupying its section and braking distance
+end
+S -> S : 6. log
+deactivate S
+note over S #FFF4A8 : OPEN-001: look-ahead and margin; OPEN-003: authority to stop
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

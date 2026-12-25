@@ -1,0 +1,38 @@
+@startuml uc-001-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-001 Track train positions: the words (analysis) (draft)
+
+entity "Train" as W0 <<draft>> <<aggregate-root>> {
+  + trainId : id
+  + consist : list of vehicles
+  + maxSpeed : mph
+  + brakingCurve : braking distance by speed
+  + regionId : Region id
+  + reporting : state
+}
+class "TrainPosition" as W1 <<draft>> <<value-object>> <<(V,white)>> {
+  + sectionId : TrackSection id
+  + offset : yards into the section
+  + speed : mph
+  + accuracy : yards
+  + at : date-time
+  + degraded : yes or no
+}
+class "PositionFix" as W2 <<draft>> <<value-object>> <<(V,white)>> {
+  + source : gps
+  + value : location or distance
+  + at : date-time
+  + accuracy : yards
+}
+entity "TrackSection" as W3 <<draft>> <<aggregate-root>> {
+  + sectionId : id
+  + regionId : Region id
+  + length : yards
+  + speedLimit : mph
+  + status : state
+  + closedReason : text
+}
+W0 "1" *-- "0..1" W1 : has
+W3 "1" --> "1..*" W3 : connects to
+note bottom of W1 : RULE-005: worse than 10 yards is degraded
+@enduml

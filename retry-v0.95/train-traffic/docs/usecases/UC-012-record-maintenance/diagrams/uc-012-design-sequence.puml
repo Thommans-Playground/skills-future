@@ -1,0 +1,60 @@
+@startuml uc-012-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-012 Record maintenance on a train: design sequence (draft)
+
+actor "Maintenance crew" as ACT
+participant "console/maintenance" as DC <<driving adapter>>
+participant "health.RecordMaintenance" as IR <<port>>
+participant "health.History" as IH <<port>>
+participant "RecordMaintenanceService" as S <<application>>
+participant "MaintenanceRecord" as MR <<domain>>
+participant "MonitoredUnit" as MU <<domain>>
+participant "health.RecordStore" as OR <<port>>
+participant "health.UnitStore" as OU <<port>>
+participant "health.Events" as OE <<port>>
+participant "Clock" as OK <<port>>
+participant "store" as DS <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+participant "gps-time" as DT <<driven adapter>>
+
+ACT -> DC : 1. open T101's history
+activate DC
+DC -> IH : showHistory(T101)
+IH -> S : showHistory(T101)
+activate S
+S -> OR : forTrain(T101)
+OR -> DS : forTrain(T101)
+DS --> S : records and alarms
+S --> DC : 2. newest first
+deactivate S
+ACT -> DC : 3. record work on B1
+DC -> IR : recordMaintenance(T101, B1, work, parts)
+IR -> S : recordMaintenance(T101, B1, work, parts)
+activate S
+S -> OK : now()
+OK -> DT : now()
+S -> MR : record(unit, work, parts, by, at)
+alt fields given
+  MR --> S : Recorded
+else 3c
+  MR --> S #pink : Refused(validation.required)
+end
+S -> OR : 4. add(record)
+S -> OU : find(B1)
+S -> MU : maintained(record)
+S -> OU : save(unit)
+S -> OE : publish(MaintenanceRecorded)
+OE -> DM : publish(MaintenanceRecorded)
+deactivate S
+ACT -> DC : 3a. correct M-14
+DC -> IR : correctRecord(M-14, work, parts)
+IR -> S : correctRecord(M-14, work, parts)
+activate S
+S -> OR : find(M-14)
+S -> MR : correct(work, parts, by, at)
+S -> OR : add(correction)
+S -> OR : save(record)
+deactivate S
+deactivate DC
+@enduml

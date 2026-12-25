@@ -1,0 +1,31 @@
+@startuml uc-013-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-013 Hand a train over at the boundary (draft)
+
+participant "Neighbour traffic system" as N <<external>>
+participant "Train traffic management system" as S
+actor "Dispatcher" as D
+
+N -> S : 1. offer N55
+activate S
+S --> D : 2. offer shown
+alt accepts
+  D -> S : 3. accept
+  S -> N : 4. accepted
+else #FBE3D6 3a. refuses, with a reason
+  D -> S : refuse
+  S -[#B34A00]-> N : refused, reason
+end
+deactivate S
+... N55 passes boundary point ...
+S -> S : 5. Completed; responsibility moves; logged
+S -> N : responsibility moved at 11:41
+note over S #FFF4A8 : OPEN-008: neighbours and formats
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

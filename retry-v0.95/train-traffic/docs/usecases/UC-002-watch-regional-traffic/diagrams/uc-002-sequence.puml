@@ -1,0 +1,34 @@
+@startuml uc-002-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-002 Watch regional traffic (draft)
+
+actor "Dispatcher" as D
+participant "Train traffic management system" as S
+
+D -> S : 1. open the display for a region
+activate S
+alt controls the region
+  S --> D : 2. every train and section
+else #FBE3D6 1a. not theirs
+  S -[#B34A00]-> D : read-only, "You do not control this region"
+end
+loop each change
+  group within 2 seconds (AC-002-02)
+    S --> D : 3. redraw the train or section
+  end
+end
+S --> D : 4. lateness alert
+D -> S : 5. select the train
+S --> D : its route, planned and actual times
+D -> S : 6. acknowledge the alert
+deactivate S
+... link lost 2 seconds later ...
+S -[#B34A00]-> D : *a. "Display out of date since <time>"
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

@@ -1,0 +1,10 @@
+@startuml uc-010-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-010 Release a stopped or slowed train: how MovementOrder moves (draft)
+
+state InForce
+state Released
+InForce --> Released : UC-010 step 3 release
+note right of InForce : 2a, 2b: refused, it stays here (AC-010-02)
+@enduml

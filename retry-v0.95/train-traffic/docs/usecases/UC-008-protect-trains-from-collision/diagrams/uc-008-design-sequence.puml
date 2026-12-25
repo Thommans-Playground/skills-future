@@ -1,0 +1,69 @@
+@startuml uc-008-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-008 Protect trains from collision: design sequence (draft)
+
+participant "messaging (events in)" as DE <<driving adapter>>
+participant "protection.Predict" as IP <<port>>
+participant "ProtectTrainsService" as S <<application>>
+participant "ConflictPredictor" as CP <<domain>>
+participant "SafeSeparation" as SS <<domain>>
+participant "Conflict" as CF <<domain>>
+participant "MovementOrder" as MO <<domain>>
+participant "protection.ConflictStore" as OC <<port>>
+participant "protection.OrderStore" as OO <<port>>
+participant "protection.Onboard" as OB <<port>>
+participant "network.Control" as ON <<port>>
+participant "protection.Events" as OE <<port>>
+participant "operations.Log" as OL <<port>>
+participant "store" as DS <<driven adapter>>
+participant "onboard-link" as DO <<driven adapter>>
+participant "network-client" as DN <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+participant "log-client" as DL <<driven adapter>>
+participant "Onboard computer" as XO <<external>>
+
+DE -> IP : 1. recordConflicts(North) on PositionUpdated
+activate DE
+IP -> S : recordConflicts(North)
+activate S
+S -> OC : open(North)
+OC -> DS : open(North)
+DS --> S : conflicts
+S -> OO : inForce(trainIds)
+S -> CP : 2. conflicts(positions, routes)
+activate CP
+CP -> SS : for(T101, 200 mph)
+SS --> CP : 3,000 yards
+CP --> S : predictions
+deactivate CP
+alt 3. new conflict
+  S -> CF : update(prediction)
+  S -> OC : save(conflict)
+  S -> OE : publish(ConflictPredicted)
+  OE -> DM : publish(ConflictPredicted)
+  S -> ON : 4. controller(North)
+  ON -> DN : controller(North)
+  S -> OB : warn(T101, conflict)
+  OB -> DO : warn(T101, conflict)
+  DO -> XO : signed warning
+else 5. removed
+  S -> CF : clear()
+  S -> OC : save(conflict)
+else 5a. braking point, no order
+  S -> CF : escalate()
+  activate CF
+  CF -> MO : automaticStop(T101)
+  CF --> S : order in force
+  deactivate CF
+  S -> OO : save(order)
+  S -> OB : brakeToStop(T101)
+  OB -> DO : brakeToStop(T101)
+  DO -> XO #pink : signed brake command
+  S -> OE : publish(StopCommanded)
+end
+S -> OL : 6. write(entry)
+OL -> DL : write(entry)
+deactivate S
+deactivate DE
+@enduml

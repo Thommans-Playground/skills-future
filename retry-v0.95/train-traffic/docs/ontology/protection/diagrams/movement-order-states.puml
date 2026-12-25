@@ -1,0 +1,22 @@
+@startuml movement-order-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title MovementOrder lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Issued
+state InForce
+state Released
+
+[*] -down-> Issued : UC-009 step 2 order
+[*] -down-> InForce : UC-008 5a stop automatically
+Issued -down-> InForce : UC-009 step 4 acknowledge
+InForce -down-> Released : UC-010 step 3 release
+note right of Issued #FFF4A8 : OPEN-017: whether a dispatcher may brake a train whose cab does not answer
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

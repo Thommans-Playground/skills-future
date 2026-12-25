@@ -1,0 +1,85 @@
+@startuml uc-004-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-004 Route a train: design sequence (draft)
+
+actor "Dispatcher" as ACT
+participant "console/dispatcher" as DC <<driving adapter>>
+participant "cab/route-ack" as DA <<driving adapter>>
+participant "planning.RouteTrain" as IP <<port>>
+participant "RouteTrainService" as S <<application>>
+participant "TrainRoute" as RT <<domain>>
+participant "RouteChecker" as RC <<domain>>
+participant "network.Control" as OC <<port>>
+participant "network.Sections" as OSe <<port>>
+participant "planning.RouteStore" as OS <<port>>
+participant "planning.Onboard" as OO <<port>>
+participant "planning.Interlocking" as OI <<port>>
+participant "planning.Events" as OE <<port>>
+participant "network-client" as DN <<driven adapter>>
+participant "store" as DS <<driven adapter>>
+participant "onboard-link" as DO <<driven adapter>>
+participant "interlocking-link" as DI <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+participant "Onboard computer" as XO <<external>>
+participant "Interlocking" as XI <<external>>
+
+ACT -> DC : 1. start a route
+activate DC
+DC -> IP : drawUpRoute(T101, S-801)
+IP -> S : drawUpRoute(T101, S-801)
+activate S
+S -> OC : isController(North, Dana)
+OC -> DN : isController(North, Dana)
+DN --> S : yes (1a: no, refused)
+S -> RT : from(service)
+S -> OS : save(route)
+OS -> DS : save(route)
+deactivate S
+ACT -> DC : 3. submit
+DC -> IP : submitRoute(routeId, sections)
+IP -> S : submitRoute(routeId, sections)
+activate S
+S -> OSe : state(sectionIds)
+OSe -> DN : state(sectionIds)
+DN --> S : states
+S -> OS : claims(sectionIds, window)
+OS -> DS : claims(sectionIds, window)
+DS --> S : other claims
+S -> RT : 4. issue(checker)
+activate RT
+RT -> RC : check(route, sections, claims)
+alt feasible
+  RC --> RT : ok
+  RT --> S : Issued
+else 4a
+  RC --> RT #pink : section not available
+  RT --> S #pink : Refused(code, message)
+end
+deactivate RT
+S -> OS : save(route)
+S -> OO : 5. sendRoute(T101, route)
+OO -> DO : sendRoute(T101, route)
+DO -> XO : signed route
+S -> OE : publish(RouteIssued)
+OE -> DM : publish(RouteIssued)
+deactivate S
+deactivate DC
+XO -> DA : 6. acknowledged
+DA -> IP : acknowledgeRoute(routeId)
+IP -> S : acknowledgeRoute(routeId)
+activate S
+S -> RT : 7. activate()
+S -> OS : save(route)
+S -> OI : requestSet(S12)
+OI -> DI : requestSet(S12)
+DI -> XI : signed set request
+deactivate S
+XI -> DI : 8. set confirmed
+DI -> IP : sectionSet(routeId, S12)
+IP -> S : sectionSet(routeId, S12)
+activate S
+S -> RT : markSet(S12)
+S -> OS : save(route)
+deactivate S
+@enduml

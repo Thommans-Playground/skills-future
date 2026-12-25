@@ -1,0 +1,52 @@
+@startuml uc-002-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-002 Watch regional traffic: design sequence (draft)
+
+actor "Dispatcher" as ACT
+participant "console/dispatcher" as DC <<driving adapter>>
+participant "tracking.Positions" as IP <<port>>
+participant "WatchRegionService" as S <<application>>
+participant "Region" as RG <<domain>>
+participant "TrainRoute" as RT <<domain>>
+participant "network.Control" as OC <<port>>
+participant "planning.Routes" as OR <<port>>
+participant "tracking.TrainStore" as OT <<port>>
+participant "network-client" as DN <<driven adapter>>
+participant "planning-client" as DP <<driven adapter>>
+participant "store" as DS <<driven adapter>>
+
+ACT -> DC : 1. open the display for North
+activate DC
+DC -> IP : openRegion(North)
+IP -> S : openRegion(North)
+activate S
+S -> OC : controller(North)
+OC -> DN : controller(North)
+DN --> S : Region
+S -> RG : isControlledBy(dispatcher)
+alt controls it
+  RG --> S : true
+else 1a. not theirs
+  RG --> S #pink : false: read-only
+end
+S -> OT : 2. inRegion(North)
+OT -> DS : inRegion(North)
+DS --> S : trains with positions
+loop each train
+  S -> OR : activeRoute(trainId)
+  OR -> DP : activeRoute(trainId)
+  DP --> S : TrainRoute
+  S -> RT : lateness(position)
+  RT --> S : minutes
+  S -> RG : 4. isLate(minutes)
+  RG --> S : late or not (4b: no route, no lateness)
+end
+S --> DC : RegionPicture
+deactivate S
+DC --> ACT : 2-3. trains and sections, redrawn on each event
+ACT -> DC : 6. acknowledge
+DC -> IP : acknowledgeAlert(alertId)
+IP -> S : acknowledgeAlert(alertId)
+deactivate DC
+@enduml

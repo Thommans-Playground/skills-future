@@ -1,0 +1,89 @@
+@startuml uc-008-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-008 Protect trains from collision: ports and adapters (design) (draft)
+
+package "core" {
+  class "ProtectTrainsService" as S <<application>> {
+    --
+    + recordConflicts(region) : void
+    + warn(conflictId) : void
+    + clear(conflictId) : void
+    + stopTrain(conflictId) : void
+  }
+  class "ConflictPredictor" as CP <<domain>> {
+    --
+    + conflicts(positions, routes) : list
+  }
+  class "SafeSeparation" as SS <<domain>> {
+    --
+    + for(train, speed) : yards
+  }
+  class "Conflict" as CF <<domain>> {
+    --
+    + update(prediction) : void
+    + clear() : void
+    + escalate() : MovementOrder
+  }
+  class "MovementOrder" as MO <<domain>> {
+    --
+    + automaticStop(trainId) : MovementOrder
+  }
+}
+interface "protection.Predict" as IP <<port>> {
+  + recordConflicts(region) : void
+  + warn(conflictId) : void
+  + clear(conflictId) : void
+  + stopTrain(conflictId) : void
+}
+interface "protection.ConflictStore" as OC <<port>> {
+  + open(region) : list
+  + save(conflict) : void
+}
+interface "protection.OrderStore" as OO <<port>> {
+  + inForce(trainId) : list
+  + save(order) : void
+}
+interface "protection.Onboard" as OB <<port>> {
+  + warn(trainId, conflict) : void
+  + brakeToStop(trainId) : void
+}
+interface "network.Control" as ON <<port>> {
+  + controller(regionId) : dispatcher
+}
+interface "protection.Events" as OE <<port>> {
+  + publish(event) : void
+}
+interface "operations.Log" as OL <<port>> {
+  + write(entry) : void
+}
+class "messaging (events in)" as DE <<driving adapter>>
+class "store" as DS <<driven adapter>>
+class "onboard-link" as DO <<driven adapter>>
+class "Onboard computer" as XO <<external>>
+class "network-client" as DN <<driven adapter>>
+class "messaging" as DM <<driven adapter>>
+class "log-client" as DL <<driven adapter>>
+
+S ..|> IP : implements
+DE ..> IP : calls
+S ..> CP : uses
+S ..> SS : uses
+S ..> CF : uses
+S ..> MO : uses
+S ..> OC : needs
+DS ..|> OC : implements
+S ..> OO : needs
+DS ..|> OO : implements
+S ..> OB : needs
+DO ..|> OB : implements
+DO --> XO : talks to
+S ..> ON : needs
+DN ..|> ON : implements
+S ..> OE : needs
+DM ..|> OE : implements
+S ..> OL : needs
+DL ..|> OL : implements
+CP --> SS : uses
+CF --> MO : makes
+note bottom of DS : technology not chosen: Choices still open on the hexagons page
+@enduml

@@ -1,0 +1,11 @@
+@startuml uc-012-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-012 Record maintenance on a train: how MaintenanceRecord moves (draft)
+
+state Recorded
+state Corrected
+[*] --> Recorded : UC-012 step 4 record
+Recorded --> Corrected : UC-012 3a corrected
+note right of Recorded : 3b: edit or delete refused (AC-012-06)
+@enduml

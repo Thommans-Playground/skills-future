@@ -1,0 +1,32 @@
+@startuml uc-007-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-007 Hand over control of a region (draft)
+
+actor "Dispatcher (handing)" as D1
+actor "Dispatcher (receiving)" as D2
+participant "Train traffic management system" as S
+
+D1 -> S : 1. offer North to Eli
+activate S
+S --> D1 : 2. offered; still yours
+S --> D2 : 3. offer, with alerts, orders, closures
+alt accepts
+  D2 -> S : 4. accept
+  S -> S : 5. controller = Eli; logged
+  S --> D1 : 6. read-only
+  S --> D2 : 6. live
+else #FBE3D6 3a or 3b
+  S -[#B34A00]-> D1 : still yours
+else #FBE3D6 4b. no answer in 10 minutes
+  S -[#B34A00]-> D1 : reminder
+  S -[#B34A00]-> D2 : reminder
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

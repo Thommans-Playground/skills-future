@@ -1,0 +1,30 @@
+@startuml uc-010-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-010 Release a stopped or slowed train (draft)
+
+actor "Dispatcher" as D
+participant "Train traffic management system" as S
+participant "Onboard computer" as OB <<external>>
+
+D -> S : 1. release T101
+activate S
+S -> S : 2. in control? any conflict?
+activate S
+deactivate S
+alt clear
+  S -> OB : 3. released
+  OB --> S : confirmed (3a: repeated if not in 10 s)
+  S --> D : released
+else #FBE3D6 2a or 2b
+  S -[#B34A00]-> D : refused, with the reason
+  note over S : the order stays in force
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

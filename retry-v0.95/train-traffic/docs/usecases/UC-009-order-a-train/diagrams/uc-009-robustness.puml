@@ -1,0 +1,42 @@
+@startuml uc-009-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-009 Order a train to slow, stop or hold: robustness (analysis) (draft)
+
+actor "Dispatcher" as A0
+boundary "Dispatcher console" as B0
+actor "Train engineer" as A1
+boundary "Cab acknowledge key" as B1
+control "Order a train to slow, stop or hold (the use case)" as C1
+entity "MovementOrder" as E0
+entity "Train" as E1
+entity "Region" as E2
+entity "Conflict" as E3
+entity "LogEntry" as E4
+boundary "Control query" as O0
+boundary "Order store" as O1
+boundary "Cab link" as O2
+actor "Onboard computer" as X2
+boundary "Log" as O3
+
+A0 -- B0
+B0 -- C1 : 1. submitOrder
+A1 -- B1
+B1 -- C1 : 3. acknowledgeOrder
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- E3
+C1 -- E4
+C1 -- O0
+C1 -- O1
+C1 -- O2
+O2 -- X2
+C1 -- O3
+note bottom of B0 : driving adapter + inbound port
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of O0 : outbound port + driven adapter
+note bottom of O1 : outbound port + driven adapter
+note bottom of O2 : outbound port + driven adapter
+note bottom of O3 : outbound port + driven adapter
+@enduml

@@ -1,0 +1,46 @@
+@startuml uc-013-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-013 Hand a train over at the boundary: the words (analysis) (draft)
+
+entity "TrainHandover" as W0 <<draft>> <<aggregate-root>> {
+  + handoverId : id
+  + trainId : Train id
+  + direction : outgoing or incoming
+  + boundaryPoint : place
+  + expectedAt : date-time
+  + status : state
+}
+entity "Train" as W1 <<draft>> <<aggregate-root>> {
+  + trainId : id
+  + consist : list of vehicles
+  + maxSpeed : mph
+  + brakingCurve : braking distance by speed
+  + regionId : Region id
+  + reporting : state
+}
+entity "TrainRoute" as W2 <<draft>> <<aggregate-root>> {
+  + routeId : id
+  + trainId : Train id
+  + serviceId : planned service id
+  + sections : list of RouteSection
+  + status : state
+  + version : number
+}
+entity "Region" as W3 <<draft>> <<aggregate-root>> {
+  + regionId : id
+  + name : text
+  + controller : dispatcher id
+  + offeredTo : dispatcher id
+  + latenessMargin : minutes
+  + status : state
+}
+entity "LogEntry" as W4 <<draft>> <<aggregate-root>> {
+  + entryId : id
+  + at : date-time
+  + who : person
+  + what : text
+  + subject : the record it concerns
+}
+W0 "0..*" --> "1" W1 : hands over
+W2 "0..*" --> "1" W1 : is drawn for
+@enduml
