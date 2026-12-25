@@ -1,0 +1,113 @@
+@startuml uc-013-design-class
+title UC-013 Install a software release: ports and adapters (design) (draft)
+
+package "core" {
+  class "InstallReleaseService" as S <<application>> {
+    --
+    + receiveRelease(release, maintainer) : SoftwareRelease
+    + listReleases() : SoftwareRelease[]
+    + approveRelease(release, supervisor) : void
+    + installRelease(release, target) : void
+    + checkInstallation(release) : void
+  }
+  class "SoftwareRelease" as D0 <<domain>> {
+    - version : text
+    - preparedBy : person
+    - state : State
+    --
+    + receive(maintainer) : SoftwareRelease
+    + verified(ok) : void
+    + approve(approver, delegation) : void
+    + installed() : void
+    + rolledBack() : void
+  }
+  class "Delegation" as D1 <<domain>> {
+    - from : person
+    - to : person
+    - shift : period
+  }
+}
+
+interface "InstallRelease" as IP <<port>> {
+  + receiveRelease(release, maintainer) : SoftwareRelease
+  + listReleases() : SoftwareRelease[]
+  + approveRelease(release, supervisor) : void
+  + installRelease(release, target) : void
+  + checkInstallation(release) : void
+}
+interface "ReleaseVerifier" as OP0 <<port>> {
+  + verify(release) : Result
+}
+interface "Roster" as OP1 <<port>> {
+  + delegationFor(person, now) : Delegation
+}
+interface "SoftwareTarget" as OP2 <<port>> {
+  + install(target, release) : void
+  + switchToTwin(target) : void
+  + check(target) : Result
+  + rollBack(target) : void
+}
+interface "SoftwareReleases" as OP3 <<port>> {
+  + save(release) : void
+  + find(id) : SoftwareRelease
+}
+interface "AuditRecords" as OP4 <<port>> {
+  + record(entry) : void
+}
+interface "ConsoleNotifier" as OP5 <<port>> {
+  + notify(person, alert) : void
+}
+interface "Clock" as OP6 <<port>> {
+  + now() : time
+}
+
+class "OperatorConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "SignatureVerifier" as DR0 <<driven adapter>> {
+  + verify(release) : Result
+}
+class "RosterAdapter" as DR1 <<driven adapter>> {
+  + delegationFor(person, now) : Delegation
+}
+class "Installers" as DR2 <<driven adapter>> {
+  + install(target, release) : void
+  + switchToTwin(target) : void
+  + check(target) : Result
+  + rollBack(target) : void
+}
+class "OperationsStore" as DR3 <<driven adapter>> {
+  + save(release) : void
+  + find(id) : SoftwareRelease
+}
+class "ConsoleAndPagerNotifier" as DR5 <<driven adapter>> {
+  + notify(person, alert) : void
+}
+class "ClockAdapter" as DR6 <<driven adapter>> {
+  + now() : time
+}
+class "Duty roster" as X0 <<external>>
+class "Ground elements and satellites" as X1 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+D0 --> D1 : approved under
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+S ..> OP4 : needs
+DR3 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+DR1 --> X0 : talks to
+DR2 --> X1 : talks to
+@enduml

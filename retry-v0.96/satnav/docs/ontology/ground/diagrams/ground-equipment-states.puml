@@ -1,0 +1,19 @@
+@startuml ground-equipment-states
+!include ../../../diagrams/_style.puml
+title GroundEquipment lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+InService -down-> OutOfService : UC-012 step 2 fault detected
+InService -down-> OutOfService : UC-012 step 2 take out of service
+Standby -down-> InService : UC-012 step 2 twin taken out
+OutOfService -down-> UnderRepair : UC-012 step 4 start repair
+UnderRepair -down-> Standby : UC-012 step 6 acceptance test passes
+OutOfService -down-> Standby : UC-012 3a work order cancelled: fault cleared or false
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

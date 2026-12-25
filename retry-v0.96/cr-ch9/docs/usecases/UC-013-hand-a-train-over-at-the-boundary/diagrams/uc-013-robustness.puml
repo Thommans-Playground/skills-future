@@ -1,0 +1,42 @@
+@startuml uc-013-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-013 Hand a train over at the boundary: robustness (analysis) (draft)
+
+actor "Dispatcher" as A0
+boundary "Dispatcher console" as B0
+actor "Neighbour traffic system" as A1
+boundary "Neighbour exchange" as B1
+control "Hand a train over at the boundary (the use case)" as C1
+entity "TrainHandover" as E0
+entity "Train" as E1
+entity "TrainRoute" as E2
+entity "Region" as E3
+entity "LogEntry" as E4
+boundary "Neighbour exchange out" as O0
+actor "Neighbour traffic system" as X0
+boundary "Handover store" as O1
+boundary "Route and control query" as O2
+boundary "Log" as O3
+
+A0 -- B0
+B0 -- C1 : 3. acceptHandover, 3a. refuseHandover
+A1 -- B1
+B1 -- C1 : 1. receiveOffer, 1a. trainNearBoundary
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- E3
+C1 -- E4
+C1 -- O0
+O0 -- X0
+C1 -- O1
+C1 -- O2
+C1 -- O3
+note bottom of B0 : driving adapter + inbound port
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of O0 : outbound port + driven adapter
+note bottom of O1 : outbound port + driven adapter
+note bottom of O2 : outbound port + driven adapter
+note bottom of O3 : outbound port + driven adapter
+@enduml

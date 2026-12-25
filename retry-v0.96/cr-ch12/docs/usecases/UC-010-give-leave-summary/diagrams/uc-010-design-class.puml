@@ -1,0 +1,58 @@
+@startuml uc-010-design-class
+title UC-010 Give a leave summary: ports and adapters (design) (draft)
+
+package "core" {
+  class "GiveLeaveSummaryService" as S <<application>> {
+    + getLeaveSummary(employeeNumber, year) : LeaveSummary
+  }
+  class "LeaveSummary" as SU <<domain>> {
+    + forOutsideSystem(balances, entitlement, requests) : LeaveSummary
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "leave.GiveLeaveSummary" as IP <<port>> {
+  + getLeaveSummary(employeeNumber, year) : LeaveSummary
+}
+interface "leave.StaffDirectory" as SD <<port>> {
+  + byNumber(number) : EmployeeView
+}
+interface "leave.LeaveBalances" as LBP <<port>> {
+  + balances(employee, year) : LeaveBalance[*]
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + approvedFor(employee, from) : LeaveRequest[*]
+}
+interface "leave.RulesCheck" as RCP <<port>> {
+  + entitlement(site, leaveType, year) : decimal
+}
+class "SummaryApi" as DA <<driving adapter>> {
+  + get(request) : Response
+}
+class "StaffCall" as SC <<driven adapter>> {
+  + byNumber(number) : EmployeeView
+}
+class "DbLeaveBalances" as DBB <<driven adapter>> {
+  + balances(employee, year) : LeaveBalance[*]
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + approvedFor(employee, from) : LeaveRequest[*]
+}
+class "PolicyCall" as PC <<driven adapter>> {
+  + entitlement(site, leaveType, year) : decimal
+}
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> SU : uses
+S ..> AP : uses
+S ..> SD : needs
+S ..> LBP : needs
+S ..> LRP : needs
+S ..> RCP : needs
+SC ..|> SD : implements
+DBB ..|> LBP : implements
+DB ..|> LRP : implements
+PC ..|> RCP : implements
+note bottom of DA : framework not chosen: waits for an ADR (OPEN-013)
+@enduml

@@ -1,0 +1,18 @@
+@startuml uc-014-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-014 Keep the system running through a node failure: how Node moves (draft)
+
+state Active
+state Failed
+state Standby
+state OutOfService
+Active --> Failed : UC-014 step 2 heartbeats stop
+Standby --> Active : UC-014 step 2 take over
+Standby --> Failed : UC-014 1b standby fails
+Failed --> Standby : UC-014 step 6 repaired and returned
+Standby --> OutOfService : UC-014 4a take out
+OutOfService --> Standby : UC-014 4a return
+note right of Active : 4b: taking an active node out is refused (AC-014-05)
+note left of Failed #FFF4A8 : OPEN-016: restore time
+@enduml

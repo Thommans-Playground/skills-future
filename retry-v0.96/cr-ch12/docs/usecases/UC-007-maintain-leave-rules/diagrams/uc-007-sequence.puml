@@ -1,0 +1,41 @@
+@startuml uc-007-sequence
+!include ../../../diagrams/_style.puml
+title UC-007 Maintain the leave rules (draft)
+
+actor "HR clerk" as A
+participant "Vacation tracking" as S
+
+A -> S : 1. Leave rules for a scope
+activate S
+S --> A : rules by kind, state, dates
+deactivate S
+A -> S : 2. Add a rule; 3. kind, values, date, words
+activate S
+alt fits and clashes with nothing
+  S -> S : 4. add Scheduled or InForce; log
+  S --> A : the rule in the list
+else #FBE3D6 3c. clashes with a rule in force
+  S -[#B34A00]-> A : This clashes with <rule>, in force from <date>.
+else #FBE3D6 3d. date before today
+  S -[#B34A00]-> A : A rule cannot start in the past.
+else #FBE3D6 3e. values do not fit the kind
+  S -[#B34A00]-> A : message beside the field
+end
+deactivate S
+A -> S : 3a. change a rule, or 3b. retire it
+activate S
+alt Scheduled (change) or not Retired (retire)
+  S -> S : save; log before and after
+  S --> A : the rule
+else #FBE3D6 InForce, change asked
+  S -[#B34A00]-> A : A rule in force cannot be changed. Retire it and add a new one.
+else #FBE3D6 Retired
+  S -[#B34A00]-> A : This rule is retired.
+end
+deactivate S
+== *d. every day at 00:05 ==
+S -> S : Scheduled rules whose date has come become InForce
+legend right
+  |<#FBE3D6> failure path, numbered |
+endlegend
+@enduml

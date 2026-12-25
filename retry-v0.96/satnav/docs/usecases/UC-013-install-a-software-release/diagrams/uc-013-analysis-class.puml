@@ -1,0 +1,34 @@
+@startuml uc-013-analysis-class
+title UC-013 Install a software release: the words (analysis) (draft)
+
+entity "SoftwareRelease" as W0 <<draft>> <<aggregate-root>> {
+  + target : GroundEquipment
+  + version : text
+  + signature : code
+  + testReport : link
+  + preparedBy : person
+  + approvedBy : person
+}
+class "Role" as W1 <<draft>> <<value-object>> <<(V,white)>> {
+  + name : operator
+}
+class "Delegation" as W2 <<draft>> <<value-object>> <<(V,white)>> {
+  + grantedBy : person
+  + grantedTo : person
+  + shift : time
+}
+entity "AuditRecord" as W3 <<draft>> <<aggregate-root>> {
+  + what : text
+  + who : person
+  + when : time
+  + why : text
+}
+entity "Alert" as W4 <<draft>> <<aggregate-root>> {
+  + source : event
+  + severity : warning
+  + raisedAt : time
+  + assignedTo : person
+  + acknowledgedBy : person
+}
+
+@enduml

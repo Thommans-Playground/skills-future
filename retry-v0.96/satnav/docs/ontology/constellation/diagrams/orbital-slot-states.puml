@@ -1,0 +1,17 @@
+@startuml orbital-slot-states
+!include ../../../diagrams/_style.puml
+title OrbitalSlot lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+Vacant -down-> Reserved : UC-004 step 2 campaign opened
+Reserved -down-> Occupied : UC-005 step 5 satellite declared operational
+Reserved -down-> Vacant : UC-004 5a satellite lost
+Occupied -down-> Vacant : UC-007 step 2 satellite failed or retired
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

@@ -1,0 +1,28 @@
+@startuml uc-008-analysis-class
+title UC-008 Adjust an employee's leave data: the words (analysis) (draft)
+
+entity "Employee" as EM <<draft>> <<aggregate-root>> {
+  + number : text
+  + needsApproval : boolean
+  + status : Active | Left
+}
+entity "LeaveBalance" as LB <<draft>> <<aggregate-root>> {
+  + leaveType : LeaveType
+  + year : integer
+}
+entity "BalanceEntry" as BE <<draft>> <<entity>> {
+  + kind : adjustment
+  + days : decimal
+  + reason : text
+  + by : EmployeeId
+}
+class "LeaveType" as LT <<draft>> <<value-object>> <<(V,white)>>
+entity "ActivityLogEntry" as AL <<draft>> <<aggregate-root>>
+
+LB "0..*" --> "1" EM : belongs to
+LB "1" *-- "0..*" BE : holds
+LB --> LT : is of
+AL ..> BE : records
+AL ..> EM : records
+note bottom of BE : RULE-008: logged with before and after
+@enduml

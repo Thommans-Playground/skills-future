@@ -1,0 +1,61 @@
+@startuml uc-010-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-010 Release a stopped or slowed train: ports and adapters (design) (draft)
+
+package "core" {
+  class "ReleaseTrainService" as S <<application>> {
+    --
+    + releaseOrder(orderId) : void
+  }
+  class "MovementOrder" as MO <<domain>> {
+    --
+    + release(by, openConflicts) : void
+  }
+  class "Conflict" as CF <<domain>> {
+    --
+    + involves(trainId) : boolean
+  }
+}
+interface "protection.OrderTrain" as IP <<port>> {
+  + releaseOrder(orderId) : void
+}
+interface "network.Control" as ON <<port>> {
+  + isController(regionId, dispatcher) : boolean
+}
+interface "protection.OrderStore" as OO <<port>> {
+  + find(orderId) : MovementOrder
+  + save(order) : void
+}
+interface "protection.ConflictStore" as OC <<port>> {
+  + openFor(trainId) : list
+}
+interface "protection.Onboard" as OB <<port>> {
+  + sendRelease(trainId, orderId) : void
+}
+interface "operations.Log" as OL <<port>> {
+  + write(entry) : void
+}
+class "console/dispatcher" as DC <<driving adapter>>
+class "network-client" as DN <<driven adapter>>
+class "store" as DS <<driven adapter>>
+class "onboard-link" as DO <<driven adapter>>
+class "Onboard computer" as XO <<external>>
+class "log-client" as DL <<driven adapter>>
+
+S ..|> IP : implements
+DC ..> IP : calls
+S ..> MO : uses
+S ..> CF : uses
+S ..> ON : needs
+DN ..|> ON : implements
+S ..> OO : needs
+DS ..|> OO : implements
+S ..> OC : needs
+DS ..|> OC : implements
+S ..> OB : needs
+DO ..|> OB : implements
+DO --> XO : talks to
+S ..> OL : needs
+DL ..|> OL : implements
+note bottom of DN : technology not chosen: Choices still open on the hexagons page
+@enduml

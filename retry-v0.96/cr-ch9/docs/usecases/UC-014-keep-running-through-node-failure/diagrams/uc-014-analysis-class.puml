@@ -1,0 +1,28 @@
+@startuml uc-014-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-014 Keep the system running through a node failure: the words (analysis) (draft)
+
+entity "Node" as W0 <<draft>> <<aggregate-root>> {
+  + nodeId : id
+  + capability : name
+  + site : place
+  + partner : node id
+  + status : state
+}
+entity "Backup" as W1 <<draft>> <<aggregate-root>> {
+  + backupId : id
+  + takenAt : date-time
+  + covers : list of stores
+  + restoredAt : date-time
+}
+entity "LogEntry" as W2 <<draft>> <<aggregate-root>> {
+  + entryId : id
+  + at : date-time
+  + who : person
+  + what : text
+  + subject : the record it concerns
+}
+W0 "1" --> "1" W0 : is paired with
+W1 "0..*" --> "1" W0 : is taken from
+W2 "0..*" --> "0..1" W0 : concerns
+@enduml

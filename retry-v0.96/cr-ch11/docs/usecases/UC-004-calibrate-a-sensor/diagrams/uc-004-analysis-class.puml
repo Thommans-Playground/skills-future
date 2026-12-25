@@ -1,0 +1,33 @@
+@startuml uc-004-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-004 Calibrate a sensor: the words (analysis) (draft)
+
+entity "Sensor" as SE <<draft>> <<entity>> {
+  + kind : MeasurementKind
+  + state : Unchecked | Working | Failed
+  + possibleRange : low..high
+}
+class "Calibration" as CA <<draft>> <<value-object>> <<(V,white)>> {
+  + offset : number
+  + factor : number (rain gauge)
+  + setAt : datetime
+}
+class "Reading" as RE <<draft>> <<value-object>> <<(V,white)>> {
+  + value : number or missing
+  + takenAt : datetime
+}
+class "MeasurementKind" as MK <<draft>> <<value-object>> <<(V,white)>> {
+  + name : text
+}
+class "KeypadMode" as KM <<draft>> <<value-object>> <<(V,white)>> {
+  + mode : Normal | Calibrating | ...
+}
+
+SE "1" *-- "0..1" CA : has
+SE "1" --> "1" MK : measures
+SE "1" --> "0..*" RE : produces
+
+note bottom of CA : RULE-001: Reading = raw + offset; rain gauge: raw x factor\nRULE-008: factor 0.8 to 1.2, at least one tip\nRULE-010: poured water is not rain
+note bottom of SE : RULE-008: reference must be inside the range
+note right of KM #FFF4A8 : OPEN-012: keys assumed
+@enduml

@@ -1,0 +1,63 @@
+@startuml uc-011-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-011 Watch onboard units' health: design sequence (draft)
+
+participant "onboard-link (readings)" as DR <<driving adapter>>
+participant "messaging (events in)" as DE <<driving adapter>>
+participant "health.ReportReading" as IR <<port>>
+participant "health.Predict" as IPd <<port>>
+participant "WatchHealthService" as S <<application>>
+participant "MonitoredUnit" as MU <<domain>>
+participant "FailurePredictor" as FP <<domain>>
+participant "health.UnitStore" as OU <<port>>
+participant "planning.Routes" as OR <<port>>
+participant "health.Cab" as OC <<port>>
+participant "health.Events" as OE <<port>>
+participant "store" as DS <<driven adapter>>
+participant "planning-client" as DP <<driven adapter>>
+participant "onboard-link" as DO <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+participant "Onboard computer" as XO <<external>>
+
+DR -> IR : 1. receiveReading(B1, 450 °F)
+activate DR
+IR -> S : receiveReading(B1, 450 °F)
+activate S
+S -> OU : find(B1)
+OU -> DS : find(B1)
+DS --> S : MonitoredUnit
+S -> MU : 2-3. record(reading)
+alt 3a. out of range
+  MU --> S : Alarm
+  S -> OC : alarm(T101, B1, reading)
+  OC -> DO : alarm(T101, B1, reading)
+  DO -> XO : signed alarm
+  S -> OE : publish(UnitAlarmRaised)
+  OE -> DM : publish(UnitAlarmRaised)
+else in range
+  MU --> S : Normal
+end
+S -> OU : save(unit)
+deactivate S
+deactivate DR
+DE -> IPd : 4. predictFailure(W3)
+activate DE
+IPd -> S : predictFailure(W3)
+activate S
+S -> OR : activeRoute(T101)
+OR -> DP : activeRoute(T101)
+DP --> S : TrainRoute (4a: none, skip)
+S -> OU : readingsSince(W3, last maintenance)
+S -> FP : predict(readings, routeAhead)
+FP --> S : FailurePrediction
+S -> MU : setPrediction(prediction, threshold)
+alt 5. over the threshold
+  MU --> S : AtRisk
+  S -> OE : publish(FailureRiskRaised)
+  OE -> DM : publish(FailureRiskRaised)
+end
+S -> OU : save(unit)
+deactivate S
+deactivate DE
+@enduml

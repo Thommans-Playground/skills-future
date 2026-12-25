@@ -1,0 +1,37 @@
+@startuml uc-002-design-class
+title UC-002 Record an expert's heuristic: ports and adapters (design) (draft)
+
+package "english-knowledge core" {
+  class "ListHeuristicsService" as S <<application>> {
+    --
+    + listHeuristics() : HeuristicLine[]
+  }
+  class "HeuristicCatalogue" as CA <<domain>> {
+    - heuristics : Heuristic[]
+    --
+    + check() : Heuristic[]
+  }
+  class "Heuristic" as HE <<domain>> {
+    - name : string
+    - kind : HeuristicKind
+    - sources : HeuristicSource[]
+    --
+    + name() : string
+    + sources() : HeuristicSource[]
+  }
+}
+
+interface "english_knowledge.ListHeuristics" as IP <<port>> {
+  + listHeuristics() : HeuristicLine[]
+}
+class "cli/heuristics" as DA <<driving adapter>> {
+  + main(args : string[]) : exit code
+}
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> CA : uses
+CA *-- HE
+
+note bottom of CA : mechanism: heuristic catalogue (RULE-008, RULE-011)
+@enduml

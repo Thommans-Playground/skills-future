@@ -1,0 +1,39 @@
+@startuml uc-011-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-011 Watch onboard units' health: robustness (analysis) (draft)
+
+actor "Onboard computer" as A0
+boundary "Sensor reading feed" as B0
+control "Watch onboard units' health (the use case)" as C1
+entity "MonitoredUnit" as E0
+entity "SensorReading" as E1
+entity "FailurePrediction" as E2
+entity "MaintenanceRecord" as E3
+entity "Train" as E4
+entity "TrainRoute" as E5
+boundary "Cab alarm link" as O0
+actor "Onboard computer" as X0
+boundary "Unit store" as O1
+boundary "Route query" as O2
+boundary "Health events" as O3
+
+A0 -- B0
+B0 -- C1 : 1. receiveReading, 4. predictFailure
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- E3
+C1 -- E4
+C1 -- E5
+C1 -- O0
+O0 -- X0
+C1 -- O1
+C1 -- O2
+C1 -- O3
+note bottom of B0 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of O0 : outbound port + driven adapter
+note bottom of O1 : outbound port + driven adapter
+note bottom of O2 : outbound port + driven adapter
+note bottom of O3 : outbound port + driven adapter
+@enduml

@@ -1,0 +1,51 @@
+@startuml uc-008-analysis-class
+title UC-008 Keep a satellite in its orbital slot: the words (analysis) (draft)
+
+entity "Manoeuvre" as W0 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + purpose : placement
+  + burnAt : time
+  + deltaV : m/s
+  + window : time
+}
+entity "Satellite" as W1 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+entity "OrbitalSlot" as W2 <<draft>> <<aggregate-root>> {
+  + plane : plane
+  + position : angle
+  + tolerance : box
+}
+class "Telecommand" as W3 <<draft>> <<value-object>> <<(V,white)>> {
+  + satellite : Satellite
+  + command : text
+  + authentication : code
+  + issuedBy : person
+  + reason : text
+}
+entity "NavigationMessage" as W4 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + issueOfData : integer
+  + validFrom : time
+  + validUntil : time
+  + orbitClock : OrbitClockSolution
+  + systemTime : SystemTime
+}
+entity "ServiceNotice" as W5 <<draft>> <<aggregate-root>> {
+  + satellites : list
+  + outageStart : time
+  + outageEnd : time
+  + reason : text
+  + publishedAt : time
+}
+
+W0 "0..*" --> "1" W1 : moves
+W0 "0..1" --> "0..1" W5 : is announced by
+W1 "0..1" --> "0..1" W2 : occupies
+W1 "1" --> "0..*" W3 : receives
+W5 "0..*" --> "1..*" W1 : announces an outage of
+@enduml

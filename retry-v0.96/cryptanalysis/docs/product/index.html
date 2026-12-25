@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100vh; font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; color: #1f2328; background: #f5f6f7; }
+nav { overflow: auto; padding: 20px 12px; background: #fff; border-right: 1px solid #e1e4e8; }
+nav h1 { font-size: 18px; padding: 0 8px 8px; }
+nav h2 { font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #c8102e; padding: 18px 8px 6px; }
+nav a { display: block; padding: 5px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+nav a[aria-current] { background: #1f2328; color: #fff; }
+main { overflow: auto; display: flex; flex-direction: column; }
+section { flex: 1; display: flex; flex-direction: column; }
+section[hidden] { display: none; }
+header { padding: 14px 32px; border-bottom: 1px solid #e1e4e8; background: #fff; color: #5a6170; }
+header b { color: #1f2328; margin-right: 10px; }
+header a { float: right; color: #c8102e; }
+article { padding: 24px 32px 48px; max-width: 900px; }
+article > * { margin-bottom: 12px; }
+article h3 { margin-top: 28px; }
+ul, ol { padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #c9cdd6; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f1f2f4; }
+pre.mermaid[data-processed] { text-align: center; }
+pre { background: #fff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 12px; overflow: auto; font-size: 13px; }
+iframe { flex: 1; width: 100%; border: 0; min-height: 320px; }
+@media (max-width: 640px) { body { grid-template-columns: 1fr; height: auto; } iframe { min-height: 70vh; } }
+</style>
+</head>
+<body>
+<nav>
+<h1>Product</h1>
+<h2>Thinking</h2>
+<a href="#discover">Discovery</a>
+<a href="#strategy">Strategy</a>
+<a href="#plan">Plan</a>
+</nav>
+<main>
+<section id="s-discover" hidden>
+<header><b>Discovery</b>nobody yet (no one could be asked; pain 1 assumed) · 2026-12-25</header>
+<article>
+<h2>Discovery: a cryptogram solver that reasons like a person</h2>
+<p>Built from the brief&#x27;s note (<a href="../notes/2026-12-25-cryptanalysis-brief.md">2026-12-25-cryptanalysis-brief</a>) and REQ-001 to REQ-005 only: no interviews, no web research (none approved). Every reading of the pain is unconfirmed.</p>
+<h3>At a glance</h3>
+<table><tr><th></th><th></th></tr><tr><td>The idea</td><td>A program that takes a simple substitution cryptogram, with any hints, and returns the English plaintext, by guessing letter substitutions, following their consequences and backing out of wrong guesses as a skilled solver does (REQ-001, REQ-003).</td></tr><tr><td>The pain</td><td>A person solving by hand loses track of which guesses rest on which, so one wrong guess costs a restart; trying every key is hopeless (REQ-003).</td></tr><tr><td>What is special</td><td>Unproven: it keeps a record of every assumption and what rests on it, so it retracts only what a wrong guess touched, and reasons with many kinds of English knowledge rather than statistics alone (REQ-003, REQ-004).</td></tr><tr><td>Quick win</td><td>Settle what a hint means when it clashes with another hint or the one-to-one rule (OPEN-007), so hints can be applied first (REQ-002).</td></tr><tr><td>Biggest potential</td><td>A solver whose English knowledge grows by adding experts&#x27; recorded heuristics one at a time; true only if recorded heuristics alone, without exhaustive search, solve typical cryptograms (REQ-004, REQ-005; guess).</td></tr><tr><td>Question to take forward</td><td>How might we let a person with a cryptogram reach its plaintext without losing track of guesses that turn out wrong?</td></tr></table>
+<h3>The problem</h3>
+<p>A <strong>person with a cryptogram</strong> cannot read the message because finding the substitution by hand means chains of guesses whose consequences spread across the whole message, which costs them time and restarts whenever an early guess proves wrong (REQ-001, REQ-003; the cost is a guess).</p>
+<p><strong>Opportunity:</strong> we can turn a cryptogram into its plaintext for a person who has one, by reasoning as a skilled solver does while keeping a record of every assumption, leading to a solution without starting over after a wrong guess (REQ-003).</p>
+<p><strong>Why chain:</strong> cannot read the message ← the substitution is unknown and 26! keys rule out trying them all (REQ-003) ← each guess fixes letters everywhere in the message and later guesses build on it (REQ-003) ← a wrong early guess poisons everything built on it, and by hand nobody records what rests on what (guess)</p>
+<p><strong>One cause behind:</strong> the restart pain and the &quot;stuck&quot; pain (REQ-001: report that no further progress can be made) both come from not knowing which conclusions depend on which assumptions.</p>
+<p><strong>Who feels it most:</strong> people solving longer or hint-free cryptograms, where more guesses are needed (guess).</p>
+<pre class="mermaid">flowchart LR
+  A[&quot;Gets a cryptogram&quot;] --&gt; B[&quot;Spots short words, frequent letters&quot;]
+  B --&gt; C[&quot;Guesses a letter&quot;]
+  C --&gt; D[&quot;Fills it in everywhere&quot;]
+  D --&gt; E[&quot;Hits nonsense: which guess was wrong?&quot;]
+  E --&gt;|&quot;starts over&quot;| B
+  D --&gt; F[&quot;Reads the plaintext&quot;]</pre>
+<h3>People</h3>
+<table><tr><th></th><th>Person with a cryptogram</th><th>Expert solver</th></tr><tr><td>Who</td><td>someone who has a cryptogram to solve and may know a few letters (note item 1, REQ-002)</td><td>a domain expert whose solving heuristics the system records (REQ-005)</td></tr><tr><td>Today</td><td>solves by hand, by trial and error (guess)</td><td>solves by hand, using heuristics they may never have written down (guess)</td></tr><tr><td>Practical job</td><td>read the hidden message (REQ-001)</td><td>pass on how they solve (REQ-005)</td></tr><tr><td>Emotional job</td><td>not feel stuck or lost among guesses (guess)</td><td>see their method respected and used faithfully (guess)</td></tr><tr><td>Social job</td><td>none found</td><td>be recognised as the source of the know-how (guess)</td></tr><tr><td>Pains</td><td>wrong guesses force a restart (REQ-003); stuck with no way forward (REQ-001)</td><td>know-how is tacit and hard to explain (guess)</td></tr><tr><td>Gains</td><td>the plaintext, starting from the hints they already have (REQ-001, REQ-002)</td><td>their heuristics work on cryptograms they never saw (guess)</td></tr><tr><td>In their words</td><td>none yet</td><td>none yet</td></tr></table>
+<h3>Who has a say</h3>
+<table><tr><th>Who</th><th>Influence</th><th>Interest</th><th>What we do</th></tr><tr><td>Brief author (sets the scope)</td><td>high</td><td>high</td><td>work closely: settle OPEN-001 to OPEN-008</td></tr><tr><td>Person with a cryptogram</td><td>low</td><td>high</td><td>keep informed; test the first slice with them</td></tr><tr><td>Expert solvers</td><td>medium</td><td>medium</td><td>keep satisfied: record their heuristics without asking them to program (OPEN-005)</td></tr></table>
+<h3>What is good and unique</h3>
+<table><tr><th>Strength</th><th>Verdict</th><th>Evidence</th></tr><tr><td>Returns the plaintext automatically</td><td>ordinary</td><td>REQ-001; general knowledge: automatic solvers for simple substitution exist</td></tr><tr><td>Record of assumptions with retraction of only what rests on a wrong one</td><td>unproven</td><td>REQ-003; whether it beats restarting is a guess</td></tr><tr><td>Many kinds of English knowledge working together (short words, patterns, letter combinations, grammar)</td><td>better</td><td>REQ-004; general knowledge: common solvers lean on letter statistics alone</td></tr><tr><td>Hints applied directly</td><td>ordinary</td><td>REQ-002</td></tr><tr><td>Knowledge recorded from expert solvers</td><td>unproven</td><td>REQ-005; no expert named yet (OPEN-005)</td></tr></table>
+<p>&quot;Unique&quot; is a judgement from general knowledge, not market research: no web search was approved.</p>
+<h3>Top 5 possibilities</h3>
+<p>From a fix this week to solving the problem another way, each labelled by value and effort.</p>
+<table><tr><th>Idea</th><th>What it would open up</th><th>Value</th><th>Effort (guess)</th><th>Evidence</th><th>Think about</th></tr><tr><td>Quick win: decide how hints behave when they clash (OPEN-007) and apply them before any guess</td><td>a defined start state every solve begins from</td><td>medium</td><td>small</td><td>REQ-002, OPEN-007</td><td>Is a hint certain, or only a strong assumption that can be retracted?</td></tr><tr><td>Pattern-word lookup: candidate words for a pattern of known and unknown letters (S?ALL)</td><td>most guesses become checkable against a word list</td><td>high</td><td>small</td><td>REQ-004 example</td><td>Which word list, and how big?</td></tr><tr><td>An assumption record that a person can read: each guess, what it rested on, why it was dropped</td><td>trust in the answer, and a way to see where it got stuck</td><td>high</td><td>medium</td><td>REQ-003</td><td>Does the person want to watch, or only the answer?</td></tr><tr><td>Ask the person for a hint when stuck, instead of only reporting it</td><td>fewer dead ends on hard cryptograms</td><td>medium</td><td>medium</td><td>REQ-001, OPEN-002; guess that people would answer</td><td>Is &quot;report no further progress&quot; the end, or a turn in a dialogue?</td></tr><tr><td>Bigger move: knowledge that grows by adding experts&#x27; recorded heuristics one at a time</td><td>the solver gets better without being redesigned</td><td>high</td><td>large</td><td>REQ-005; guess</td><td>How is a heuristic written so an expert can check it?</td></tr></table>
+<h3>Top 3 issues</h3>
+<table><tr><th>Issue</th><th>What we claim, and where</th><th>Why it may not hold</th><th>Cheapest check</th></tr><tr><td>Reasoning alone may not solve enough cryptograms</td><td>heuristics with backtracking solve without exhaustive search (REQ-003)</td><td>no accuracy target exists (OPEN-001); short or unusual messages may defeat the heuristics</td><td>solve five published cryptograms by hand using only the brief&#x27;s heuristics, noting where they run out</td></tr><tr><td>Nobody has said what &quot;solved&quot; means</td><td>the system stops when the cryptogram is solved (REQ-001)</td><td>without a test for &quot;solved&quot; it cannot stop, or stops on nonsense (OPEN-008)</td><td>agree a rule, such as every letter assigned and every word found in the word list</td></tr><tr><td>The experts behind the knowledge are not named</td><td>heuristics come from recording experts (REQ-005)</td><td>the heuristics may end up as the builders&#x27; guesses (OPEN-005)</td><td>one think-aloud session with one solver on two cryptograms</td></tr></table>
+<h3>What to find out</h3>
+<table><tr><th>Guess</th><th>Method</th><th>Whom to ask</th></tr><tr><td>The brief&#x27;s heuristics, with backtracking, solve typical cryptograms without exhaustive search</td><td>proof of concept on the risky part, plus immersion: solve a few cryptograms by hand thinking aloud</td><td>the brief author; one experienced cryptogram solver (OPEN-005)</td></tr></table>
+<h3>How might we</h3>
+<ol><li><strong>How might we let a person with a cryptogram reach its plaintext without losing track of guesses that turn out wrong?</strong> — it names the person and the outcome, and covers both the restart and the stuck pain.</li><li>How might we let a person see why each letter was decided, so they can trust or correct the solution?</li><li>How might we put an expert solver&#x27;s know-how about English to work on cryptograms they never saw?</li></ol>
+<h3>Set aside</h3>
+<ul><li>Pain reading &quot;the builder cannot brute-force 26! keys&quot;: a design constraint (REQ-003), not a user&#x27;s pain.</li><li>Other cipher types: out of scope in the brief.</li><li>Sceptic pass and the four widening lenses were done in this conversation, not by separate agents (none available); agreement between them is not evidence.</li></ul>
+</article>
+</section>
+<section id="s-strategy" hidden>
+<header><b>Strategy</b>draft · 2026-12-25</header>
+<article>
+<h2>Strategy</h2>
+<p>Draft built on the brief (REQ-001 to REQ-005) and an unconfirmed <a href="discover.md">discovery</a>. No market page: market research was skipped because no web searches were approved, so the current way and the first segment below are judgements from the brief and general knowledge.</p>
+<h3>Vision</h3>
+<p>Anyone with a simple substitution cryptogram can get its plaintext from a program that reasons about English the way a skilled human solver does.</p>
+<h3>Positioning</h3>
+<p>For people with a simple substitution cryptogram who need its plaintext, the cryptogram solver is a reasoning program that guesses letter substitutions, follows their consequences and backs out of wrong ones using many kinds of knowledge about English. Unlike solving by hand, or trying keys at random, it keeps a record of every assumption and retracts only what a wrong one touched.</p>
+<h3>Who first</h3>
+<table><tr><th>Segment</th><th>Why first</th><th>What they gain</th><th>What it costs them</th></tr><tr><td>A person with one English simple substitution cryptogram, perhaps with a few known letters</td><td>the only user the brief names (REQ-001, REQ-002)</td><td>the plaintext without restarts (REQ-003)</td><td>typing in the cryptogram and any hints</td></tr></table>
+<p><strong>Unit economics:</strong> lifetime value unknown, cost of winning one unknown. The brief gives no commercial aim; ask the brief author whether there is one.</p>
+<h3>Strengths, weaknesses, opportunities, threats</h3>
+<table><tr><th></th><th>Item</th><th>What we do about it</th></tr><tr><td>Strength</td><td>a record of assumptions lets wrong guesses be undone without starting over (REQ-003)</td><td>build it into the first slice</td></tr><tr><td>Strength</td><td>many kinds of English knowledge, not letter statistics alone (REQ-004)</td><td>start with the cheapest kinds: short words, word patterns, the one-to-one rule</td></tr><tr><td>Weakness</td><td>no target for speed or how many cryptograms it must solve (OPEN-001)</td><td>treat targets as unknown; measure a baseline on the first slice</td></tr><tr><td>Weakness</td><td>no test yet for &quot;solved&quot; (OPEN-008)</td><td>settle it before the first slice is built</td></tr><tr><td>Opportunity</td><td>experts&#x27; heuristics can be added over time (REQ-005)</td><td>keep each kind of knowledge separate so one can be added alone</td></tr><tr><td>Threat</td><td>statistical solvers may already solve these well (general knowledge, not searched)</td><td>position on reasoning that a person can follow, not on speed</td></tr></table>
+<h3>North Star</h3>
+<p><strong>Cryptograms returned with the correct plaintext, out of those given</strong>: it is the value the person receives, the message read (REQ-001).</p>
+<table><tr><th>Input measure</th><th>Kind</th><th>Leading or lagging</th><th>Read from</th><th>Baseline</th><th>Target</th><th>Worked out as</th><th>Why this level</th></tr><tr><td>Assumptions retracted per solved cryptogram</td><td>efficiency</td><td>leading</td><td>the solver&#x27;s assumption record</td><td>unknown</td><td>unknown</td><td>measure on a test set of cryptograms first</td><td>fewer retractions means more promising guesses (REQ-003, REQ-004)</td></tr><tr><td>Kinds of English knowledge in use</td><td>breadth</td><td>leading</td><td>the list of knowledge kinds built</td><td>0</td><td>the kinds in REQ-004</td><td>count of REQ-004&#x27;s kinds</td><td>each kind is a way to make or reject a guess</td></tr><tr><td>Share of cryptograms solved with no hint</td><td>depth</td><td>lagging</td><td>a test set run</td><td>unknown</td><td>unknown</td><td>measure on a test set first</td><td>hints make solving easier; this shows reasoning alone</td></tr></table>
+<p><strong>Balancing measure:</strong> cryptograms reported as solved whose plaintext is wrong. It would rise if the North Star were gamed by stopping early.</p>
+<h3>Objectives</h3>
+<table><tr><th>Objective</th><th>Key result</th><th>Baseline</th><th>Target</th><th>By</th></tr><tr><td>Show that reasoning, not exhaustive search, solves simple substitution cryptograms</td><td>share of a test set of published cryptograms returned with the correct plaintext</td><td>unknown</td><td>unknown (OPEN-001)</td><td>unknown</td></tr></table>
+<h3>Open questions</h3>
+<ul><li>OPEN-001: speed, accuracy and capacity targets; every target above stays unknown until it is answered.</li><li>Whether there is a commercial aim at all: assumed none, a demonstration system (not asked; nobody to ask).</li></ul>
+</article>
+</section>
+<section id="s-plan" hidden>
+<header><b>Plan</b>draft · 2026-12-25</header>
+<article>
+<h2>Plan</h2>
+<p>Draft from the requests REQ-001 to REQ-005, before requirements; run again once use cases exist. Priorities are proposed, not decided: nobody could be asked.</p>
+<h3>Story map</h3>
+<p>The person&#x27;s activities in order, and the expert&#x27;s beside them.</p>
+<table><tr><th></th><th>Hand over a cryptogram</th><th>Fix what is known</th><th>Work it out</th><th>Get the result</th><th>Expert: pass on know-how</th></tr><tr><td>First slice</td><td>give the ciphertext as a string (REQ-001)</td><td>give hints, applied before any guess (REQ-002)</td><td>guess, follow consequences, backtrack with a record of assumptions, using short words, word patterns and the one-to-one rule (REQ-003, REQ-004)</td><td>read the plaintext, or a report that no more progress can be made (REQ-001)</td><td>heuristics from the brief written into the knowledge (REQ-004)</td></tr><tr><td>Next</td><td></td><td></td><td>letter frequency, double letters, letter combinations, prefixes and suffixes (REQ-004)</td><td></td><td>heuristics recorded from expert solvers (REQ-005)</td></tr><tr><td>Later</td><td></td><td></td><td>spelling, word structure and grammar; reasoning back from a hypothesis to its evidence (REQ-003, REQ-004)</td><td></td><td></td></tr></table>
+<h3>What breaks without each part</h3>
+<table><tr><th>Part</th><th>Without it, the user</th><th>First slice, later or drop</th></tr><tr><td>Accepting a cryptogram (REQ-001)</td><td>cannot start</td><td>first slice</td></tr><tr><td>Hints (REQ-002)</td><td>gets a slower solve, still finishes</td><td>first slice: thin, and settles the start state (OPEN-007)</td></tr><tr><td>Assumptions with backtracking (REQ-003)</td><td>gets stuck at the first wrong guess</td><td>first slice</td></tr><tr><td>English knowledge (REQ-004)</td><td>gets no guesses at all</td><td>first slice, a few kinds only</td></tr><tr><td>Recording experts&#x27; heuristics (REQ-005)</td><td>notices nothing at first</td><td>later</td></tr></table>
+<h3>What comes before what</h3>
+<p>Accepting a cryptogram with its hints comes first; solving builds on it; recording experts&#x27; heuristics only adds knowledge to a solver that already runs.</p>
+<h3>Priorities</h3>
+<table><tr><th>Item</th><th>ID</th><th>Must, Should, Could, Won&#x27;t</th><th>Why</th></tr><tr><td>Solve a cryptogram, or report no progress</td><td>REQ-001</td><td>Must</td><td>the product&#x27;s one job</td></tr><tr><td>Apply hints</td><td>REQ-002</td><td>Must</td><td>named in the brief&#x27;s must-do list; cheap</td></tr><tr><td>Assumption, consequence and backtracking with a record</td><td>REQ-003</td><td>Must</td><td>without it a wrong guess ends the solve</td></tr><tr><td>English knowledge: short words, patterns, one-to-one rule, frequency</td><td>REQ-004</td><td>Must</td><td>without some knowledge there is no guess</td></tr><tr><td>English knowledge: grammar and sentence sense</td><td>REQ-004</td><td>Should</td><td>catches nonsense the word checks miss; costlier</td></tr><tr><td>Record heuristics from expert solvers</td><td>REQ-005</td><td>Should</td><td>improves the knowledge; nothing breaks without it at first</td></tr><tr><td>Other cipher types</td><td>out of scope</td><td>Won&#x27;t</td><td>excluded by the brief</td></tr></table>
+<h3>Riskiest assumptions</h3>
+<table><tr><th>Assumption</th><th>Cheapest test, and its kind</th><th>What would change the plan</th></tr><tr><td>Heuristics with backtracking solve typical cryptograms without exhaustive search</td><td>proof of concept on the solving core with a few published cryptograms</td><td>if most stall, add knowledge kinds from Next into the first slice, or add asking for a hint when stuck (OPEN-002)</td></tr><tr><td>A test can tell a solved cryptogram from nonsense</td><td>proof of concept: word-list check on solved and half-solved texts</td><td>if it cannot, &quot;solved&quot; needs the person&#x27;s confirmation (OPEN-008)</td></tr><tr><td>Expert solvers can be found and their heuristics recorded</td><td>one think-aloud session with one solver</td><td>if none, the knowledge stays the brief&#x27;s heuristics and REQ-005 waits</td></tr></table>
+<h3>Hypotheses</h3>
+<p>&gt; We believe solving by assumption and backtracking with English knowledge for a person with a cryptogram will lead to &gt; the correct plaintext without exhaustive search. We will know we are right when the share of a test set solved &gt; correctly reaches a threshold agreed before the test (unknown, OPEN-001). We will check it by a proof of concept.</p>
+<table><tr><th>#</th><th>Hypothesis</th><th>Risk if wrong, and why that level</th><th>Threshold</th><th>Test</th><th>Compared with</th></tr><tr><td>1</td><td>reasoning solves typical cryptograms without exhaustive search</td><td>high: the whole product rests on it (REQ-003)</td><td>unknown, agreed before the test (OPEN-001)</td><td>proof of concept on published cryptograms</td><td>baseline only</td></tr><tr><td>2</td><td>a word-list check tells solved from unsolved</td><td>medium: the stop rule rests on it (OPEN-008)</td><td>unknown</td><td>proof of concept on solved and part-solved texts</td><td>baseline only</td></tr></table>
+<h3>Suggested changes</h3>
+<ul><li>For <code>/vbench:requirements</code>: take each request&#x27;s priority from the table above; record the brief&#x27;s constraints and &quot;never actively dangerous&quot; as context facts.</li></ul>
+</article>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+// Diagrams are drawn when their page is first shown: Mermaid cannot measure a hidden one. Offline, the source stays.
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+function show() {
+  const wanted = location.hash.slice(1);
+  const current = links.find(a => a.hash === '#' + wanted) || links[0];
+  if (!current) return;
+  for (const a of links) {
+    a.toggleAttribute('aria-current', a === current);
+    const section = document.getElementById('s-' + a.hash.slice(1));
+    section.hidden = a !== current;
+    const frame = section.querySelector('iframe');
+    if (frame && a === current && !frame.src) frame.src = frame.dataset.src;
+    if (window.mermaid && a === current) mermaid.run({ nodes: section.querySelectorAll('pre.mermaid') }).catch(() => {});
+  }
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

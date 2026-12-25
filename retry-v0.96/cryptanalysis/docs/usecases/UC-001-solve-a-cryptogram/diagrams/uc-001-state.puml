@@ -1,0 +1,15 @@
+@startuml uc-001-state
+' This use case's view of the Cryptogram lifecycle.
+!include ../../../diagrams/_style.puml
+title UC-001 Solve a cryptogram: how the Cryptogram moves (draft)
+
+[*] --> Given : UC-001 step 1
+Given --> Refused : UC-001 2a, 2b
+Given --> Solving : UC-001 step 2
+Solving --> Solved : UC-001 step 6
+Solving --> Unsolvable : UC-001 3c, 3d, 5b
+
+note right of Given : 2c leaves nothing made (AC-001-08)
+note right of Refused : AC-001-05, AC-001-07
+note right of Unsolvable : AC-001-14, AC-001-26
+@enduml

@@ -1,0 +1,20 @@
+@startuml staff-member-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title StaffMember lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Active
+state Left
+
+[*] -down-> Active : UC-016 1a add pay details
+Active -right-> Active : UC-016 1a change pay details
+Active -down[dashed]-> Left : FR-049 leave
+note right of Active #FFF4A8 : OPEN-022: how other staff are paid
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

@@ -1,0 +1,147 @@
+@startuml uc-004-design-class
+title UC-004 Launch a satellite into its orbital slot: ports and adapters (design) (draft)
+
+package "core" {
+  class "RunLaunchCampaignService" as S <<application>> {
+    --
+    + openCampaign(satellite, slot) : LaunchCampaign
+    + listSlotsAndSatellites() : Summary
+    + recordStep(campaign, step) : void
+    + reportLiftOff(campaign) : void
+    + reportSeparation(campaign) : void
+    + placeInSlot(satellite) : void
+    + abortCampaign(campaign, reason) : void
+  }
+  class "LaunchCampaign" as D0 <<domain>> {
+    - clockStartedAt : time
+    - deadline : time
+    - state : State
+    --
+    + open(satellite, slot, now) : LaunchCampaign
+    + record(step) : void
+    + launched() : void
+    + abort(reason) : void
+    + hoursUsed(now) : number
+  }
+  class "PreparationStep" as D1 <<domain>> {
+    - name : text
+    - completedAt : time
+  }
+  class "Satellite" as D2 <<domain>> {
+    - state : State
+    --
+    + prepare() : void
+    + launched() : void
+    + acquired() : void
+    + inSlot() : void
+  }
+  class "OrbitalSlot" as D3 <<domain>> {
+    - state : State
+    --
+    + reserve() : void
+    + release() : void
+  }
+  class "Manoeuvre" as D4 <<domain>> {
+    - purpose : text
+    - deltaV : number
+    --
+    + planPlacement(satellite, slot) : Manoeuvre
+  }
+}
+
+interface "RunLaunchCampaign" as IP <<port>> {
+  + openCampaign(satellite, slot) : LaunchCampaign
+  + listSlotsAndSatellites() : Summary
+  + recordStep(campaign, step) : void
+  + reportLiftOff(campaign) : void
+  + reportSeparation(campaign) : void
+  + placeInSlot(satellite) : void
+  + abortCampaign(campaign, reason) : void
+}
+interface "LaunchCampaigns" as OP0 <<port>> {
+  + save(campaign) : void
+  + find(id) : LaunchCampaign
+}
+interface "Satellites" as OP1 <<port>> {
+  + find(id) : Satellite
+  + save(satellite) : void
+}
+interface "OrbitalSlots" as OP2 <<port>> {
+  + find(id) : OrbitalSlot
+  + save(slot) : void
+}
+interface "Manoeuvres" as OP3 <<port>> {
+  + save(manoeuvre) : void
+}
+interface "LaunchService" as OP4 <<port>> {
+  + orderLaunch(campaign) : void
+}
+interface "SatelliteLink" as OP5 <<port>> {
+  + acquire(satellite) : Telemetry
+  + command(satellite, telecommand) : void
+}
+interface "Clock" as OP6 <<port>> {
+  + now() : time
+}
+interface "AlertSink" as OP7 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP8 <<port>> {
+  + record(entry) : void
+}
+
+class "CampaignConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "ConstellationStore" as DR0 <<driven adapter>> {
+  + save(campaign) : void
+  + find(id) : LaunchCampaign
+}
+class "LaunchProviderAdapter" as DR4 <<driven adapter>> {
+  + orderLaunch(campaign) : void
+}
+class "TelemetryCommandAdapter" as DR5 <<driven adapter>> {
+  + acquire(satellite) : Telemetry
+  + command(satellite, telecommand) : void
+}
+class "ClockAdapter" as DR6 <<driven adapter>> {
+  + now() : time
+}
+class "OperationsAlertClient" as DR7 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR8 <<driven adapter>> {
+  + record(entry) : void
+}
+class "Launch provider" as X0 <<external>>
+class "Uplink station" as X1 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+S ..> D2 : uses
+S ..> D3 : uses
+S ..> D4 : uses
+D0 --> D1 : has
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR0 ..|> OP1 : implements
+S ..> OP2 : needs
+DR0 ..|> OP2 : implements
+S ..> OP3 : needs
+DR0 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+S ..> OP7 : needs
+DR7 ..|> OP7 : implements
+S ..> OP8 : needs
+DR8 ..|> OP8 : implements
+DR4 --> X0 : talks to
+DR5 --> X1 : talks to
+@enduml

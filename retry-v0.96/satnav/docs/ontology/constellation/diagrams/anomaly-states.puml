@@ -1,0 +1,18 @@
+@startuml anomaly-states
+!include ../../../diagrams/_style.puml
+title Anomaly lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Detected : UC-006 step 2 telemetry out of limits
+Detected -down-> Recovering : UC-006 step 5 start recovery
+Recovering -down-> Resolved : UC-006 step 7 telemetry back in limits
+Detected -down-> Unrecoverable : UC-006 6a declare failed
+Recovering -down-> Unrecoverable : UC-006 6a declare failed
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

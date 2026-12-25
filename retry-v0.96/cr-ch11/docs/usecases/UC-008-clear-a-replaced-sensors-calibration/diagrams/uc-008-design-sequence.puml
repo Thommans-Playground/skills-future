@@ -1,0 +1,54 @@
+@startuml uc-008-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-008 Clear a replaced sensor's calibration: design sequence (draft)
+
+actor "Maintainer" as M
+participant "keypad adapter" as KA <<driving adapter>>
+participant "weather.KeyInput" as KI <<port>>
+participant "KeypadController" as KC <<application>>
+participant "KeypadMode" as KM <<domain>>
+participant "ClearCalibrationService" as CC <<application>>
+participant "Sensor" as SE <<domain>>
+participant "weather.StorePort" as STP <<port>>
+participant "weather.DisplayPort" as DP <<port>>
+participant "store adapter" as STA <<driven adapter>>
+participant "LCD adapter" as LA <<driven adapter>>
+
+M -> KA : 4. MODE (while Calibrating)
+activate KA
+KA -> KI : keyPressed(MODE)
+KI -> KC : keyPressed(MODE)
+activate KC
+KC -> KM : accepts(MODE)
+KM --> KC : yes, in Calibrating
+KC -> CC : ask(temperature)
+activate CC
+CC -> DP : message("CLEAR CAL TEMP? ENTER")
+DP -> LA : message(text)
+deactivate CC
+deactivate KC
+deactivate KA
+M -> KA : 5. ENTER
+activate KA
+KA -> KI : keyPressed(ENTER)
+KI -> KC : keyPressed(ENTER)
+activate KC
+KC -> CC : confirm()
+activate CC
+CC -> SE : clearCalibration()
+activate SE
+SE --> CC : no Calibration; Unchecked
+deactivate SE
+CC -> STP : save(sensor)
+STP -> STA : save(sensor)
+activate STA
+STA --> CC : saved
+deactivate STA
+CC -> KM : show(Normal)
+CC -> DP : message("CAL TEMP CLEARED")
+deactivate CC
+deactivate KC
+deactivate KA
+note over KC : 4a. CANCEL here, or 30 s on the tick (Schedule), sets Normal with nothing changed
+@enduml

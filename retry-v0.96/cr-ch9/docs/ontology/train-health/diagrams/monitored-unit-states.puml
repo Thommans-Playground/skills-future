@@ -1,0 +1,25 @@
+@startuml monitored-unit-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title MonitoredUnit lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Normal
+state AtRisk
+state Alarm
+
+[*] -down-> Normal : UC-012 3d fit
+Normal -down-> Alarm : UC-011 3a reading out of range
+AtRisk -down-> Alarm : UC-011 3a reading out of range
+Alarm -down-> Normal : UC-011 3a readings back in range
+Normal -down-> AtRisk : UC-011 step 5 predict failure likely
+AtRisk -down-> Normal : UC-012 step 4 maintained
+note right of Normal #FFF4A8 : OPEN-013: which units are monitored
+note right of Normal #FFF4A8 : OPEN-014: the prediction threshold
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

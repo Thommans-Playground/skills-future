@@ -1,0 +1,47 @@
+@startuml uc-007-sequence
+!include ../../../diagrams/_style.puml
+title UC-007 Replace a failed satellite (draft)
+
+actor "Supervisor" as A
+participant "Satellite navigation system" as S
+participant "Launch provider" as LP <<external>>
+
+S -> LP : 1. next launch slot?
+activate LP
+LP --> S : launch slot
+deactivate LP
+S --> A : 1. proposal: spare, launch slot, deadline
+S -> S : 2. release the slot once empty
+activate S
+activate S
+deactivate S
+A -> S : 3. order replacement
+S -> S : 4. open launch campaign (UC-004); record order
+activate S
+deactivate S
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 1a. no spare
+  S -[#B34A00]-> A : proposal says no spare; alert
+  note over S : order waits
+else #FBE3D6 2a. satellite still in slot
+  S -[#B34A00]-> A : propose retiring it (UC-009)
+  note over S : slot Occupied
+else #FBE3D6 3a. deadline near
+  S -[#B34A00]-> A : alert with time left
+  note over S : proposal open
+else #FBE3D6 3b. not a supervisor
+  S -[#B34A00]-> A : "Your role cannot do this."
+  note over S : proposal open
+else #FBE3D6 4a. deadline passed
+  S -[#B34A00]-> A : order marked late; alert
+  note over S : campaign opened
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

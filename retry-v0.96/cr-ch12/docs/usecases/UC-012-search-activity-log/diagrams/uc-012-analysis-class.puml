@@ -1,0 +1,20 @@
+@startuml uc-012-analysis-class
+title UC-012 Search the activity log: the words (analysis) (draft)
+
+entity "ActivityLogEntry" as AL <<draft>> <<aggregate-root>> {
+  + by : EmployeeId
+  + role : text
+  + at : timestamp
+  + action : text
+  + record : text
+  + before : text
+  + after : text
+}
+entity "Employee" as EM <<draft>> <<aggregate-root>>
+entity "LeaveRequest" as LR <<draft>> <<aggregate-root>>
+
+AL "0..*" --> "1" EM : was made by
+AL "0..*" --> "0..1" EM : is about
+AL "0..*" --> "0..1" LR : records a change of
+note bottom of AL : RULE-008: never altered (NFR-008)
+@enduml

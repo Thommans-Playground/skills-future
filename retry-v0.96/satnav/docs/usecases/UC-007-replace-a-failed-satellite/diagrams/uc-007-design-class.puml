@@ -1,0 +1,100 @@
+@startuml uc-007-design-class
+title UC-007 Replace a failed satellite: ports and adapters (design) (draft)
+
+package "core" {
+  class "ReplaceSatelliteService" as S <<application>> {
+    --
+    + proposeReplacement(satellite) : ReplacementProposal
+    + releaseSlot(slot) : void
+    + orderReplacement(proposal, supervisor) : LaunchCampaign
+  }
+  class "ReplacementProposal" as D0 <<domain>> {
+    - spare : id
+    - deadline : time
+    --
+    + propose(failed, spares, now) : ReplacementProposal
+  }
+  class "OrbitalSlot" as D1 <<domain>> {
+    - state : State
+    --
+    + release(satellitePresent) : void
+    + reserve() : void
+  }
+  class "LaunchCampaign" as D2 <<domain>> {
+    - state : State
+    --
+    + open(satellite, slot, now) : LaunchCampaign
+  }
+}
+
+interface "ReplaceSatellite" as IP <<port>> {
+  + proposeReplacement(satellite) : ReplacementProposal
+  + releaseSlot(slot) : void
+  + orderReplacement(proposal, supervisor) : LaunchCampaign
+}
+interface "Satellites" as OP0 <<port>> {
+  + find(id) : Satellite
+  + stored() : Satellite[]
+}
+interface "OrbitalSlots" as OP1 <<port>> {
+  + find(id) : OrbitalSlot
+  + save(slot) : void
+}
+interface "LaunchCampaigns" as OP2 <<port>> {
+  + save(campaign) : void
+}
+interface "LaunchService" as OP3 <<port>> {
+  + nextLaunchSlot() : time
+}
+interface "Clock" as OP4 <<port>> {
+  + now() : time
+}
+interface "AlertSink" as OP5 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP6 <<port>> {
+  + record(entry) : void
+}
+
+class "ConstellationConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "ConstellationStore" as DR0 <<driven adapter>> {
+  + find(id) : Satellite
+  + stored() : Satellite[]
+}
+class "LaunchProviderAdapter" as DR3 <<driven adapter>> {
+  + nextLaunchSlot() : time
+}
+class "ClockAdapter" as DR4 <<driven adapter>> {
+  + now() : time
+}
+class "OperationsAlertClient" as DR5 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR6 <<driven adapter>> {
+  + record(entry) : void
+}
+class "Launch provider" as X0 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+S ..> D2 : uses
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR0 ..|> OP1 : implements
+S ..> OP2 : needs
+DR0 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+DR3 --> X0 : talks to
+@enduml

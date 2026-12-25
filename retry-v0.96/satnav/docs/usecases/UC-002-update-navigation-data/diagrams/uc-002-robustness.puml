@@ -1,0 +1,35 @@
+@startuml uc-002-robustness
+title UC-002 Update the navigation data on the satellites: robustness (analysis) (draft)
+
+actor "Upload cycle timer" as A
+boundary "cycle timer" as B1
+control "Update the navigation data on the satellites (the use case)" as C1
+entity "NavigationMessage" as E0
+entity "OrbitClockSolution" as E1
+entity "RangingMeasurement" as E2
+entity "SystemTime" as E3
+boundary "MeasurementFeed" as B2
+actor "Monitoring stations" as X0
+boundary "UtcReference" as B3
+actor "UTC time laboratory" as X1
+boundary "Uplink" as B4
+actor "Uplink station" as X2
+
+A -- B1
+B1 -- C1 : startUploadCycle
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- E3
+C1 -- B2
+B2 -- X0
+C1 -- B3
+B3 -- X1
+C1 -- B4
+B4 -- X2
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml

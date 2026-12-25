@@ -1,0 +1,81 @@
+@startuml uc-003-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-003 Look up a 24-hour high or low: ports and adapters (design) (draft)
+
+package "core" {
+  class "KeypadController" as KC <<application>> {
+    --
+    + keyPressed(key : Key) : void
+  }
+  class "Schedule" as SC <<application>> {
+    --
+    + onTick() : void
+  }
+  class "LookupExtremeService" as LS <<application>> {
+    - asked : HighLow
+    --
+    + ask(which : HighLow) : void
+    + pick(kind : MeasurementKind) : void
+    + expire(now : datetime) : void
+  }
+  class "KeypadMode" as KM <<domain>> {
+    - mode : Mode
+    - since : datetime
+    --
+    + accepts(key : Key) : boolean
+    + show(mode : Mode) : void
+  }
+  class "DailyExtremes" as DE <<domain>> {
+    --
+    + extreme(kind : MeasurementKind, which : HighLow) : Extreme
+  }
+  class "RainfallTotal" as RT <<domain>> {
+    --
+    + rateHigh() : Extreme
+  }
+  class "StationSettings" as ST <<domain>> {
+    --
+    + units() : Units
+  }
+}
+
+interface "weather.KeyInput" as KI <<port>> {
+  + keyPressed(key : Key) : void
+}
+interface "weather.Tick" as TP <<port>> {
+  + onTick() : void
+}
+interface "weather.DisplayPort" as DP <<port>> {
+  + message(text : String) : void
+}
+
+class "keypad adapter" as KA <<driving adapter>> {
+  + onScan() : void
+}
+class "tick adapter" as TA <<driving adapter>> {
+  + onInterrupt() : void
+}
+class "LCD adapter" as LA <<driven adapter>> {
+  + message(text : String) : void
+}
+class "Keypad" as KP <<external>>
+class "Display" as DI <<external>>
+
+KC ..|> KI : implements
+SC ..|> TP : implements
+KA ..> KI : calls
+TA ..> TP : calls
+KP --> KA : key codes
+KC ..> KM : uses
+KC ..> LS : passes keys to
+SC ..> LS : time-outs
+LS ..> DE : uses
+LS ..> RT : uses
+LS ..> ST : uses
+LS ..> KM : uses
+LS ..> DP : needs
+LA ..|> DP : implements
+LA --> DI : talks to
+
+note bottom of KA : key codes wait for an ADR (OPEN-012, Choices still open)
+@enduml

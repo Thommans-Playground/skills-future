@@ -1,0 +1,34 @@
+@startuml uc-004-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-004 See my leave: design sequence (draft)
+
+actor "Employee" as A
+participant "MyLeavePage" as DA <<driving adapter>>
+participant "leave.SeeMyLeave" as IP <<port>>
+participant "SeeMyLeaveService" as S <<application>>
+participant "leave.StaffDirectory" as SD <<port>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "leave.LeaveBalances" as LBP <<port>>
+participant "leave.RulesCheck" as RCP <<port>>
+participant "BalanceCalculator" as BC <<domain>>
+
+A -> DA : 1. open My leave
+activate DA
+DA -> IP : viewMyLeave(year, leaveType, status)
+IP -> S : viewMyLeave(year, leaveType, status)
+activate S
+S -> SD : employee(actorId)
+SD --> S : site
+S -> LRP : forEmployee(employee, windowStart, filters)
+LRP --> S : requests
+S -> LBP : balances(employee, year)
+LBP --> S : balances with entries
+S -> RCP : entitlement(site, leaveType, year)
+RCP --> S : days given
+S -> BC : 2. left(entitlement, entries, requests)
+BC --> S : per leave type: given, added, used, waiting, left
+S --> DA : MyLeaveView
+deactivate S
+DA --> A : 2. balances and requests
+deactivate DA
+@enduml

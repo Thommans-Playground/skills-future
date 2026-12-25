@@ -1,0 +1,93 @@
+@startuml uc-007-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-007 Replace a failed satellite: design sequence (draft)
+
+actor "Supervisor" as A
+participant "ConstellationConsole" as DA <<driving adapter>>
+participant "ReplaceSatellite" as IP <<port>>
+participant "ReplaceSatelliteService" as S <<application>>
+participant "ReplacementProposal" as D0 <<domain>>
+participant "OrbitalSlot" as D1 <<domain>>
+participant "LaunchCampaign" as D2 <<domain>>
+participant "Satellites" as OP0 <<port>>
+participant "OrbitalSlots" as OP1 <<port>>
+participant "LaunchCampaigns" as OP2 <<port>>
+participant "LaunchService" as OP3 <<port>>
+participant "Clock" as OP4 <<port>>
+participant "AlertSink" as OP5 <<port>>
+participant "AuditTrail" as OP6 <<port>>
+participant "ConstellationStore" as DR0 <<driven adapter>>
+participant "LaunchProviderAdapter" as DR3 <<driven adapter>>
+participant "ClockAdapter" as DR4 <<driven adapter>>
+participant "OperationsAlertClient" as DR5 <<driven adapter>>
+participant "OperationsAuditClient" as DR6 <<driven adapter>>
+participant "Launch provider" as X0 <<external>>
+
+A -> DA : satellite declared failed
+activate DA
+DA -> IP : proposeReplacement(satellite)
+IP -> S : proposeReplacement(satellite)
+activate S
+S -> OP0 : stored()
+OP0 -> DR0 : stored()
+activate DR0
+DR0 --> S : spares
+deactivate DR0
+S -> OP3 : nextLaunchSlot()
+OP3 -> DR3 : nextLaunchSlot()
+activate DR3
+DR3 -> X0 : ask
+X0 --> DR3 : done
+DR3 --> S : time
+deactivate DR3
+S -> OP4 : now()
+OP4 -> DR4 : now()
+activate DR4
+DR4 --> S : time
+deactivate DR4
+S -> D0 : 1. propose(failed, spares, now)
+D0 --> S : proposal
+S -> D1 : 2. release(satellitePresent)
+D1 --> S : Vacant
+S -> OP1 : save(slot)
+OP1 -> DR0 : save(slot)
+activate DR0
+DR0 --> S : done
+deactivate DR0
+S -> D2 : 4. open(satellite, slot, now)
+D2 --> S : Preparing
+S -> D1 : reserve()
+D1 --> S : Reserved
+S -> OP2 : save(campaign)
+OP2 -> DR0 : save(campaign)
+activate DR0
+DR0 --> S : done
+deactivate DR0
+S -> OP6 : record(order)
+OP6 -> DR6 : record(order)
+activate DR6
+DR6 --> S : done
+deactivate DR6
+alt main scenario
+  S --> DA : done
+else 1a. no spare
+  S -> OP5 : raise(noSpare)
+  OP5 -> DR5 : raise(noSpare)
+  activate DR5
+  DR5 --> S : done
+  deactivate DR5
+else 2a. satellite still in slot
+  S -> D1 : release(satellitePresent)
+  D1 --> S #pink : refused
+else 3a or 4a. deadline near or passed
+  S -> OP5 : raise(deadline)
+  OP5 -> DR5 : raise(deadline)
+  activate DR5
+  DR5 --> S : done
+  deactivate DR5
+end
+S --> DA : order and campaign
+deactivate S
+DA --> A : campaign opened; deadline
+deactivate DA
+@enduml

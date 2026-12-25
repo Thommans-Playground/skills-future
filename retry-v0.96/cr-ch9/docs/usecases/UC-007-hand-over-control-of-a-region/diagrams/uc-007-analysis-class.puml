@@ -1,0 +1,13 @@
+@startuml uc-007-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-007 Hand over control of a region: the words (analysis) (draft)
+
+entity "Region" as W0 <<draft>> <<aggregate-root>> {
+  + regionId : id
+  + name : text
+  + controller : dispatcher id
+  + offeredTo : dispatcher id
+  + latenessMargin : minutes
+  + status : state
+}
+@enduml

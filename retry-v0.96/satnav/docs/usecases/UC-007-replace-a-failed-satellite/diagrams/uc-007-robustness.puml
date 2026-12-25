@@ -1,0 +1,25 @@
+@startuml uc-007-robustness
+title UC-007 Replace a failed satellite: robustness (analysis) (draft)
+
+actor "Supervisor" as A
+boundary "constellation console" as B1
+control "Replace a failed satellite (the use case)" as C1
+entity "ReplacementProposal" as E0
+entity "OrbitalSlot" as E1
+entity "LaunchCampaign" as E2
+boundary "LaunchService" as B2
+actor "Launch provider" as X0
+
+A -- B1
+B1 -- C1 : proposeReplacement
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- B2
+B2 -- X0
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml

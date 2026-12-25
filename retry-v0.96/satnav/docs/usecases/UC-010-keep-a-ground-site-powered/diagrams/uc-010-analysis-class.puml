@@ -1,0 +1,28 @@
+@startuml uc-010-analysis-class
+title UC-010 Keep a ground site powered: the words (analysis) (draft)
+
+entity "GroundSite" as W0 <<draft>> <<aggregate-root>> {
+  + name : text
+  + kind : control
+  + backupFuelHours : hours
+}
+entity "GroundEquipment" as W1 <<draft>> <<aggregate-root>> {
+  + site : GroundSite
+  + kind : text
+  + redundantWith : GroundEquipment
+  + software : release
+}
+class "PowerGrid" as W2 <<draft>> <<external-system>> {
+}
+entity "Alert" as W3 <<draft>> <<aggregate-root>> {
+  + source : event
+  + severity : warning
+  + raisedAt : time
+  + assignedTo : person
+  + acknowledgedBy : person
+}
+
+W0 "1" o-- "1..*" W1 : houses
+W0 "0..*" --> "1" W2 : is supplied by
+W1 "0..1" --> "0..1" W1 : is backed up by
+@enduml

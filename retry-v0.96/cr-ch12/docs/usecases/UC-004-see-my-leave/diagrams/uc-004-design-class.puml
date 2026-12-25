@@ -1,0 +1,58 @@
+@startuml uc-004-design-class
+title UC-004 See my leave: ports and adapters (design) (draft)
+
+package "core" {
+  class "SeeMyLeaveService" as S <<application>> {
+    + viewMyLeave(year, leaveType, status) : MyLeaveView
+  }
+  class "BalanceCalculator" as BC <<domain>> {
+    + left(entitlement, entries, requests) : BalanceView[*]
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "leave.SeeMyLeave" as IP <<port>> {
+  + viewMyLeave(year, leaveType, status) : MyLeaveView
+}
+interface "leave.StaffDirectory" as SD <<port>> {
+  + employee(id) : EmployeeView
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + forEmployee(employee, from, filters) : LeaveRequest[*]
+}
+interface "leave.LeaveBalances" as LBP <<port>> {
+  + balances(employee, year) : LeaveBalance[*]
+}
+interface "leave.RulesCheck" as RCP <<port>> {
+  + entitlement(site, leaveType, year) : decimal
+}
+class "MyLeavePage" as DA <<driving adapter>> {
+  + show(query) : Response
+}
+class "StaffCall" as SC <<driven adapter>> {
+  + employee(id) : EmployeeView
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + forEmployee(employee, from, filters) : LeaveRequest[*]
+}
+class "DbLeaveBalances" as DBB <<driven adapter>> {
+  + balances(employee, year) : LeaveBalance[*]
+}
+class "PolicyCall" as PC <<driven adapter>> {
+  + entitlement(site, leaveType, year) : decimal
+}
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> BC : uses
+S ..> AP : uses
+S ..> SD : needs
+S ..> LRP : needs
+S ..> LBP : needs
+S ..> RCP : needs
+SC ..|> SD : implements
+DB ..|> LRP : implements
+DBB ..|> LBP : implements
+PC ..|> RCP : implements
+note bottom of DB : database not chosen: waits for an ADR (OPEN-013)
+@enduml

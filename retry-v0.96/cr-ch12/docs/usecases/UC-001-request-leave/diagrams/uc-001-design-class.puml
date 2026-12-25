@@ -1,0 +1,99 @@
+@startuml uc-001-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-001 Request leave: ports and adapters (design) (draft)
+
+package "core" {
+  class "RequestLeaveService" as S <<application>> {
+    --
+    + showRequestForm() : RequestForm
+    + submitLeaveRequest(leaveType, period, submitKey) : RequestResult
+  }
+  class "LeaveRequest" as R <<domain>> {
+    - id : RequestId
+    - status : Status
+    - approver : EmployeeId
+    - breaches : RuleBreach[*]
+    --
+    + submit(verdict, needsApproval, approver) : Status
+  }
+  class "LeavePeriod" as LP <<domain>> {
+    - firstDay : date
+    - lastDay : date
+    --
+    + workingDays(calendar) : decimal
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+
+interface "leave.RequestLeave" as IP <<port>> {
+  + showRequestForm() : RequestForm
+  + submitLeaveRequest(leaveType, period, submitKey) : RequestResult
+}
+interface "leave.StaffDirectory" as SD <<port>> {
+  + employee(id) : EmployeeView
+}
+interface "leave.RulesCheck" as RCP <<port>> {
+  + check(request, site, day) : Verdict
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + findBySubmitKey(employee, key) : LeaveRequest
+  + lockEmployee(employee) : void
+  + save(request, event) : void
+}
+interface "leave.LeaveBalances" as LBP <<port>> {
+  + balances(employee, year) : LeaveBalance[*]
+}
+interface "audit.ActivityLog" as LOG <<port>> {
+  + append(entry) : void
+}
+interface "staff.SignedInUser" as SU <<port>> {
+  + current() : Actor
+}
+
+class "RequestLeavePage" as DA <<driving adapter>> {
+  + handleSubmit(form) : Response
+}
+class "PolicyCall" as PC <<driven adapter>> {
+  + check(request, site, day) : Verdict
+}
+class "StaffCall" as SC <<driven adapter>> {
+  + employee(id) : EmployeeView
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + findBySubmitKey(employee, key) : LeaveRequest
+  + lockEmployee(employee) : void
+  + save(request, event) : void
+}
+class "DbLeaveBalances" as DBB <<driven adapter>> {
+  + balances(employee, year) : LeaveBalance[*]
+}
+class "DbActivityLog" as DBL <<driven adapter>> {
+  + append(entry) : void
+}
+class "PortalSso" as PS <<driven adapter>> {
+  + current() : Actor
+}
+
+S ..|> IP : implements
+DA ..> IP : calls
+DA ..> SU : who is signed in
+S ..> R : uses
+S ..> LP : uses
+S ..> AP : uses
+S ..> SD : needs
+S ..> RCP : needs
+S ..> LRP : needs
+S ..> LBP : needs
+S ..> LOG : needs
+PC ..|> RCP : implements
+SC ..|> SD : implements
+DB ..|> LRP : implements
+DBB ..|> LBP : implements
+DBL ..|> LOG : implements
+PS ..|> SU : implements
+
+note bottom of DB : database not chosen: waits for an ADR (OPEN-013)
+note bottom of PS : sign-on protocol waits for an ADR (OPEN-013)
+@enduml

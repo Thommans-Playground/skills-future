@@ -1,0 +1,23 @@
+@startuml uc-006-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-006 Choose units: the words (analysis) (draft)
+
+entity "StationSettings" as SS <<draft>> <<entity>> {
+  + units : Units
+}
+class "Units" as UN <<draft>> <<value-object>> <<(V,white)>> {
+  + system : metric | imperial (rainfall: mm or in)
+}
+class "WeatherReport" as WR <<draft>> <<value-object>> <<(V,white)>> {
+  + values : nine values
+  + time : datetime
+}
+class "KeypadMode" as KM <<draft>> <<value-object>> <<(V,white)>> {
+  + mode : Normal | ChoosingUnits | ...
+}
+
+SS "1" *-- "1" UN : holds
+WR ..> UN : shown in
+
+note bottom of UN : RULE-007: kept in SI, converted only to be shown
+@enduml

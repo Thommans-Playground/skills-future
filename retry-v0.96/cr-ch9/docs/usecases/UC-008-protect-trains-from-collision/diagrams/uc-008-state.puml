@@ -1,0 +1,14 @@
+@startuml uc-008-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-008 Protect trains from collision: how Conflict moves (draft)
+
+state Warned
+state Cleared
+state Intervened
+[*] --> Warned : UC-008 step 3 predict
+Warned --> Cleared : UC-008 step 5 removed
+Warned --> Intervened : UC-008 5a braking point
+note right of Intervened : stays until UC-010 releases the stop (RULE-008)
+note left of Warned #FFF4A8 : OPEN-001: look-ahead and margin
+@enduml

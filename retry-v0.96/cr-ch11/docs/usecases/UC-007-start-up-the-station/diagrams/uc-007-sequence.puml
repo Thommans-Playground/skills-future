@@ -1,0 +1,53 @@
+@startuml uc-007-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-007 Start up the station (draft)
+
+participant "Power" as PW <<external>>
+participant "Weather station" as S
+participant "NonVolatileStore" as NV <<external>>
+participant "Clock" as CL <<external>>
+participant "SensorHardware" as SH <<external>>
+participant "Display" as DI <<external>>
+
+PW -> S : 1. power on
+activate S
+S -> DI : "STARTING"
+S -> NV : 1. load calibrations, extremes, rainfall, settings
+activate NV
+alt 1. saved and readable
+  NV --> S : records (AC-007-01, AC-007-06)
+else #FBE3D6 1a. never saved, or unreadable
+  NV -[#B34A00]-> S : nothing usable
+  note over S : start empty, metric; "STORE RESET" if unreadable (AC-007-04)
+end
+deactivate NV
+S -> CL : 2. now?
+activate CL
+CL --> S : time
+deactivate CL
+S -> S : 2. drop Readings and rain older than 24 h (AC-007-02, AC-007-07)
+activate S
+deactivate S
+loop 3. each Sensor once
+  S -> SH : read
+  activate SH
+  alt answer in range
+    SH --> S : value; Sensor Working
+  else #FBE3D6 3a. no answer or out of range
+    SH -[#B34A00]-> S : nothing; Sensor Failed (AC-007-03)
+  end
+  deactivate SH
+end
+S -> DI : 4. report; "START OK" or "CHECK HUM" (AC-007-05)
+note over SH #FFF4A8 : OPEN-018: for the rain gauge only the counter is checked
+S -> S : 5. KeypadMode Normal; the beat starts
+activate S
+deactivate S
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

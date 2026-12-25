@@ -1,0 +1,17 @@
+@startuml ground-site-states
+!include ../../../diagrams/_style.puml
+title GroundSite lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+OnPurchasedPower -down-> OnBackupPower : UC-010 step 3 purchased power fails
+OnBackupPower -down-> OnPurchasedPower : UC-010 step 5 purchased power stable
+OnBackupPower -down-> Unpowered : UC-010 3b backup fuel exhausted
+Unpowered -down-> OnPurchasedPower : UC-010 step 5 power restored
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

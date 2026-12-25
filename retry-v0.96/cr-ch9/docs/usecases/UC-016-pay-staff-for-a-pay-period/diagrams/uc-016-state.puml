@@ -1,0 +1,16 @@
+@startuml uc-016-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-016 Pay staff for a pay period: how PayRun moves (draft)
+
+state Calculated
+state Discarded
+state Released
+state Paid
+[*] --> Calculated : UC-016 step 2 start
+Calculated --> Discarded : UC-016 3a recalculate
+Calculated --> Released : UC-016 step 5 release
+Released --> Paid : UC-016 step 6 bank confirms
+note right of Calculated : 5a: release with flagged duties refused (AC-016-03)
+note right of Released : 1b: a second run refused (AC-016-06); 6b: change refused (AC-016-09)
+@enduml

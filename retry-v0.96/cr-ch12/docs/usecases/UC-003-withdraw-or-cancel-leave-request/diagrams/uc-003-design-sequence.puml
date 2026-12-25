@@ -1,0 +1,44 @@
+@startuml uc-003-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-003 Withdraw or cancel a leave request: design sequence (draft)
+
+actor "Employee" as A
+participant "MyLeavePage" as DA <<driving adapter>>
+participant "leave.TakeBackRequest" as IP <<port>>
+participant "TakeBackRequestService" as S <<application>>
+participant "leave.Clock" as CL <<port>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "LeaveRequest" as R <<domain>>
+participant "audit.ActivityLog" as LOG <<port>>
+participant "DbLeaveRequests" as DB <<driven adapter>>
+
+A -> DA : 3. confirm withdraw (or 1a. cancel)
+activate DA
+DA -> IP : withdrawLeaveRequest(requestId)
+IP -> S : withdrawLeaveRequest(requestId)
+activate S
+S -> LRP : lockEmployee(employee)
+S -> LRP : find(requestId)
+LRP -> DB : find(requestId)
+DB --> S : LeaveRequest
+S -> CL : today()
+CL --> S : 2027-03-01
+S -> R : withdraw(today)
+activate R
+alt Pending
+  R --> S : Withdrawn
+else #pink 1c. Approved
+  R --> S : Refused(leave-request.already-approved)
+else #pink 3a. no longer Pending
+  R --> S : Refused(leave-request.no-longer-waiting)
+end
+deactivate R
+S -> LRP : save(request, statusChanged)
+LRP -> DB : save(request, statusChanged)
+S -> LOG : append(entry)
+S --> DA : the request
+deactivate S
+DA --> A : 4. withdrawn; days free again
+deactivate DA
+note over S : cancelLeaveRequest(requestId) runs the same way, calling LeaveRequest.cancel(today); 1b answers Refused(leave-request.started)
+@enduml

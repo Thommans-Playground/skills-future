@@ -1,0 +1,30 @@
+@startuml uc-012-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-012 Record maintenance on a train (draft)
+
+actor "Maintenance crew" as M
+participant "Train traffic management system" as S
+
+M -> S : 1. open T101's history
+activate S
+S --> M : 2. records and alarms, newest first
+M -> S : 3. record work on B1
+alt fields given
+  S -> S : 4. keep; prediction restarts
+  S --> M : 5. shown at the top
+else #FBE3D6 3c. field missing
+  S -[#B34A00]-> M : asks for it
+end
+M -> S : 3a. add a correction to M-14
+S --> M : correction kept; M-14 struck through
+M -> S : 3b. edit M-14
+S -[#B34A00]-> M : "Maintenance records cannot be changed; add a correction"
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

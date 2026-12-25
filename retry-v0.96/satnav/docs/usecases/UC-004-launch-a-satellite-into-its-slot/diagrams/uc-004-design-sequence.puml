@@ -1,0 +1,124 @@
+@startuml uc-004-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-004 Launch a satellite into its orbital slot: design sequence (draft)
+
+actor "Supervisor" as A
+participant "CampaignConsole" as DA <<driving adapter>>
+participant "RunLaunchCampaign" as IP <<port>>
+participant "RunLaunchCampaignService" as S <<application>>
+participant "LaunchCampaign" as D0 <<domain>>
+participant "PreparationStep" as D1 <<domain>>
+participant "Satellite" as D2 <<domain>>
+participant "OrbitalSlot" as D3 <<domain>>
+participant "Manoeuvre" as D4 <<domain>>
+participant "LaunchCampaigns" as OP0 <<port>>
+participant "Satellites" as OP1 <<port>>
+participant "OrbitalSlots" as OP2 <<port>>
+participant "Manoeuvres" as OP3 <<port>>
+participant "LaunchService" as OP4 <<port>>
+participant "SatelliteLink" as OP5 <<port>>
+participant "Clock" as OP6 <<port>>
+participant "AlertSink" as OP7 <<port>>
+participant "AuditTrail" as OP8 <<port>>
+participant "ConstellationStore" as DR0 <<driven adapter>>
+participant "LaunchProviderAdapter" as DR4 <<driven adapter>>
+participant "TelemetryCommandAdapter" as DR5 <<driven adapter>>
+participant "ClockAdapter" as DR6 <<driven adapter>>
+participant "OperationsAlertClient" as DR7 <<driven adapter>>
+participant "OperationsAuditClient" as DR8 <<driven adapter>>
+participant "Launch provider" as X0 <<external>>
+participant "Uplink station" as X1 <<external>>
+
+A -> DA : 2. open campaign
+activate DA
+DA -> IP : openCampaign(satellite, slot)
+IP -> S : openCampaign(satellite, slot)
+activate S
+S -> OP1 : find(satellite)
+OP1 -> DR0 : find(satellite)
+activate DR0
+DR0 --> S : Satellite
+deactivate DR0
+S -> OP2 : find(slot)
+OP2 -> DR0 : find(slot)
+activate DR0
+DR0 --> S : OrbitalSlot
+deactivate DR0
+S -> OP6 : now()
+OP6 -> DR6 : now()
+activate DR6
+DR6 --> S : time
+deactivate DR6
+S -> D0 : open(satellite, slot, now)
+D0 --> S : Preparing
+S -> D3 : reserve()
+D3 --> S : Reserved
+S -> D2 : prepare()
+D2 --> S : InPreparation
+S -> OP0 : save(campaign)
+OP0 -> DR0 : save(campaign)
+activate DR0
+DR0 --> S : done
+deactivate DR0
+S -> OP4 : orderLaunch(campaign)
+OP4 -> DR4 : orderLaunch(campaign)
+activate DR4
+DR4 -> X0 : launch order
+X0 --> DR4 : done
+DR4 --> S : ordered
+deactivate DR4
+S -> D2 : 4. launched()
+D2 --> S : Launched
+S -> OP5 : 6. acquire(satellite)
+OP5 -> DR5 : 6. acquire(satellite)
+activate DR5
+DR5 -> X1 : search
+X1 --> DR5 : done
+DR5 --> S : telemetry
+deactivate DR5
+S -> D4 : 7. planPlacement(satellite, slot)
+D4 --> S : Manoeuvre
+S -> OP5 : command(satellite, burn)
+OP5 -> DR5 : command(satellite, burn)
+activate DR5
+DR5 -> X1 : signed command
+X1 --> DR5 : done
+DR5 --> S : done
+deactivate DR5
+S -> D2 : 8. inSlot()
+D2 --> S : InCheckout
+S -> OP8 : record(commands)
+OP8 -> DR8 : record(commands)
+activate DR8
+DR8 --> S : done
+deactivate DR8
+alt main scenario
+  S --> DA : done
+else 2a. slot not vacant
+  S -> D3 : reserve()
+  D3 --> S #pink : refused: Slot is occupied
+else 3a. aborted
+  S -> D0 : abort(reason)
+  D0 --> S #pink : Aborted
+  S -> D3 : release()
+  D3 --> S #pink : Vacant
+else 5a. launch failed
+  S -> D3 : release()
+  D3 --> S #pink : Vacant
+  S -> OP7 : raise(launchFailed)
+  OP7 -> DR7 : raise(launchFailed)
+  activate DR7
+  DR7 --> S : done
+  deactivate DR7
+else 4a. clock past warning
+  S -> OP7 : raise(campaignLate)
+  OP7 -> DR7 : raise(campaignLate)
+  activate DR7
+  DR7 --> S : done
+  deactivate DR7
+end
+S --> DA : campaign state
+deactivate S
+DA --> A : campaign clock and next step
+deactivate DA
+@enduml

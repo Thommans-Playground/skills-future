@@ -1,0 +1,38 @@
+@startuml uc-012-analysis-class
+title UC-012 Repair ground equipment: the words (analysis) (draft)
+
+entity "GroundEquipment" as W0 <<draft>> <<aggregate-root>> {
+  + site : GroundSite
+  + kind : text
+  + redundantWith : GroundEquipment
+  + software : release
+}
+entity "WorkOrder" as W1 <<draft>> <<aggregate-root>> {
+  + equipment : GroundEquipment
+  + fault : text
+  + openedAt : time
+  + maintainer : person
+  + closedAt : time
+}
+entity "GroundSite" as W2 <<draft>> <<aggregate-root>> {
+  + name : text
+  + kind : control
+  + backupFuelHours : hours
+}
+entity "Alert" as W3 <<draft>> <<aggregate-root>> {
+  + source : event
+  + severity : warning
+  + raisedAt : time
+  + assignedTo : person
+  + acknowledgedBy : person
+}
+class "GroundFaultDetected" as W4 <<draft>> <<domain-event>> <<(V,white)>> {
+  + site : GroundSite
+  + kind : power
+  + detectedAt : time
+}
+
+W0 "0..1" --> "0..1" W0 : is backed up by
+W1 "0..*" --> "1" W0 : repairs
+W2 "1" o-- "1..*" W0 : houses
+@enduml

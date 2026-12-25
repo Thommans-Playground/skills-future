@@ -1,0 +1,52 @@
+@startuml uc-001-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Request leave (draft)
+
+actor "Employee" as A
+participant "Vacation tracking" as S
+participant "PortalSignOn" as P <<external>>
+participant "CompanyEmail" as M <<external>>
+
+A -> S : 1. open Ask for leave
+activate S
+S -> P : who is signed in?
+P --> S : Ana
+S --> A : leave types and days left
+deactivate S
+
+A -> S : 2. leave type, days, half days; submit
+activate S
+alt #FBE3D6 2a. a field is wrong
+  S -[#B34A00]-> A : message beside each field
+  note over S : nothing saved
+else fields are right
+  ' Proves AC-001-13.
+  group within 2 seconds (AC-001-13)
+    S -> S : 3. work out days; check the rules in force
+    activate S
+    deactivate S
+  end
+  alt rules accept, approval needed
+    S -> S : 4. save Pending with approver; log
+    S --> A : 5. Sent to <manager> for approval
+    S ->> M : e-mail the manager a link (after commit)
+  else #FBE3D6 3a. rules refuse
+    S -[#B34A00]-> A : each broken rule, in plain words
+    note over S : saved as RuleRefused; logged; no e-mail
+  else 4a. no approval needed
+    S -> S : save Approved; log
+    S --> A : Approved
+    S ->> M : e-mail the employee (after commit)
+  else #FBE3D6 4b. no approving manager on record
+    S -[#B34A00]-> A : We cannot find your approving manager. Please contact HR.
+    note over S : nothing saved
+  end
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

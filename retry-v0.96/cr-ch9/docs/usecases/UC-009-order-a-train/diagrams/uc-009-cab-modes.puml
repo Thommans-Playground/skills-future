@@ -1,0 +1,31 @@
+@startuml uc-009-cab-modes
+' Syntax: https://plantuml.com/state-diagram
+' The cab display's modes: one controller, shared by UC-004, UC-005, UC-008, UC-009, UC-010 and UC-011.
+' The cab is the existing onboard computer's display (CTX-004): its keys are assumed here (OPEN-018).
+!include ../../../diagrams/_style.puml
+title Cab display modes (draft)
+hide empty description
+
+state Driving : route, speed limit and next sections shown
+state RouteOffered : new route flashing, tone every 2 s
+state OrderShown : order flashing (slow to N mph, stop, hold), tone
+state WarningShown : conflict warning, red, continuous tone
+state AlarmShown : unit alarm, amber, tone
+state Braking : automatic stop: brakes applied, "STOPPED BY CONTROL"
+
+[*] --> Driving
+Driving --> RouteOffered : route issued (UC-004, UC-005)
+RouteOffered --> Driving : ACK key: route acknowledged
+RouteOffered --> RouteOffered : any other key: ignored, keeps flashing
+Driving --> OrderShown : order received (UC-009)
+OrderShown --> Driving : ACK key: order acknowledged, shown in the corner until released
+OrderShown --> OrderShown : any other key: ignored
+Driving --> WarningShown : conflict predicted (UC-008)
+WarningShown --> Driving : conflict cleared
+WarningShown --> Braking : braking point reached (UC-008)
+Braking --> Driving : release received (UC-010)
+Driving --> AlarmShown : unit alarm (UC-011)
+AlarmShown --> Driving : ACK key: alarm acknowledged; it stays listed while out of range
+note right of Braking : no key leaves this mode: only a release from the controlling dispatcher
+note left of RouteOffered #FFF4A8 : OPEN-018: the existing cab's keys and display
+@enduml

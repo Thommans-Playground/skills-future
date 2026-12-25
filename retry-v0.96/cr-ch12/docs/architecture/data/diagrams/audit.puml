@@ -1,0 +1,24 @@
+@startuml audit-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Audit data model (draft)
+
+package "audit (owns these)" {
+  entity "au_activity_log_entry" as L <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * at : timestamptz
+    actor_id : uuid <<by identity>>
+    * actor_kind : text
+    * action : text
+    * record_kind : text
+    * record_id : uuid <<by identity>>
+    subject_employee_id : uuid <<by identity>>
+    before : json
+    after : json
+    reason : text
+  }
+}
+note bottom of L : insert and select only (RULE-008)
+@enduml

@@ -1,0 +1,21 @@
+@startuml uc-011-analysis-class
+title UC-011 Keep communication links up: the words (analysis) (draft)
+
+entity "CommunicationLink" as W0 <<draft>> <<aggregate-root>> {
+  + from : GroundSite
+  + to : GroundSite
+  + primaryPath : own
+  + backupPath : own
+}
+class "CommsProvider" as W1 <<draft>> <<external-system>> {
+}
+entity "Alert" as W2 <<draft>> <<aggregate-root>> {
+  + source : event
+  + severity : warning
+  + raisedAt : time
+  + assignedTo : person
+  + acknowledgedBy : person
+}
+
+W0 "0..*" --> "0..1" W1 : uses
+@enduml

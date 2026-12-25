@@ -1,0 +1,85 @@
+@startuml uc-005-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-005 Check out and commission a satellite: design sequence (draft)
+
+actor "Supervisor" as A
+participant "CheckoutConsole" as DA <<driving adapter>>
+participant "CommissionSatellite" as IP <<port>>
+participant "CommissionSatelliteService" as S <<application>>
+participant "Satellite" as D0 <<domain>>
+participant "CheckoutTest" as D1 <<domain>>
+participant "OrbitalSlot" as D2 <<domain>>
+participant "LaunchCampaign" as D3 <<domain>>
+participant "SatelliteLink" as OP0 <<port>>
+participant "Satellites" as OP1 <<port>>
+participant "OrbitalSlots" as OP2 <<port>>
+participant "LaunchCampaigns" as OP3 <<port>>
+participant "EventPublisher" as OP4 <<port>>
+participant "Clock" as OP5 <<port>>
+participant "AlertSink" as OP6 <<port>>
+participant "AuditTrail" as OP7 <<port>>
+participant "TelemetryCommandAdapter" as DR0 <<driven adapter>>
+participant "ConstellationStore" as DR1 <<driven adapter>>
+participant "BrokerPublisher" as DR4 <<driven adapter>>
+participant "ClockAdapter" as DR5 <<driven adapter>>
+participant "OperationsAlertClient" as DR6 <<driven adapter>>
+participant "OperationsAuditClient" as DR7 <<driven adapter>>
+participant "Uplink station" as X0 <<external>>
+
+A -> DA : 1. run checkout
+activate DA
+DA -> IP : runCheckoutTest(satellite, test)
+IP -> S : runCheckoutTest(satellite, test)
+activate S
+S -> OP0 : runTest(satellite, test)
+OP0 -> DR0 : runTest(satellite, test)
+activate DR0
+DR0 -> X0 : test commands
+X0 --> DR0 : done
+DR0 --> S : result
+deactivate DR0
+S -> D0 : 2. recordTest(result)
+D0 --> S : recorded
+S -> OP1 : save(satellite)
+OP1 -> DR1 : save(satellite)
+activate DR1
+DR1 --> S : done
+deactivate DR1
+S -> D0 : 5. declareOperational()
+D0 --> S : Operational
+S -> D2 : occupy()
+D2 --> S : Occupied
+S -> OP5 : now()
+OP5 -> DR5 : now()
+activate DR5
+DR5 --> S : time
+deactivate DR5
+S -> D3 : complete(now)
+D3 --> S : Completed
+S -> OP4 : publish(statusChanged)
+OP4 -> DR4 : publish(statusChanged)
+activate DR4
+DR4 --> S : done
+deactivate DR4
+S -> OP7 : record(declaration)
+OP7 -> DR7 : record(declaration)
+activate DR7
+DR7 --> S : done
+deactivate DR7
+alt main scenario
+  S --> DA : done
+else 4a. test not passed
+  S -> D0 : declareOperational()
+  D0 --> S #pink : refused
+else 6a. late
+  S -> OP6 : raise(campaignLate)
+  OP6 -> DR6 : raise(campaignLate)
+  activate DR6
+  DR6 --> S : done
+  deactivate DR6
+end
+S --> DA : declared
+deactivate S
+DA --> A : satellite Operational
+deactivate DA
+@enduml

@@ -1,0 +1,38 @@
+@startuml dependency-graph
+title Use case dependencies: the order of work
+
+rectangle "Wave 1" as W1 {
+  usecase "UC-002\nUpdate the navigation data on the satellites" as UC_002
+  usecase "UC-004\nLaunch a satellite into its orbital slot" as UC_004
+  usecase "UC-010\nKeep a ground site powered" as UC_010
+  usecase "UC-011\nKeep communication links up" as UC_011
+  usecase "UC-012\nRepair ground equipment" as UC_012
+  usecase "UC-013\nInstall a software release" as UC_013
+}
+rectangle "Wave 2" as W2 {
+  usecase "UC-001\nBroadcast the navigation signal" as UC_001
+  usecase "UC-005\nCheck out and commission a satellite" as UC_005
+  usecase "UC-014\nTake over control at the standby control centre" as UC_014
+}
+rectangle "Wave 3" as W3 {
+  usecase "UC-003\nWarn users of an untrustworthy signal" as UC_003
+  usecase "UC-006\nHandle a satellite anomaly" as UC_006
+  usecase "UC-008\nKeep a satellite in its orbital slot" as UC_008
+  usecase "UC-009\nRetire a satellite" as UC_009
+}
+rectangle "Wave 4" as W4 {
+  usecase "UC-007\nReplace a failed satellite" as UC_007
+}
+
+UC_002 --> UC_001 : then
+UC_001 --> UC_003 : then
+UC_004 --> UC_005 : then
+UC_002 --> UC_005 : then
+UC_005 --> UC_006 : then
+UC_006 --> UC_007 : then
+UC_004 --> UC_007 : then
+UC_005 --> UC_008 : then
+UC_005 --> UC_009 : then
+UC_011 --> UC_014 : then
+
+@enduml

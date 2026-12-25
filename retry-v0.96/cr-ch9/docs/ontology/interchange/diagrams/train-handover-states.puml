@@ -1,0 +1,23 @@
+@startuml train-handover-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title TrainHandover lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Offered
+state Accepted
+state Refused
+state Completed
+
+[*] -down-> Offered : UC-013 step 2 offer
+Offered -down-> Accepted : UC-013 step 4 accept
+Offered -down-> Refused : UC-013 3a refuse
+Accepted -down-> Completed : UC-013 step 5 pass boundary point
+note right of Offered #FFF4A8 : OPEN-008: which neighbours and what they exchange
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

@@ -1,0 +1,71 @@
+@startuml uc-001-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-001 Track train positions: ports and adapters (design) (draft)
+
+package "core" {
+  class "ReportFixService" as S <<application>> {
+    --
+    + reportFix(trainId, source, value, at, accuracy) : void
+    + checkSilence(now) : void
+  }
+  class "Train" as T <<domain>> {
+    --
+    + addFix(fix) : void
+    + place(sectionId, offset) : void
+    + markSilent(now) : boolean
+  }
+  class "PositionFusion" as F <<domain>> {
+    --
+    + fuse(fixes) : TrainPosition
+  }
+}
+interface "tracking.ReportFix" as IP <<port>> {
+  + reportFix(trainId, source, value, at, accuracy) : void
+}
+interface "tracking.Watchdog" as IW <<port>> {
+  + checkSilence(now) : void
+}
+interface "tracking.TrainStore" as OS <<port>> {
+  + find(trainId) : Train
+  + all() : list
+  + save(train) : void
+}
+interface "network.Sections" as ON <<port>> {
+  + locate(location) : SectionAndOffset
+}
+interface "tracking.Events" as OE <<port>> {
+  + publish(event) : void
+}
+interface "Clock" as OC <<port>> {
+  + now() : time
+}
+class "gps-receiver" as DG <<driving adapter>>
+class "detector-link" as DD <<driving adapter>>
+class "onboard-link" as DO <<driving adapter>>
+class "timer" as DW <<driving adapter>>
+class "store" as DS <<driven adapter>>
+class "network-client" as DN <<driven adapter>>
+class "messaging" as DM <<driven adapter>>
+class "gps-time" as DT <<driven adapter>>
+class "Navstar GPS" as XG <<external>>
+
+S ..|> IP : implements
+S ..|> IW : implements
+DG ..> IP : calls
+DD ..> IP : calls
+DO ..> IP : calls
+DW ..> IW : calls
+S ..> T : uses
+S ..> F : uses
+S ..> OS : needs
+DS ..|> OS : implements
+S ..> ON : needs
+DN ..|> ON : implements
+S ..> OE : needs
+DM ..|> OE : implements
+S ..> OC : needs
+DT ..|> OC : implements
+DT --> XG : talks to
+T --> F : fused by
+note bottom of DS : technology not chosen: Choices still open on the hexagons page
+@enduml

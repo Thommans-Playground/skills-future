@@ -1,0 +1,27 @@
+@startuml network-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Network data model (draft)
+
+package "network (owns these)" {
+  entity "net_region" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * regionId : text
+    * name : text
+    * controller : text
+     offeredTo : text
+    * latenessMargin : text
+  }
+  entity "net_track_section" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * sectionId : uuid <<by identity>>
+    * regionId : uuid <<by identity>>
+    * length : text
+    * speedLimit : text
+    * status : text
+  }
+}
+@enduml

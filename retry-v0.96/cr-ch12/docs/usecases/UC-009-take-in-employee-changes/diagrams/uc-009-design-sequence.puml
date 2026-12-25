@@ -1,0 +1,53 @@
+@startuml uc-009-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-009 Take in employee changes from HR: design sequence (draft)
+
+participant "NightlyScheduler" as SCH <<driving adapter>>
+participant "staff.ImportEmployeeChanges" as IP <<port>>
+participant "ImportEmployeeChangesService" as S <<application>>
+participant "staff.HrFeed" as FEED <<port>>
+participant "staff.Employees" as REP <<port>>
+participant "Employee" as EM <<domain>>
+participant "audit.ActivityLog" as LOG <<port>>
+participant "staff.Alerts" as AL <<port>>
+participant "leave.OnEmployeeChanged" as LIN <<port>>
+participant "EmployeeChangedHandler" as H <<application>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "LeaveRequest" as R <<domain>>
+
+SCH -> IP : importEmployeeChanges(runDate)
+IP -> S : importEmployeeChanges(runDate)
+activate S
+S -> FEED : changesSince(lastRun)
+FEED --> S : records, translated
+loop each record not yet taken in
+  S -> REP : find(number)
+  REP --> S : Employee, or none
+  S -> EM : join(...), change(...) or leave(...)
+  alt usable
+    EM --> S : EmployeeChanged
+    S -> REP : save(employee, employeeChanged)
+    S -> LOG : append(entry)
+  else #pink 2a. unknown site or manager
+    EM --> S : Refused(employee.unknown-reference)
+    S -> REP : keepRefused(runDate, record, reason)
+    S -> AL : alert(refused record)
+  end
+end
+S -> REP : finishRun(runDate, counts)
+deactivate S
+== outbox dispatch, within a minute ==
+LIN -> H : onEmployeeChanged(event)
+activate H
+alt approving manager changed
+  H -> LRP : lockEmployee(employee)
+  H -> LRP : pendingFor(employee)
+  LRP --> H : requests
+  H -> R : reassign(newApprover)
+  H -> LRP : save(request, statusChanged)
+else left
+  H -> R : withdrawForLeaver()
+  H -> LRP : save(request, statusChanged)
+end
+deactivate H
+@enduml

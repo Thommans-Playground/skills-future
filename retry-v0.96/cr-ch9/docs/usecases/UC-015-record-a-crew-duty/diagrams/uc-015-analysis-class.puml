@@ -1,0 +1,28 @@
+@startuml uc-015-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-015 Record a crew duty: the words (analysis) (draft)
+
+entity "CrewDuty" as W0 <<draft>> <<aggregate-root>> {
+  + dutyId : id
+  + staffId : StaffMember id
+  + signedOnAt : date-time
+  + signedOffAt : date-time, optional
+  + trainIds : list of Train id
+  + flags : list
+  + corrects : duty id, optional
+  + reason : text
+  + status : state
+}
+entity "StaffMember" as W1 <<draft>> <<aggregate-root>> {
+  + staffId : id
+  + name : text
+  + trainCrew : yes or no
+  + status : state
+}
+entity "Train" as W2 <<approved>> <<aggregate-root>> {
+  + trainId : id
+}
+W1 "1" --> "0..*" W0 : works
+W0 "0..1" --> "0..1" W0 : corrects
+W0 "0..*" ..> "0..*" W2 : names, by ID
+@enduml

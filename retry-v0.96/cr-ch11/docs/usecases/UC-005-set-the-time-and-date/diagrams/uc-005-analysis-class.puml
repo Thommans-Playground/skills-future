@@ -1,0 +1,24 @@
+@startuml uc-005-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-005 Set the time and date: the words (analysis) (draft)
+
+class "KeypadMode" as KM <<draft>> <<value-object>> <<(V,white)>> {
+  + mode : Normal | SettingClock | ...
+}
+entity "RainfallTotal" as RT <<draft>> <<entity>> {
+  + window : rain of each minute of the last 24 hours
+}
+entity "DailyExtremes" as DE <<draft>> <<entity>> {
+  + window : Readings of the last 24 hours
+}
+class "Clock" as CL <<draft>> <<external>> {
+  + now : datetime
+}
+
+DE ..> CL : window measured from
+RT ..> CL : window measured from
+
+note bottom of DE : RULE-003: exactly the previous 24 hours
+note bottom of RT : RULE-009: rain of exactly the previous 24 hours
+note right of KM #FFF4A8 : OPEN-012: keys assumed
+@enduml

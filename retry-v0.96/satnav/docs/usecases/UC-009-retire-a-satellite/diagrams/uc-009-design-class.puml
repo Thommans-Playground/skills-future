@@ -1,0 +1,105 @@
+@startuml uc-009-design-class
+title UC-009 Retire a satellite: ports and adapters (design) (draft)
+
+package "core" {
+  class "RetireSatelliteService" as S <<application>> {
+    --
+    + retireSatellite(satellite, supervisor, when) : void
+    + commandDisposal(manoeuvre) : void
+    + confirmPassivated(satellite) : void
+  }
+  class "Satellite" as D0 <<domain>> {
+    - state : State
+    --
+    + retire() : void
+  }
+  class "Manoeuvre" as D1 <<domain>> {
+    - purpose : text
+    --
+    + planDisposal(satellite) : Manoeuvre
+  }
+  class "OrbitalSlot" as D2 <<domain>> {
+    - state : State
+    --
+    + release(satellitePresent) : void
+  }
+}
+
+interface "RetireSatellite" as IP <<port>> {
+  + retireSatellite(satellite, supervisor, when) : void
+  + commandDisposal(manoeuvre) : void
+  + confirmPassivated(satellite) : void
+}
+interface "NoticePublisher" as OP0 <<port>> {
+  + publish(notice) : void
+}
+interface "SatelliteLink" as OP1 <<port>> {
+  + command(satellite, telecommand) : Result
+}
+interface "Satellites" as OP2 <<port>> {
+  + find(id) : Satellite
+  + save(satellite) : void
+}
+interface "OrbitalSlots" as OP3 <<port>> {
+  + save(slot) : void
+}
+interface "Manoeuvres" as OP4 <<port>> {
+  + save(manoeuvre) : void
+}
+interface "EventPublisher" as OP5 <<port>> {
+  + publish(event) : void
+}
+interface "AlertSink" as OP6 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP7 <<port>> {
+  + record(entry) : void
+}
+
+class "ConstellationConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "NoticeClient" as DR0 <<driven adapter>> {
+  + publish(notice) : void
+}
+class "TelemetryCommandAdapter" as DR1 <<driven adapter>> {
+  + command(satellite, telecommand) : Result
+}
+class "ConstellationStore" as DR2 <<driven adapter>> {
+  + find(id) : Satellite
+  + save(satellite) : void
+}
+class "BrokerPublisher" as DR5 <<driven adapter>> {
+  + publish(event) : void
+}
+class "OperationsAlertClient" as DR6 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR7 <<driven adapter>> {
+  + record(entry) : void
+}
+class "Uplink station" as X0 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+S ..> D2 : uses
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR2 ..|> OP3 : implements
+S ..> OP4 : needs
+DR2 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+S ..> OP7 : needs
+DR7 ..|> OP7 : implements
+DR1 --> X0 : talks to
+@enduml

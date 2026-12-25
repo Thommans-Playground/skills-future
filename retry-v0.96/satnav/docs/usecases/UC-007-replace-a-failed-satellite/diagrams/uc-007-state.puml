@@ -1,0 +1,8 @@
+@startuml uc-007-state
+!include ../../../diagrams/_style.puml
+title UC-007 Replace a failed satellite: how OrbitalSlot moves (draft)
+
+Occupied --> Vacant : UC-007 step 2
+Vacant --> Reserved : UC-007 step 4
+note right of Occupied : 2a: release refused while the satellite is in the slot (AC-007-05)
+@enduml

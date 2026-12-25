@@ -1,0 +1,54 @@
+@startuml uc-013-design-class
+title UC-013 Review leave for compliance: ports and adapters (design) (draft)
+
+package "core" {
+  class "ReviewLeaveService" as S <<application>> {
+    + reviewLeaveRequests(employee, site, from, to, page) : RequestPage
+    + showReviewedRequest(requestId) : ReviewedRequest
+  }
+  class "ReviewQuery" as Q <<domain>> {
+    + of(employee, site, from, to) : ReviewQuery
+  }
+  class "LeaveRequest" as LR <<domain>> {
+    + shownTo(role) : LeaveRequest
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "leave.ReviewLeave" as IP <<port>> {
+  + reviewLeaveRequests(employee, site, from, to, page) : RequestPage
+  + showReviewedRequest(requestId) : ReviewedRequest
+}
+interface "leave.LeaveRequests" as REP <<port>> {
+  + find(requestId) : LeaveRequest
+  + query(employeeIds, from, to, page) : LeaveRequest[*]
+}
+interface "leave.StaffDirectory" as SD <<port>> {
+  + findEmployees(hrNumber, name, site) : Employee[*]
+  + names(employeeIds) : EmployeeName[*]
+}
+class "LeaveReviewPage" as DA <<driving adapter>> {
+  + search(form) : Response
+  + show(requestId) : Response
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + find(requestId) : LeaveRequest
+  + query(employeeIds, from, to, page) : LeaveRequest[*]
+}
+class "StaffCall" as SC <<driven adapter>> {
+  + findEmployees(hrNumber, name, site) : Employee[*]
+  + names(employeeIds) : EmployeeName[*]
+}
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> Q : uses
+S ..> LR : uses
+S ..> AP : uses
+S ..> REP : needs
+S ..> SD : needs
+DB ..|> REP : implements
+SC ..|> SD : implements
+note bottom of SC : in-process call to staff.FindEmployee
+note bottom of DB : database not chosen (OPEN-013)
+@enduml

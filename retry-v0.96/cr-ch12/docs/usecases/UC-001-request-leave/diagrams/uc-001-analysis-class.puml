@@ -1,0 +1,54 @@
+@startuml uc-001-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-001 Request leave: the words (analysis) (draft)
+
+entity "Employee" as EM <<draft>> <<aggregate-root>> {
+  + site : Site
+  + needsApproval : boolean
+}
+entity "LeaveRequest" as LR <<draft>> <<aggregate-root>> {
+  + leaveType : LeaveType
+  + days : decimal
+  + status : Pending | RuleRefused | Approved
+  + submittedAt : timestamp
+}
+class "LeavePeriod" as LP <<draft>> <<value-object>> <<(V,white)>> {
+  + firstDay : date
+  + lastDay : date
+  + halves : none | afternoon | morning
+}
+entity "LeaveBalance" as LB <<draft>> <<aggregate-root>> {
+  + leaveType : LeaveType
+  + year : integer
+}
+entity "LeavePolicy" as PO <<draft>> <<aggregate-root>> {
+  + scope : company | site
+}
+entity "LeaveRule" as RU <<draft>> <<entity>> {
+  + kind : text
+  + inForceFrom : date
+  + plainWords : text
+}
+class "RuleBreach" as RB <<draft>> <<value-object>> <<(V,white)>> {
+  + rule : RuleId
+  + message : text
+}
+class "RulesCheck" as RC <<draft>> <<domain-service>>
+entity "ActivityLogEntry" as AL <<draft>> <<aggregate-root>>
+class "LeaveRequestStatusChanged" as EV <<draft>> <<domain-event>>
+
+LR "0..*" --> "1" EM : is for
+LR "0..*" --> "0..1" EM : waits for
+LR "1" *-- "1" LP : covers
+LR "1" --> "0..*" RB : is refused by
+LB "0..*" --> "1" EM : belongs to
+PO "1" *-- "0..*" RU : holds
+RC ..> PO : reads
+RC ..> LB : reads
+RC --> RB : returns
+LR ..> EV : publishes
+AL ..> LR : records
+
+note bottom of LR : RULE-001, RULE-002, RULE-003: checked before it is saved
+note bottom of RC : RULE-009: rules in force on the day of submission
+@enduml

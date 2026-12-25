@@ -1,0 +1,23 @@
+@startuml uc-012-robustness
+title UC-012 Repair ground equipment: robustness (analysis) (draft)
+
+actor "Maintainer" as A
+boundary "maintainer console" as B1
+control "Repair ground equipment (the use case)" as C1
+entity "GroundEquipment" as E0
+entity "WorkOrder" as E1
+boundary "EquipmentControl" as B2
+actor "Ground equipment" as X0
+
+A -- B1
+B1 -- C1 : reportFault
+C1 -- E0
+C1 -- E1
+C1 -- B2
+B2 -- X0
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml

@@ -1,0 +1,14 @@
+@startuml uc-011-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-011 Watch onboard units' health: how MonitoredUnit moves (draft)
+
+state Normal
+state Alarm
+state AtRisk
+Normal --> Alarm : UC-011 3a out of range
+AtRisk --> Alarm : UC-011 3a out of range
+Alarm --> Normal : UC-011 3a back in range
+Normal --> AtRisk : UC-011 step 5 failure likely
+note left of AtRisk #FFF4A8 : OPEN-014: the threshold and accuracy
+@enduml

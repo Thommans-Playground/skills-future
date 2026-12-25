@@ -1,0 +1,30 @@
+@startuml weather-data
+!include ../../../diagrams/_style.puml
+title Weather: kept records (draft)
+hide circle
+entity "ws_sensor" as S <<draft>> {
+  * kind : MeasurementKind
+  --
+  offset : number (SI), empty when none
+  factor : number 0.8 to 1.2, rain gauge only
+  setAt : datetime UTC
+}
+entity "ws_daily_extremes" as D <<draft>> {
+  * one record
+  --
+  window : per primary, list of (minute high, minute low, takenAt, wind direction)
+}
+entity "ws_rainfall" as R <<draft>> {
+  * one record
+  --
+  window : list of (minute, rain in mm)
+}
+entity "ws_station_settings" as T <<draft>> {
+  * one record
+  --
+  units : metric | imperial
+}
+note bottom of D : RULE-003: entries older than 24 hours dropped
+note bottom of R : RULE-009: minutes older than 24 hours dropped
+note bottom of R #FFF4A8 : OPEN-021: at most a minute of rain lost in a power cut
+@enduml

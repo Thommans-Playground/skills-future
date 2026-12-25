@@ -1,0 +1,93 @@
+@startuml uc-001-design-sequence
+' Design sequence (reference/ooad.md).
+!include ../../../diagrams/_style.puml
+title UC-001 Solve a cryptogram: design sequence (draft)
+
+actor "Person with a cryptogram" as P
+participant "cli/solve" as DA <<driving adapter>>
+participant "solving.Solve" as IP <<port>>
+participant "SolveCryptogramService" as S <<application>>
+participant "Cryptogram" as CR <<domain>>
+participant "Key" as K <<domain>>
+participant "Reasoner" as R <<domain>>
+participant "solving.Knowledge" as OP <<port>>
+participant "knowledge/in_process" as DR <<driven adapter>>
+participant "english_knowledge.Consider" as EK <<external>>
+
+P -> DA : 1. solve "<ciphertext>" --hint C=O
+activate DA
+alt 2c. a hint is not letter=letter
+  DA --> P : "A hint is written as C=O." (request.invalid)
+else hints well formed
+  DA -> IP : solve(ciphertext, hints)
+  IP -> S : solve(ciphertext, hints)
+  activate S
+  S -> CR : 2. open(ciphertext, hints)
+  activate CR
+  CR -> K : with(hint) for each hint
+  alt 2a. no letter
+    CR --> S #pink : Refused(cryptogram.no-letter)
+    S --> DA : Refused
+    DA --> P : "The cryptogram has no letters to solve."
+  else 2b. two hints clash
+    K --> CR #pink : Contradiction(two plain letters | two cipher letters)
+    CR --> S #pink : Refused(hints.clash, both hints)
+    S --> DA : Refused
+    DA --> P : "These hints cannot both be true: C=O and C=E."
+  else checked
+    CR --> S : Cryptogram, Solving
+    deactivate CR
+    loop 6. until R says solved or unsolvable
+      S -> CR : view()
+      CR --> S : CryptogramView
+      S -> OP : 3. consider(view)
+      OP -> DR : consider(view)
+      DR -> EK : consider(view)
+      EK --> DR : suggestions, conclusions, contradictions
+      DR --> S : suggestions, conclusions, contradictions
+      S -> OP : allWordsKnown(view)
+      OP --> S : yes or no
+      S -> R : decide(cryptogram, suggestions, conclusions, contradictions, allWordsKnown)
+      activate R
+      alt 5a. a contradiction rests on an assumption
+        R -> CR : retract(latestAssumptionOf(contradiction), contradiction)
+        CR -> K : without(retracted substitutions)
+      else 5b. a contradiction rests on hints alone
+        R -> CR : end(Unsolvable)
+      else 6. every letter keyed and allWordsKnown
+        R -> CR : end(Solved)
+      else 4. conclusions drawn
+        R -> CR : conclude(substitution, heuristic, restsOn)
+        CR -> K : with(substitution)
+      else 3. a promising suggestion is left
+        opt 3a. it is a word hypothesis
+          R --> S : check(hypothesis)
+          S -> OP : check(hypothesis, view)
+          OP --> S : evidence holds or fails
+          S -> R : decide again with the evidence
+        end
+        R -> CR : assume(substitution, heuristic, restsOn)
+        CR -> K : with(substitution)
+      else 3b. none left, an assumption in force
+        R -> CR : retract(latestAssumption(), stuck)
+        CR -> K : without(retracted substitutions)
+      else 3c, 3d. none left and nothing in force, or the limit reached
+        R -> CR : end(Unsolvable)
+      end
+      R --> S : next step, or the end state
+      deactivate R
+    end
+    alt Solved
+      S -> CR : plaintext()
+      CR --> S : Plaintext
+      S --> DA : Solved(plaintext, record)
+      DA --> P : 7. the plaintext
+    else #FBE3D6 Unsolvable
+      S --> DA : Unsolvable(record)
+      DA --> P : "No further progress can be made."
+    end
+  end
+  deactivate S
+end
+deactivate DA
+@enduml

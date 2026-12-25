@@ -1,0 +1,59 @@
+@startuml uc-004-analysis-class
+title UC-004 Launch a satellite into its orbital slot: the words (analysis) (draft)
+
+entity "LaunchCampaign" as W0 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + slot : OrbitalSlot
+  + clockStartedAt : time
+  + deadline : time
+  + warningAt : time
+  + reason : new
+}
+entity "PreparationStep" as W1 <<draft>> <<entity>> {
+  + name : text
+  + completedAt : time
+  + recordedBy : person
+}
+entity "Satellite" as W2 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+entity "OrbitalSlot" as W3 <<draft>> <<aggregate-root>> {
+  + plane : plane
+  + position : angle
+  + tolerance : box
+}
+entity "Manoeuvre" as W4 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + purpose : placement
+  + burnAt : time
+  + deltaV : m/s
+  + window : time
+}
+class "Telemetry" as W5 <<draft>> <<value-object>> <<(V,white)>> {
+  + satellite : Satellite
+  + time : time
+  + readings : map
+}
+class "Telecommand" as W6 <<draft>> <<value-object>> <<(V,white)>> {
+  + satellite : Satellite
+  + command : text
+  + authentication : code
+  + issuedBy : person
+  + reason : text
+}
+class "LaunchProvider" as W7 <<draft>> <<external-system>> {
+}
+
+W0 "0..*" --> "1" W2 : puts
+W0 "0..*" --> "1" W3 : fills
+W0 "1" *-- "1..*" W1 : has
+W0 "0..*" --> "1" W7 : is ordered by
+W2 "0..1" --> "0..1" W3 : occupies
+W2 "1" --> "0..*" W5 : reports
+W2 "1" --> "0..*" W6 : receives
+W4 "0..*" --> "1" W2 : moves
+@enduml

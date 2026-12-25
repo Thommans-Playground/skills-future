@@ -1,0 +1,37 @@
+@startuml uc-007-analysis-class
+title UC-007 Replace a failed satellite: the words (analysis) (draft)
+
+class "ReplacementProposal" as W0 <<draft>> <<value-object>> <<(V,white)>> {
+  + failed : Satellite
+  + spare : Satellite
+  + slot : OrbitalSlot
+  + deadline : time
+}
+entity "Satellite" as W1 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+entity "OrbitalSlot" as W2 <<draft>> <<aggregate-root>> {
+  + plane : plane
+  + position : angle
+  + tolerance : box
+}
+entity "LaunchCampaign" as W3 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + slot : OrbitalSlot
+  + clockStartedAt : time
+  + deadline : time
+  + warningAt : time
+  + reason : new
+}
+class "LaunchProvider" as W4 <<draft>> <<external-system>> {
+}
+
+W1 "0..1" --> "0..1" W2 : occupies
+W3 "0..*" --> "1" W1 : puts
+W3 "0..*" --> "1" W2 : fills
+W3 "0..*" --> "1" W4 : is ordered by
+@enduml

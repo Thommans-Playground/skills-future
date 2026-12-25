@@ -1,0 +1,102 @@
+@startuml uc-003-design-class
+title UC-003 Warn users of an untrustworthy signal: ports and adapters (design) (draft)
+
+package "core" {
+  class "MonitorSignalService" as S <<application>> {
+    --
+    + observe(observation) : void
+    + markUnusable(alert) : void
+    + signalRecovered(alert) : void
+    + confirmRestore(alert, supervisor) : void
+  }
+  class "IntegrityAlert" as D0 <<domain>> {
+    - satellite : id
+    - observedError : metres
+    - state : State
+    --
+    + raise(observation, threshold) : IntegrityAlert
+    + markBroadcast() : void
+    + recovered() : void
+    + confirm(supervisor) : void
+  }
+  class "SignalObservation" as D1 <<domain>> {
+    - error : metres
+  }
+  class "IntegrityThreshold" as D2 <<domain>> {
+    - limit : metres
+    --
+    + exceededBy(observation) : boolean
+  }
+}
+
+interface "MonitorSignal" as IP <<port>> {
+  + observe(observation) : void
+  + markUnusable(alert) : void
+  + signalRecovered(alert) : void
+  + confirmRestore(alert, supervisor) : void
+}
+interface "BroadcastMessages" as OP0 <<port>> {
+  + current(satellite) : NavigationMessage
+}
+interface "HealthFlag" as OP1 <<port>> {
+  + setUnusable(satellite) : void
+  + setUsable(satellite) : void
+}
+interface "IntegrityAlerts" as OP2 <<port>> {
+  + openFor(satellite) : IntegrityAlert
+  + save(alert) : void
+}
+interface "EventPublisher" as OP3 <<port>> {
+  + publish(event) : void
+}
+interface "AlertSink" as OP4 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP5 <<port>> {
+  + record(entry) : void
+}
+
+class "StationDataAdapter" as DA <<driving adapter>> {
+  + onObservation(observation) : void
+}
+class "IcdMessageReader" as DR0 <<driven adapter>> {
+  + current(satellite) : NavigationMessage
+}
+class "HealthFlagClient" as DR1 <<driven adapter>> {
+  + setUnusable(satellite) : void
+  + setUsable(satellite) : void
+}
+class "AlertStore" as DR2 <<driven adapter>> {
+  + openFor(satellite) : IntegrityAlert
+  + save(alert) : void
+}
+class "BrokerPublisher" as DR3 <<driven adapter>> {
+  + publish(event) : void
+}
+class "OperationsAlertClient" as DR4 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR5 <<driven adapter>> {
+  + record(entry) : void
+}
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+S ..> D2 : uses
+D0 --> D1 : raised from
+D0 --> D2 : judged against
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+@enduml

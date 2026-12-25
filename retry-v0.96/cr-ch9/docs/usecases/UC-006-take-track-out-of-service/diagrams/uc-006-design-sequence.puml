@@ -1,0 +1,61 @@
+@startuml uc-006-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-006 Take a track section out of service: design sequence (draft)
+
+actor "Dispatcher" as ACT
+participant "console/dispatcher" as DC <<driving adapter>>
+participant "network.ManageTrack" as IP <<port>>
+participant "ManageTrackService" as S <<application>>
+participant "TrackSection" as TS <<domain>>
+participant "Region" as RG <<domain>>
+participant "network.SectionStore" as OS <<port>>
+participant "network.RegionStore" as OG <<port>>
+participant "planning.Routes" as OR <<port>>
+participant "network.Events" as OE <<port>>
+participant "operations.Log" as OL <<port>>
+participant "store" as DS <<driven adapter>>
+participant "planning-client" as DP <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+participant "log-client" as DL <<driven adapter>>
+
+ACT -> DC : 1. take S14 out, "rail break"
+activate DC
+DC -> IP : takeOutOfService(S14, rail break)
+IP -> S : takeOutOfService(S14, rail break)
+activate S
+S -> OS : find(S14)
+OS -> DS : find(S14)
+DS --> S : TrackSection
+S -> OG : find(North)
+S -> RG : isControlledBy(Dana)
+alt not in control
+  RG --> S #pink : false: Refused(auth.forbidden)
+else in control
+S -> TS : 2. takeOut(rail break)
+alt InService
+  TS --> S : OutOfService
+else 2a
+  TS --> S #pink : Refused(track-section.bad-state)
+end
+S -> OS : save(section)
+S -> OE : publish(SectionClosed)
+OE -> DM : publish(SectionClosed)
+S -> OL : write(closed, Dana, reason)
+OL -> DL : write(closed, Dana, reason)
+S -> OR : 3. crossing(S14)
+OR -> DP : crossing(S14)
+DP --> S : trains and times
+end
+S --> DC : trains to reroute
+deactivate S
+deactivate DC
+ACT -> DC : 5. return S14
+DC -> IP : returnToService(S14)
+IP -> S : returnToService(S14)
+activate S
+S -> TS : returnToService()
+S -> OS : save(section)
+S -> OL : write(returned, Dana)
+deactivate S
+@enduml

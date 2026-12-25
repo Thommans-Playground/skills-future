@@ -1,0 +1,18 @@
+@startuml alert-states
+!include ../../../diagrams/_style.puml
+title Alert lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Raised : UC-006 step 2 event needs a person
+Raised -down-> Acknowledged : UC-006 step 3 acknowledge
+Raised -down-> Escalated : UC-006 3a time limit passes
+Escalated -down-> Acknowledged : UC-006 3a acknowledge
+Acknowledged -down-> Resolved : UC-006 step 8 resolve
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

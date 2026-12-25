@@ -1,0 +1,28 @@
+@startuml uc-014-analysis-class
+title UC-014 Take over control at the standby control centre: the words (analysis) (draft)
+
+entity "ControlCentre" as W0 <<draft>> <<aggregate-root>> {
+  + site : GroundSite
+  + dataInStepUntil : time
+}
+entity "CommunicationLink" as W1 <<draft>> <<aggregate-root>> {
+  + from : GroundSite
+  + to : GroundSite
+  + primaryPath : own
+  + backupPath : own
+}
+entity "AuditRecord" as W2 <<draft>> <<aggregate-root>> {
+  + what : text
+  + who : person
+  + when : time
+  + why : text
+}
+entity "Alert" as W3 <<draft>> <<aggregate-root>> {
+  + source : event
+  + severity : warning
+  + raisedAt : time
+  + assignedTo : person
+  + acknowledgedBy : person
+}
+
+@enduml

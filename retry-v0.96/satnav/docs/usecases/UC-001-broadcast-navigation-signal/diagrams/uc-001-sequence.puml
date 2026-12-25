@@ -1,0 +1,46 @@
+@startuml uc-001-sequence
+!include ../../../diagrams/_style.puml
+title UC-001 Broadcast the navigation signal (draft)
+
+actor "User's receiver" as A
+participant "Satellite navigation system" as S
+
+S -> S : 1. switch-over time of the new message arrives
+activate S
+activate S
+deactivate S
+S -> S : 2. broadcast the new message; supersede the old
+activate S
+deactivate S
+loop every frame
+S --> A : 3. frame: message, system time, UTC offset, health
+end
+A -> A : 4. read the navigation messages in view
+activate A
+deactivate A
+A -> A : 5. work out the position from usable satellites
+activate A
+deactivate A
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 2a. new message incomplete
+  S -[#B34A00]-> A : keeps broadcasting the current message
+  note over S : current message valid; fault reported
+else #FBE3D6 3a. validity ended, no newer message
+  S -[#B34A00]-> A : health "unusable"; message Expired
+  note over S : operator alerted
+else #FBE3D6 3b. satellite marked unusable
+  S -[#B34A00]-> A : health "unusable" in every frame
+  note over S : receivers leave it out
+else #FBE3D6 4a. fewer than four usable in view
+  S -[#B34A00]-> A : no position at this point
+  note over S : counted against NFR-007
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

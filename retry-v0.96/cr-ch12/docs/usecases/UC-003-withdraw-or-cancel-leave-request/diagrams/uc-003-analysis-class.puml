@@ -1,0 +1,20 @@
+@startuml uc-003-analysis-class
+title UC-003 Withdraw or cancel a leave request: the words (analysis) (draft)
+
+entity "LeaveRequest" as LR <<draft>> <<aggregate-root>> {
+  + status : Pending | Approved | Withdrawn | Cancelled
+  + period : LeavePeriod
+  + days : decimal
+}
+entity "LeaveBalance" as LB <<draft>> <<aggregate-root>> {
+  + leaveType : LeaveType
+  + year : integer
+}
+entity "ActivityLogEntry" as AL <<draft>> <<aggregate-root>>
+class "LeaveRequestStatusChanged" as EV <<draft>> <<domain-event>>
+
+LB ..> LR : counts days of Pending and Approved
+LR ..> EV : publishes
+AL ..> LR : records
+note bottom of LR : RULE-007: withdraw while Pending; cancel while Approved, before the first day
+@enduml

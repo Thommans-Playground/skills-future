@@ -1,0 +1,37 @@
+@startuml staff-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Staff data model (draft)
+
+package "staff (owns these)" {
+  entity "st_employee" as E <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * hr_number : text <<unique>>
+    * name : text
+    * email : text
+    * site_code : text
+    approving_manager_id : uuid <<FK>>
+    * needs_approval : boolean
+    * roles : text[]
+    * status : text
+    * version : integer
+  }
+  entity "st_feed_run" as R <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * run_date : date <<unique>>
+    * outcome : text
+  }
+  entity "st_feed_record" as F <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * run_id : uuid <<FK>>
+    * raw : json <<raw answer>>
+    * outcome : text
+  }
+}
+E |o--o{ E
+R ||--o{ F
+@enduml

@@ -1,0 +1,76 @@
+@startuml constellation-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Constellation data model (draft)
+
+package "constellation (owns these)" {
+  entity "con_satellite" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    slot : OrbitalSlot
+    * control_mode : automatic
+    launched_at : time
+    design_life_ends : date
+    * status : text
+  }
+  entity "con_orbital_slot" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * plane : plane
+    * position : angle
+    * tolerance : box
+    * status : text
+  }
+  entity "con_launch_campaign" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * satellite : Satellite
+    * slot : OrbitalSlot
+    * clock_started_at : time
+    * deadline : time
+    * warning_at : time
+    * reason : new
+    replaces : Satellite
+    * status : text
+  }
+  entity "con_anomaly" as T3 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * satellite : Satellite
+    * detected_at : time
+    * parameter : telemetry
+    * value : number
+    * limits : range
+    diagnosis : text
+    * status : text
+  }
+  entity "con_manoeuvre" as T4 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * satellite : Satellite
+    * purpose : placement
+    * burn_at : time
+    * delta_v : m/s
+    * window : time
+    * status : text
+  }
+  entity "con_preparation_step" as T5 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * launch_campaign_id : uuid <<FK>>
+    * name : text
+    completed_at : time
+    recorded_by : person
+  }
+  entity "con_checkout_test" as T6 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * satellite_id : uuid <<FK>>
+    * name : text
+    * result : not
+    run_at : time
+  }
+}
+T2 ||--o{ T5
+T0 ||--o{ T6
+@enduml

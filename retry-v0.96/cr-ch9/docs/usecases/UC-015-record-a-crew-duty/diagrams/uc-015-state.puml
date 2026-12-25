@@ -1,0 +1,17 @@
+@startuml uc-015-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-015 Record a crew duty: how CrewDuty moves (draft)
+
+state OnDuty
+state SignedOff
+state Corrected
+[*] --> OnDuty : UC-015 step 2 sign on
+[*] --> SignedOff : UC-015 5a add a missing duty
+OnDuty --> SignedOff : UC-015 step 4 sign off
+OnDuty --> OnDuty : UC-015 3a flagged, open too long
+OnDuty --> Corrected : UC-015 5a corrected
+SignedOff --> Corrected : UC-015 5a corrected
+note right of OnDuty : 1a: a second sign-on refused (AC-015-03)
+note right of SignedOff : 5b: edit or delete refused (AC-015-07)
+@enduml

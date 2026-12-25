@@ -1,0 +1,22 @@
+@startuml uc-003-robustness
+title UC-003 Withdraw or cancel a leave request: robustness (analysis) (draft)
+
+actor "Employee" as A
+boundary "My leave page" as B1
+control "Take back a request" as C1
+entity "LeaveRequest" as E1
+entity "ActivityLogEntry" as E2
+boundary "E-mail out" as B2
+actor "CompanyEmail" as X
+
+A -- B1
+B1 -- C1 : 3. withdrawLeaveRequest, 3a. cancelLeaveRequest
+C1 -- E1 : withdraw or cancel
+C1 -- E2 : log
+C1 -- B2 : confirm
+B2 -- X
+
+note bottom of B1 : driving adapter web + inbound port leave.TakeBackRequest
+note bottom of C1 : application service TakeBackRequestService (core)
+note bottom of B2 : outbound port leave.Mailer + driven adapter email
+@enduml

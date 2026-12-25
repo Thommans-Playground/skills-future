@@ -1,0 +1,42 @@
+@startuml dependency-graph
+title Use case dependencies: the order of work
+
+rectangle "Wave 1" as W1 {
+  usecase "UC-001\nTrack train positions" as UC_001
+  usecase "UC-003\nPlan regional traffic" as UC_003
+  usecase "UC-006\nTake a track section out of service" as UC_006
+  usecase "UC-007\nHand over control of a region" as UC_007
+  usecase "UC-012\nRecord maintenance on a train" as UC_012
+  usecase "UC-014\nKeep the system running through a node failure" as UC_014
+  usecase "UC-015\nRecord a crew duty" as UC_015
+}
+rectangle "Wave 2" as W2 {
+  usecase "UC-002\nWatch regional traffic" as UC_002
+  usecase "UC-004\nRoute a train" as UC_004
+  usecase "UC-009\nOrder a train to slow, stop or hold" as UC_009
+  usecase "UC-016\nPay staff for a pay period" as UC_016
+}
+rectangle "Wave 3" as W3 {
+  usecase "UC-005\nChange or cancel a train's route" as UC_005
+  usecase "UC-008\nProtect trains from collision" as UC_008
+  usecase "UC-011\nWatch onboard units' health" as UC_011
+  usecase "UC-013\nHand a train over at the boundary" as UC_013
+}
+rectangle "Wave 4" as W4 {
+  usecase "UC-010\nRelease a stopped or slowed train" as UC_010
+}
+
+UC_001 --> UC_002 : then
+UC_001 --> UC_004 : then
+UC_004 --> UC_005 : then
+UC_001 --> UC_008 : then
+UC_004 --> UC_008 : then
+UC_001 --> UC_009 : then
+UC_008 --> UC_010 : then
+UC_009 --> UC_010 : then
+UC_004 --> UC_011 : then
+UC_001 --> UC_013 : then
+UC_004 --> UC_013 : then
+UC_015 --> UC_016 : then
+
+@enduml

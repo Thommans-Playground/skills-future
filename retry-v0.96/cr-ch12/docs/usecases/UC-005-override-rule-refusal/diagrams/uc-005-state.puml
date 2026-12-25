@@ -1,0 +1,12 @@
+@startuml uc-005-state
+!include ../../../diagrams/_style.puml
+title UC-005 Override a rule refusal: how a LeaveRequest moves (draft)
+
+state RuleRefused <<draft>>
+state Pending <<draft>>
+state Approved <<draft>>
+
+RuleRefused --> Pending : UC-005 step 4, override
+RuleRefused --> Approved : UC-005 4a, override, no approval needed
+note right of RuleRefused : 3a, 3b, 3c and 4b leave it RuleRefused (AC-005-04, AC-005-05, AC-005-06)
+@enduml

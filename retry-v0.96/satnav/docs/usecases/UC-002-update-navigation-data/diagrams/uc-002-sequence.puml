@@ -1,0 +1,74 @@
+@startuml uc-002-sequence
+!include ../../../diagrams/_style.puml
+title UC-002 Update the navigation data on the satellites (draft)
+
+actor "Upload cycle timer" as A
+participant "Satellite navigation system" as S
+participant "Monitoring stations" as MS <<external>>
+participant "UTC time laboratory" as TL <<external>>
+participant "Uplink station and satellite" as US <<external>>
+
+A -> S : 1. cycle due
+activate S
+S -> MS : 2. measurements since the last cycle
+activate MS
+MS --> S : measurements
+deactivate MS
+' Proves AC-002-12. Everything in this block must happen within the time.
+group within 15 minutes
+S -> TL : 3. latest UTC bulletin
+activate TL
+TL --> S : offset
+deactivate TL
+S -> S : 3. determine orbit and clock; steer system time
+activate S
+deactivate S
+S -> S : 4. build a message per satellite
+activate S
+deactivate S
+S -> S : 5. check each message independently
+activate S
+deactivate S
+end
+S -> S : 6. automatic mode? station in view?
+activate S
+deactivate S
+S -> US : 7. signed upload
+activate US
+US --> S : confirmed
+deactivate US
+S -> S : 8. record the upload; close the cycle
+activate S
+deactivate S
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 2a. too few measurements
+  S -[#B34A00]-> S : skip the satellite; alert
+  note over S : current message stays
+else #FBE3D6 3a. no UTC bulletin
+  S -[#B34A00]-> S : steer with last offset; alert after 24 h
+  note over S : time keeps running
+else #FBE3D6 3b. computation late
+  S -[#B34A00]-> S : upload what is ready; alert
+  note over S : the rest next cycle
+else #FBE3D6 5a. check fails
+  S -[#B34A00]-> S : Rejected; publish message_rejected; alert
+  note over S : current message stays
+else #FBE3D6 6a. manual mode
+  S -[#B34A00]-> S : hold upload; tell who holds manual control
+  note over S : message stays Checked
+else #FBE3D6 6b. no station before expiry
+  S -[#B34A00]-> S : alert with expiry time
+  note over S : current message until expiry
+else #FBE3D6 7a. not confirmed
+  S -[#B34A00]-> US : retry next station; alert after 3
+  note over S : message stays Checked
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

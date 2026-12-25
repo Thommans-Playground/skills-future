@@ -1,0 +1,56 @@
+@startuml uc-003-sequence
+!include ../../../diagrams/_style.puml
+title UC-003 Warn users of an untrustworthy signal (draft)
+
+actor "Monitoring station" as A
+participant "Satellite navigation system" as S
+participant "Satellite (via uplink)" as SAT
+participant "Operator and supervisor" as SV
+
+' Proves AC-003-01. Everything in this block must happen within the time.
+group within 10 s
+A -> S : 1. signal observation
+activate S
+S -> S : 2. error beyond threshold: raise alert
+activate S
+deactivate S
+S -> SAT : 3. unusable health flag
+activate SAT
+SAT --> S : flag in signal
+deactivate SAT
+end
+S -> SV : 4. alert: satellite unusable
+SV -> S : 5. acknowledge
+... 15 minutes within threshold later ...
+S -> SV : 6. confirm restore?
+SV -> S : 7. confirm
+S -> SAT : 8. usable health flag
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 3a. no station in view
+  S -[#B34A00]-> SV : alert supervisor with next view time
+  note over S : satellite stays as broadcast
+else #FBE3D6 4a. flag not seen in 10 s
+  S -[#B34A00]-> SAT : send again via another station
+  note over S : supervisor alerted
+else #FBE3D6 5a. not acknowledged in 5 min
+  S -[#B34A00]-> SV : escalate to supervisor
+  note over S : alert stays open
+else #FBE3D6 6a. breach again
+  S -[#B34A00]-> SV : withdraw confirmation request
+  note over S : alert Broadcast
+else #FBE3D6 7a. not a supervisor
+  S -[#B34A00]-> SV : "Your role cannot do this."
+  note over S : satellite unusable
+else #FBE3D6 7b. still out of threshold
+  S -[#B34A00]-> SV : "The signal is still outside its threshold"
+  note over S : satellite unusable
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

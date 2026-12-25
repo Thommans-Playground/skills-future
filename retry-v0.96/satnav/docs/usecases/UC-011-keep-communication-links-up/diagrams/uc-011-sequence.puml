@@ -1,0 +1,42 @@
+@startuml uc-011-sequence
+!include ../../../diagrams/_style.puml
+title UC-011 Keep communication links up (draft)
+
+actor "Communications provider" as A
+participant "Satellite navigation system" as S
+participant "Operator" as OP
+
+' Proves AC-011-01. Everything in this block must happen within the time.
+group within 30 s
+A -> S : 1. primary path fails
+activate S
+S -> S : 2. move traffic to backup
+activate S
+deactivate S
+end
+S -> OP : 2. alert: link on backup
+A -> S : 3. primary restored
+... stable for 10 minutes ...
+S -> S : 4. move traffic back
+activate S
+deactivate S
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 2a. backup failed too
+  S -[#B34A00]-> OP : alert operator and supervisor
+  note over S : link Down
+else #FBE3D6 4a. fails again
+  S -[#B34A00]-> S : stable period restarts
+  note over S : link OnBackup
+else #FBE3D6 4b. backup back first
+  S -[#B34A00]-> S : traffic on backup at once
+  note over S : link OnBackup
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

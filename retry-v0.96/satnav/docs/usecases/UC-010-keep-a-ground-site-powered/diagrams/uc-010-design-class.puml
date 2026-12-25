@@ -1,0 +1,81 @@
+@startuml uc-010-design-class
+title UC-010 Keep a ground site powered: ports and adapters (design) (draft)
+
+package "core" {
+  class "KeepSitePoweredService" as S <<application>> {
+    --
+    + reportPowerLoss(site) : void
+    + reportPowerRestored(site) : void
+    + reportFuelLevel(site, level) : void
+  }
+  class "GroundSite" as D0 <<domain>> {
+    - supply : Supply
+    - fuelHours : number
+    - state : State
+    --
+    + powerLost() : Command
+    + powerStable(since, now) : Command
+    + fuelLevel(level) : void
+  }
+}
+
+interface "KeepSitePowered" as IP <<port>> {
+  + reportPowerLoss(site) : void
+  + reportPowerRestored(site) : void
+  + reportFuelLevel(site, level) : void
+}
+interface "PowerControl" as OP0 <<port>> {
+  + switchTo(site, supply) : void
+}
+interface "GroundSites" as OP1 <<port>> {
+  + find(id) : GroundSite
+  + save(site) : void
+}
+interface "Clock" as OP2 <<port>> {
+  + now() : time
+}
+interface "EventPublisher" as OP3 <<port>> {
+  + publish(event) : void
+}
+interface "AlertSink" as OP4 <<port>> {
+  + raise(alert) : void
+}
+
+class "PowerMonitorAdapter" as DA <<driving adapter>> {
+  + onPowerEvent(event) : void
+}
+class "SwitchgearAdapter" as DR0 <<driven adapter>> {
+  + switchTo(site, supply) : void
+}
+class "GroundStore" as DR1 <<driven adapter>> {
+  + find(id) : GroundSite
+  + save(site) : void
+}
+class "ClockAdapter" as DR2 <<driven adapter>> {
+  + now() : time
+}
+class "BrokerPublisher" as DR3 <<driven adapter>> {
+  + publish(event) : void
+}
+class "OperationsAlertClient" as DR4 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "Site switchgear and generator" as X0 <<external>>
+class "Purchased power supply" as XA <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+DR0 --> X0 : talks to
+XA --> DA : drives
+@enduml

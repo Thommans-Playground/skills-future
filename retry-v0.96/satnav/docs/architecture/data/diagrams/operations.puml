@@ -1,0 +1,38 @@
+@startuml operations-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Operations data model (draft)
+
+package "operations (owns these)" {
+  entity "ops_alert" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * source : event
+    * severity : warning
+    * raised_at : time
+    * assigned_to : person
+    acknowledged_by : person
+    * status : text
+  }
+  entity "ops_software_release" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * target : GroundEquipment
+    * version : text
+    * signature : code
+    * test_report : link
+    * prepared_by : person
+    approved_by : person
+    previous : version
+    * status : text
+  }
+  entity "ops_audit_record" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * what : text
+    * who : person
+    * when : time
+    * why : text
+  }
+}
+@enduml

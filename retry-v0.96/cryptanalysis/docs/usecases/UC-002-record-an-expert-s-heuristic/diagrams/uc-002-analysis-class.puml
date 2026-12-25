@@ -1,0 +1,31 @@
+@startuml uc-002-analysis-class
+title UC-002 Record an expert's heuristic: the words (analysis) (draft)
+
+entity "Heuristic" as HE <<draft>> <<aggregate-root>> {
+  + name : string
+  + kind : short-word | word-pattern | letter-frequency | vowel-consonant | letter-pair | affix | spelling | grammar
+}
+class "HeuristicSource" as HS <<draft>> <<value-object>> <<(V,white)>> {
+  + kind : expert session | brief
+  + reference : text
+}
+class "Suggestion" as SG <<draft>> <<value-object>> <<(V,white)>> {
+  + strength : number
+  + heuristic : Heuristic name
+}
+entity "Lexicon" as L <<draft>> <<aggregate-root>>
+class "LetterStatistics" as LS <<draft>> <<value-object>> <<(V,white)>>
+entity "Assumption" as A <<draft>> <<entity>> {
+  + suggestedBy : Heuristic name
+}
+
+HE "1" --> "1..*" HS : is recorded from
+HE "1" --> "0..*" SG : makes
+HE ..> L : looks up
+HE ..> LS : uses
+A "0..*" --> "1" HE : is suggested by
+
+note bottom of HS : RULE-008: every heuristic has a source
+note bottom of HE : RULE-011: heuristic names are unique
+note bottom of A : RULE-004: every assumption names its heuristic
+@enduml

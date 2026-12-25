@@ -1,0 +1,110 @@
+@startuml uc-012-design-class
+title UC-012 Repair ground equipment: ports and adapters (design) (draft)
+
+package "core" {
+  class "RepairEquipmentService" as S <<application>> {
+    --
+    + reportFault(equipment, fault) : void
+    + listWorkOrders() : WorkOrder[]
+    + takeOutOfService(equipment, maintainer) : void
+    + startRepair(workOrder, maintainer) : void
+    + returnToService(workOrder, testResult) : void
+    + cancelWorkOrder(workOrder, reason) : void
+  }
+  class "GroundEquipment" as D0 <<domain>> {
+    - twin : id
+    - state : State
+    --
+    + takeOut(twin) : void
+    + takeOver() : void
+    + startRepair() : void
+    + returnAsStandby(testResult) : void
+  }
+  class "WorkOrder" as D1 <<domain>> {
+    - opened : time
+    - state : State
+    --
+    + open(equipment, fault, now) : WorkOrder
+    + take(maintainer) : void
+    + close(now) : void
+    + cancel(reason) : void
+  }
+}
+
+interface "RepairEquipment" as IP <<port>> {
+  + reportFault(equipment, fault) : void
+  + listWorkOrders() : WorkOrder[]
+  + takeOutOfService(equipment, maintainer) : void
+  + startRepair(workOrder, maintainer) : void
+  + returnToService(workOrder, testResult) : void
+  + cancelWorkOrder(workOrder, reason) : void
+}
+interface "EquipmentControl" as OP0 <<port>> {
+  + moveFunction(from, to) : void
+}
+interface "GroundEquipmentRegister" as OP1 <<port>> {
+  + find(id) : GroundEquipment
+  + save(equipment) : void
+}
+interface "WorkOrders" as OP2 <<port>> {
+  + save(workOrder) : void
+  + open() : WorkOrder[]
+}
+interface "EventPublisher" as OP3 <<port>> {
+  + publish(event) : void
+}
+interface "Clock" as OP4 <<port>> {
+  + now() : time
+}
+interface "AlertSink" as OP5 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP6 <<port>> {
+  + record(entry) : void
+}
+
+class "MaintainerConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "EquipmentMonitorAdapter" as DR0 <<driven adapter>> {
+  + moveFunction(from, to) : void
+}
+class "GroundStore" as DR1 <<driven adapter>> {
+  + find(id) : GroundEquipment
+  + save(equipment) : void
+}
+class "BrokerPublisher" as DR3 <<driven adapter>> {
+  + publish(event) : void
+}
+class "ClockAdapter" as DR4 <<driven adapter>> {
+  + now() : time
+}
+class "OperationsAlertClient" as DR5 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR6 <<driven adapter>> {
+  + record(entry) : void
+}
+class "Ground equipment" as X0 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+D1 --> D0 : repairs
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR1 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+DR0 --> X0 : talks to
+@enduml

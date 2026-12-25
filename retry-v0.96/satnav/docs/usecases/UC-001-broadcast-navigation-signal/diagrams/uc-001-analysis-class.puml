@@ -1,0 +1,28 @@
+@startuml uc-001-analysis-class
+title UC-001 Broadcast the navigation signal: the words (analysis) (draft)
+
+entity "NavigationMessage" as W0 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + issueOfData : integer
+  + validFrom : time
+  + validUntil : time
+  + orbitClock : OrbitClockSolution
+  + systemTime : SystemTime
+}
+class "SystemTime" as W1 <<draft>> <<value-object>> <<(V,white)>> {
+  + epoch : time
+  + offsetToUtc : seconds
+}
+entity "Satellite" as W2 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+class "ServiceUser" as W3 <<draft>> <<external-system>> {
+}
+
+W0 "1" *-- "1" W1 : carries
+W3 "0..*" --> "0..*" W0 : receives
+@enduml

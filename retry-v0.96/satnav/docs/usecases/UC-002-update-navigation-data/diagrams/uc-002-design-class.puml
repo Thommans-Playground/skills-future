@@ -1,0 +1,141 @@
+@startuml uc-002-design-class
+title UC-002 Update the navigation data on the satellites: ports and adapters (design) (draft)
+
+package "core" {
+  class "UpdateNavigationDataService" as S <<application>> {
+    --
+    + startUploadCycle(cycleTime) : Cycle
+    + computeSolutions(cycle) : void
+    + buildMessages(cycle) : void
+    + checkMessage(message) : CheckResult
+    + uploadMessage(message) : void
+  }
+  class "NavigationMessage" as D0 <<domain>> {
+    - issueOfData : integer
+    - validUntil : time
+    - state : State
+    --
+    + build(solution, systemTime) : NavigationMessage
+    + check(independent) : CheckResult
+    + markUploaded() : void
+  }
+  class "OrbitClockSolution" as D1 <<domain>> {
+    - epoch : time
+    - clockBias : seconds
+    - expectedError : metres
+  }
+  class "RangingMeasurement" as D2 <<domain>> {
+    - station : id
+    - pseudorange : metres
+  }
+  class "SystemTime" as D3 <<domain>> {
+    - offsetToUtc : seconds
+    --
+    + steer(utcOffset) : SystemTime
+  }
+}
+
+interface "UpdateNavigationData" as IP <<port>> {
+  + startUploadCycle(cycleTime) : Cycle
+  + computeSolutions(cycle) : void
+  + buildMessages(cycle) : void
+  + checkMessage(message) : CheckResult
+  + uploadMessage(message) : void
+}
+interface "MeasurementFeed" as OP0 <<port>> {
+  + since(time) : RangingMeasurement[]
+}
+interface "UtcReference" as OP1 <<port>> {
+  + latestOffset() : seconds
+}
+interface "IndependentCheck" as OP2 <<port>> {
+  + predictedVsObserved(message) : residuals
+}
+interface "SatelliteStatus" as OP3 <<port>> {
+  + inService() : Satellite[]
+  + mayCommandAutomatically(satellite) : boolean
+}
+interface "Uplink" as OP4 <<port>> {
+  + send(satellite, message) : Confirmation
+}
+interface "NavigationMessages" as OP5 <<port>> {
+  + save(message) : void
+  + current(satellite) : NavigationMessage
+}
+interface "EventPublisher" as OP6 <<port>> {
+  + publish(event) : void
+}
+interface "AlertSink" as OP7 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP8 <<port>> {
+  + record(entry) : void
+}
+
+class "CycleTimer" as DA <<driving adapter>> {
+  + fire(cycleTime) : void
+}
+class "StationDataAdapter" as DR0 <<driven adapter>> {
+  + since(time) : RangingMeasurement[]
+}
+class "UtcBulletinAdapter" as DR1 <<driven adapter>> {
+  + latestOffset() : seconds
+}
+class "IntegrityDataClient" as DR2 <<driven adapter>> {
+  + predictedVsObserved(message) : residuals
+}
+class "ConstellationStatusClient" as DR3 <<driven adapter>> {
+  + inService() : Satellite[]
+  + mayCommandAutomatically(satellite) : boolean
+}
+class "UplinkStationAdapter" as DR4 <<driven adapter>> {
+  + send(satellite, message) : Confirmation
+}
+class "MessageStore" as DR5 <<driven adapter>> {
+  + save(message) : void
+  + current(satellite) : NavigationMessage
+}
+class "BrokerPublisher" as DR6 <<driven adapter>> {
+  + publish(event) : void
+}
+class "OperationsAlertClient" as DR7 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR8 <<driven adapter>> {
+  + record(entry) : void
+}
+class "Monitoring stations" as X0 <<external>>
+class "UTC time laboratory" as X1 <<external>>
+class "Uplink station" as X2 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+S ..> D2 : uses
+S ..> D3 : uses
+D0 --> D1 : carries
+D0 --> D3 : carries
+D1 --> D2 : computed from
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR3 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+S ..> OP7 : needs
+DR7 ..|> OP7 : implements
+S ..> OP8 : needs
+DR8 ..|> OP8 : implements
+DR0 --> X0 : talks to
+DR1 --> X1 : talks to
+DR4 --> X2 : talks to
+@enduml

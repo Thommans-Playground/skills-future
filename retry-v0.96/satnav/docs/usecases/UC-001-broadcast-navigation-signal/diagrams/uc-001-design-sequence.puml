@@ -1,0 +1,77 @@
+@startuml uc-001-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-001 Broadcast the navigation signal: design sequence (draft)
+
+actor "Satellite clock (time)" as A
+participant "OnBoardScheduler" as DA <<driving adapter>>
+participant "BroadcastSignal" as IP <<port>>
+participant "BroadcastSignalService" as S <<application>>
+participant "NavigationMessage" as D0 <<domain>>
+participant "NavigationMessages" as OP0 <<port>>
+participant "SignalTransmitter" as OP1 <<port>>
+participant "Clock" as OP2 <<port>>
+participant "AlertSink" as OP3 <<port>>
+participant "OnBoardMessageStore" as DR0 <<driven adapter>>
+participant "PayloadDriver" as DR1 <<driven adapter>>
+participant "OnBoardClock" as DR2 <<driven adapter>>
+participant "TelemetryAlertRelay" as DR3 <<driven adapter>>
+participant "Navigation payload (hardware)" as X0 <<external>>
+participant "Telemetry downlink" as X1 <<external>>
+
+A -> DA : 1. switch-over time arrives
+activate DA
+DA -> IP : switchMessage(satellite, issueOfData)
+IP -> S : switchMessage(satellite, issueOfData)
+activate S
+S -> OP0 : find(satellite, issueOfData)
+OP0 -> DR0 : find(satellite, issueOfData)
+activate DR0
+DR0 --> S : NavigationMessage
+deactivate DR0
+S -> D0 : 2. switchIn()
+D0 --> S : Broadcasting
+S -> OP0 : save(message)
+OP0 -> DR0 : save(message)
+activate DR0
+DR0 --> S : done
+deactivate DR0
+S -> OP2 : now()
+OP2 -> DR2 : now()
+activate DR2
+DR2 --> S : time
+deactivate DR2
+S -> D0 : 3. frame(systemTime)
+D0 --> S : Frame
+S -> OP1 : transmit(frame)
+OP1 -> DR1 : transmit(frame)
+activate DR1
+DR1 -> X0 : send frame
+X0 --> DR1 : done
+DR1 --> S : done
+deactivate DR1
+alt main scenario
+  S --> DA : done
+else 2a. upload incomplete
+  S -> OP3 : raise(uploadIncomplete)
+  OP3 -> DR3 : raise(uploadIncomplete)
+  activate DR3
+  DR3 -> X1 : raise(uploadIncomplete)
+  X1 --> DR3 : done
+  DR3 --> S : done
+  deactivate DR3
+else 3a. validity ended
+  S -> D0 : expire(now)
+  D0 --> S #pink : Expired
+  S -> OP3 : raise(messageExpired)
+  OP3 -> DR3 : raise(messageExpired)
+  activate DR3
+  DR3 -> X1 : raise(messageExpired)
+  X1 --> DR3 : done
+  DR3 --> S : done
+  deactivate DR3
+end
+S --> DA : frame sent
+deactivate S
+DA --> A : signal on air
+deactivate DA
+@enduml

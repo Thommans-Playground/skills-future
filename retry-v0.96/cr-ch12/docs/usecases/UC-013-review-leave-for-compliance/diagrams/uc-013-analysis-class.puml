@@ -1,0 +1,41 @@
+@startuml uc-013-analysis-class
+title UC-013 Review leave for compliance: the words (analysis) (draft)
+
+entity "LeaveRequest" as LR <<approved>> <<aggregate-root>> {
+  + leaveType : LeaveType
+  + period : LeavePeriod
+  + days : decimal
+  + status : text
+  + submittedAt : timestamp
+}
+entity "Employee" as EM <<draft>> <<aggregate-root>> {
+  + hrNumber : text
+  + name : text
+  + site : Site
+  + status : Active | Left
+  + roles : set
+}
+class "ManagerDecision" as MD <<approved>> <<value-object>> {
+  + outcome : approve | refuse
+  + by : EmployeeId
+  + at : timestamp
+  + comment : text
+}
+class "Override" as OV <<approved>> <<value-object>> {
+  + by : EmployeeId
+  + role : text
+  + at : timestamp
+  + reason : text
+}
+class "RuleBreach" as RB <<approved>> <<value-object>>
+class "Site" as SI <<approved>> <<value-object>>
+
+LR "0..*" --> "1" EM : is for
+LR *-- "0..1" MD : is decided by
+LR *-- "0..1" OV : is let through by
+LR "1" --> "0..*" RB : is refused by
+EM "0..*" --> "1" SI : works at
+MD "0..*" --> "1" EM : made by
+OV "0..*" --> "1" EM : made by
+note bottom of LR : kept at least seven years after its last day (NFR-014); sick leave shown as "absent" (NFR-013)
+@enduml

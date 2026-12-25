@@ -1,0 +1,115 @@
+@startuml uc-006-design-class
+title UC-006 Handle a satellite anomaly: ports and adapters (design) (draft)
+
+package "core" {
+  class "HandleAnomalyService" as S <<application>> {
+    --
+    + checkTelemetry(satellite, telemetry) : void
+    + listOpenAnomalies() : Anomaly[]
+    + setControlMode(satellite, mode, operator) : void
+    + sendRecoveryCommand(anomaly, command, operator) : void
+    + resolveAnomaly(anomaly, operator) : void
+    + declareFailed(anomaly, supervisor) : void
+  }
+  class "Anomaly" as D0 <<domain>> {
+    - limit : text
+    - reading : number
+    - state : State
+    --
+    + detect(telemetry) : Anomaly
+    + recovering() : void
+    + resolve() : void
+    + unrecoverable() : void
+  }
+  class "Satellite" as D1 <<domain>> {
+    - state : State
+    - controlMode : Mode
+    - heldBy : person
+    --
+    + markUnusable() : void
+    + takeManual(operator) : void
+    + returnToAutomatic() : void
+    + restore() : void
+    + fail() : void
+  }
+}
+
+interface "HandleAnomaly" as IP <<port>> {
+  + checkTelemetry(satellite, telemetry) : void
+  + listOpenAnomalies() : Anomaly[]
+  + setControlMode(satellite, mode, operator) : void
+  + sendRecoveryCommand(anomaly, command, operator) : void
+  + resolveAnomaly(anomaly, operator) : void
+  + declareFailed(anomaly, supervisor) : void
+}
+interface "SatelliteLink" as OP0 <<port>> {
+  + command(satellite, telecommand) : Result
+}
+interface "HealthFlag" as OP1 <<port>> {
+  + setUnusable(satellite) : void
+  + setUsable(satellite) : void
+}
+interface "Anomalies" as OP2 <<port>> {
+  + save(anomaly) : void
+  + find(id) : Anomaly
+}
+interface "Satellites" as OP3 <<port>> {
+  + find(id) : Satellite
+  + save(satellite) : void
+}
+interface "EventPublisher" as OP4 <<port>> {
+  + publish(event) : void
+}
+interface "AlertSink" as OP5 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP6 <<port>> {
+  + recordCommand(entry) : void
+}
+
+class "SatelliteConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "TelemetryCommandAdapter" as DR0 <<driven adapter>> {
+  + command(satellite, telecommand) : Result
+}
+class "HealthFlagClient" as DR1 <<driven adapter>> {
+  + setUnusable(satellite) : void
+  + setUsable(satellite) : void
+}
+class "ConstellationStore" as DR2 <<driven adapter>> {
+  + save(anomaly) : void
+  + find(id) : Anomaly
+}
+class "BrokerPublisher" as DR4 <<driven adapter>> {
+  + publish(event) : void
+}
+class "OperationsAlertClient" as DR5 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR6 <<driven adapter>> {
+  + recordCommand(entry) : void
+}
+class "Uplink station" as X0 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+D0 --> D1 : concerns
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR2 ..|> OP2 : implements
+S ..> OP3 : needs
+DR2 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+DR0 --> X0 : talks to
+@enduml

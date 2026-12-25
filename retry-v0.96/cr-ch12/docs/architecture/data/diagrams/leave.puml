@@ -1,0 +1,61 @@
+@startuml leave-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Leave data model (draft)
+
+package "leave (owns these)" {
+  entity "lv_leave_request" as R <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * employee_id : uuid <<by identity>>
+    * leave_type : text
+    * first_day : date
+    * last_day : date
+    * days : numeric
+    * status : text
+    approver_id : uuid <<by identity>>
+    rule_breaches : json <<snapshot>>
+    decision_outcome : text
+    override_reason : text
+    * submit_key : uuid <<unique with employee>>
+    * version : integer
+  }
+  entity "lv_leave_balance" as B <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * employee_id : uuid <<by identity>>
+    * leave_type : text
+    * year : integer
+    * version : integer
+  }
+  entity "lv_balance_entry" as E <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * balance_id : uuid <<FK>>
+    * kind : text
+    * days : numeric
+    * reason : text
+  }
+  entity "lv_outbox" as O <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * event : text
+    * payload : json
+    sent_at : timestamptz
+  }
+}
+
+package "staff (another context)" {
+  entity "st_employee" as EM <<draft>>
+}
+
+B ||--o{ E
+R }o..|| EM
+B }o..|| EM
+
+note bottom of EM
+  Dashed: by identity only.
+  Staff owns this table.
+end note
+@enduml

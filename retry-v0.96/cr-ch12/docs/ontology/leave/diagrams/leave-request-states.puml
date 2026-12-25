@@ -1,0 +1,24 @@
+@startuml leave-request-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title LeaveRequest lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Pending : UC-001 submit, rules accept
+[*] -down-> Approved : UC-001 submit, no approval needed
+[*] -down-> RuleRefused : UC-001 submit, rules refuse
+RuleRefused -down-> Pending : UC-005 override
+RuleRefused -down-> Approved : UC-005 override, no approval needed
+Pending -down-> Approved : UC-002 approve
+Pending -down-> Refused : UC-002 refuse
+Pending -right-> Withdrawn : UC-003 withdraw; UC-009 employee left
+Pending -left-> Pending : UC-009 manager changed
+Approved -down-> Cancelled : UC-003 cancel before first day
+
+note right of Pending #FFF4A8 : OPEN-008: may someone approve for an absent manager?
+legend right
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

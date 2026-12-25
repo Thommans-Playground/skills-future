@@ -1,0 +1,20 @@
+@startuml navigation-message-states
+!include ../../../diagrams/_style.puml
+title NavigationMessage lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Computed : UC-002 step 4 generate
+Computed -down-> Checked : UC-002 step 5 check passes
+Computed -down-> Rejected : UC-002 5a check fails
+Checked -down-> Uploaded : UC-002 step 7 upload confirmed
+Uploaded -down-> Broadcasting : UC-001 step 2 switch-over time reached
+Broadcasting -down-> Superseded : UC-001 step 2 newer message broadcast
+Broadcasting -down-> Expired : UC-001 3a validity ends
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

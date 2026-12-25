@@ -1,0 +1,18 @@
+@startuml launch-campaign-states
+!include ../../../diagrams/_style.puml
+title LaunchCampaign lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Preparing : UC-004 step 2 open
+Preparing -down-> Launched : UC-004 step 4 lift-off
+Launched -down-> Completed : UC-005 step 5 satellite declared operational
+Launched -down-> Failed : UC-004 5a satellite lost
+Preparing -down-> Aborted : UC-004 3a abort
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

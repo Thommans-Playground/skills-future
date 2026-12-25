@@ -1,0 +1,31 @@
+@startuml uc-006-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-006 Take a track section out of service (draft)
+
+actor "Dispatcher" as D
+participant "Train traffic management system" as S
+
+D -> S : 1. take S14 out of service, reason
+activate S
+alt in control, InService, reason given
+  S -> S : 2. OutOfService; SectionClosed
+  S --> D : 3. trains routed over S14
+else #FBE3D6 1a, 2a, *a
+  S -[#B34A00]-> D : refused or asked, with the reason
+  note over S : the section's state is unchanged
+end
+deactivate S
+D -> S : 4. reroute each (UC-005)
+... works end ...
+D -> S : 5. return S14 to service
+activate S
+S --> D : 6. InService
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

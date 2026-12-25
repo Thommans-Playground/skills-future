@@ -1,0 +1,18 @@
+@startuml integrity-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Integrity data model (draft)
+
+package "integrity (owns these)" {
+  entity "int_integrity_alert" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * satellite : Satellite
+    * raised_at : time
+    * observed_error : metres
+    * threshold : IntegrityThreshold
+    confirmed_by : person
+    * status : text
+  }
+}
+@enduml

@@ -1,0 +1,9 @@
+@startuml uc-008-state
+!include ../../../diagrams/_style.puml
+title UC-008 Adjust an employee's leave data: how an Employee moves (draft)
+
+state Active <<draft>>
+
+Active --> Active : UC-008 3a, set or remove the no-approval mark
+note right of Active : own record refused (AC-008-07); LeaveBalance has no states
+@enduml

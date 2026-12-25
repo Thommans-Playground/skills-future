@@ -1,0 +1,63 @@
+@startuml uc-001-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Solve a cryptogram (draft)
+
+actor "Person with a cryptogram" as P
+participant "Cryptogram solver" as S
+
+P -> S : 1. ciphertext, with any hints
+activate S
+S -> S : 2. check letters and hints; split into cipher words; hints into the key
+activate S
+deactivate S
+
+alt the ciphertext holds a letter and the hints are well formed and keep the key one to one
+  loop 6. until every letter is keyed and every word is in the Lexicon
+    S -> S : 3. ask the heuristics; make the most promising assumption not retracted on the same basis
+    activate S
+    deactivate S
+    alt a promising suggestion is left
+      opt 3a. it is a word hypothesis
+        S -> S : 3a. check the evidence elsewhere; drop it, or one assumption per new letter
+      end
+      S -> S : 4. work out consequences across the cryptogram; record conclusions
+      S -> S : 5. check for a contradiction
+      alt no contradiction
+        note over S : go on at step 6
+      else #FBE3D6 5a. a contradiction rests on an assumption
+        S -[#B34A00]-> S : retract the latest assumption it rests on, and what rests on that
+        note over S : hints and everything else stay in force
+      else #FBE3D6 5b. a contradiction rests on hints alone
+        S -[#B34A00]-> P : "No further progress can be made."
+        note over S : ends Unsolvable; hints as given
+      end
+    else #FBE3D6 3b. none left, an assumption in force
+      S -[#B34A00]-> S : retract the latest assumption and what rests on it
+    else #FBE3D6 3c. none left, no assumption in force
+      S -[#B34A00]-> P : "No further progress can be made."
+      note over S : ends Unsolvable
+    else #FBE3D6 3d. the assumption limit is reached
+      S -[#B34A00]-> P : "No further progress can be made."
+      note over S : ends Unsolvable
+    end
+  end
+  S --> P : 7. the plaintext, non-letters in place
+else #FBE3D6 2a. no letter
+  S -[#B34A00]-> P : "The cryptogram has no letters to solve."
+  note over S : ends Refused; nothing kept
+else #FBE3D6 2b. hints clash
+  S -[#B34A00]-> P : "These hints cannot both be true: C=O and C=E."
+  note over S : ends Refused; nothing kept
+else #FBE3D6 2c. a hint is malformed
+  S -[#B34A00]-> P : "A hint is written as C=O."
+  note over S : nothing solved; nothing kept
+end
+deactivate S
+
+note right of S #FFF4A8 : OPEN-001: how long a solve may take, and the assumption limit
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

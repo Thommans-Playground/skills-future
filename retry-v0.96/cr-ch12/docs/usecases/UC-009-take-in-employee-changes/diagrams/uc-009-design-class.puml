@@ -1,0 +1,114 @@
+@startuml uc-009-design-class
+title UC-009 Take in employee changes from HR: ports and adapters (design) (draft)
+
+package "core" {
+  class "ImportEmployeeChangesService" as S <<application>> {
+    + importEmployeeChanges(runDate) : RunResult
+  }
+  class "EmployeeChangedHandler" as H <<application>> {
+    + onEmployeeChanged(event) : void
+  }
+  class "Employee" as EM <<domain>> {
+    - site : Site
+    - approvingManager : EmployeeId
+    - status : Status
+    --
+    + join(number, site, manager, knownSites) : EmployeeChanged
+    + change(site, manager, knownSites) : EmployeeChanged
+    + leave(on) : EmployeeChanged
+  }
+  class "LeaveRequest" as R <<domain>> {
+    + reassign(approver) : void
+    + withdrawForLeaver() : void
+  }
+  class "LeaveBalance" as B <<domain>> {
+    + openFor(employee, leaveType, year) : LeaveBalance
+  }
+}
+interface "staff.ImportEmployeeChanges" as IP <<port>> {
+  + importEmployeeChanges(runDate) : RunResult
+}
+interface "leave.OnEmployeeChanged" as LIN <<port>> {
+  + onEmployeeChanged(event) : void
+}
+interface "staff.HrFeed" as FEED <<port>> {
+  + changesSince(run) : HrRecord[*]
+}
+interface "staff.Employees" as REP <<port>> {
+  + find(number) : Employee
+  + save(employee, event) : void
+  + keepRefused(runDate, record, reason) : void
+  + finishRun(runDate, counts) : void
+}
+interface "staff.Alerts" as AL <<port>> {
+  + alert(message) : void
+}
+interface "audit.ActivityLog" as LOG <<port>> {
+  + append(entry) : void
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + lockEmployee(employee) : void
+  + pendingFor(employee) : LeaveRequest[*]
+  + save(request, event) : void
+}
+interface "leave.LeaveBalances" as LBP <<port>> {
+  + save(balance) : void
+}
+interface "leave.Clock" as CL <<port>> {
+  + today() : date
+}
+class "NightlyScheduler" as SCH <<driving adapter>> {
+  + at0200() : void
+}
+class "OutboxDispatcher" as OD <<driving adapter>> {
+  + dispatch() : void
+}
+class "HrFeedAdapter" as HFA <<driven adapter>> {
+  + changesSince(run) : HrRecord[*]
+}
+class "DbEmployees" as DBE <<driven adapter>> {
+  + find(number) : Employee
+  + save(employee, event) : void
+  + keepRefused(runDate, record, reason) : void
+  + finishRun(runDate, counts) : void
+}
+class "AlertChannel" as ACH <<driven adapter>> {
+  + alert(message) : void
+}
+class "DbActivityLog" as DBL <<driven adapter>> {
+  + append(entry) : void
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + lockEmployee(employee) : void
+  + pendingFor(employee) : LeaveRequest[*]
+  + save(request, event) : void
+}
+class "DbLeaveBalances" as DBB <<driven adapter>> {
+  + save(balance) : void
+}
+class "SystemClock" as SC <<driven adapter>> {
+  + today() : date
+}
+S ..|> IP : implements
+H ..|> LIN : implements
+SCH ..> IP : calls
+OD ..> LIN : calls
+S ..> EM : uses
+H ..> R : uses
+H ..> B : uses
+S ..> FEED : needs
+S ..> REP : needs
+S ..> AL : needs
+S ..> LOG : needs
+H ..> LRP : needs
+H ..> LBP : needs
+H ..> CL : needs
+HFA ..|> FEED : implements
+DBE ..|> REP : implements
+ACH ..|> AL : implements
+DBL ..|> LOG : implements
+DB ..|> LRP : implements
+DBB ..|> LBP : implements
+SC ..|> CL : implements
+note bottom of HFA : legacy access not chosen: waits for an ADR (OPEN-013)
+@enduml

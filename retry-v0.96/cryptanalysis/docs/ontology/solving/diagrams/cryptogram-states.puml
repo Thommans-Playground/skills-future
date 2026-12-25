@@ -1,0 +1,21 @@
+@startuml cryptogram-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Cryptogram lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Given : UC-001 step 1
+Given -right-> Refused : UC-001 2a, 2b
+Given -down-> Solving : UC-001 step 2
+Solving -down-> Solved : UC-001 step 6
+Solving -right-> Unsolvable : UC-001 3c, 3d, 5b
+
+note right of Solved #FFF4A8 : OPEN-008: what counts as solved
+note right of Unsolvable #FFF4A8 : OPEN-002: what is reported when stuck
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

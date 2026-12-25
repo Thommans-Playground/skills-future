@@ -1,0 +1,16 @@
+@startuml uc-009-state
+!include ../../../diagrams/_style.puml
+title UC-009 Take in employee changes from HR: how an Employee and a LeaveRequest move (draft)
+
+state Active <<draft>>
+state Left <<draft>>
+state Pending <<draft>>
+state Withdrawn <<draft>>
+
+[*] --> Active : UC-009 step 3, joiner
+Active --> Active : UC-009 step 3, change of site or manager
+Active --> Left : UC-009 step 3, leaver
+Pending --> Pending : UC-009 step 4, new approving manager
+Pending --> Withdrawn : UC-009 step 4, employee left
+note right of Active : 2a leaves it unchanged (AC-009-04)
+@enduml

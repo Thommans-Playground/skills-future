@@ -1,0 +1,73 @@
+@startuml uc-015-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-015 Record a crew duty: design sequence (draft)
+
+actor "Train crew member" as ACT
+actor "Payroll clerk" as CLK
+participant "console/crew" as DC <<driving adapter>>
+participant "console/payroll" as DP <<driving adapter>>
+participant "payroll.Duty" as ID <<port>>
+participant "DutyService" as S <<application>>
+participant "CrewDuty" as CD <<domain>>
+participant "payroll.StaffStore" as OS <<port>>
+participant "tracking.Positions" as OT <<port>>
+participant "payroll.DutyStore" as OD <<port>>
+participant "operations.Log" as OL <<port>>
+participant "Clock" as OK <<port>>
+participant "tracking-client" as DTC <<driven adapter>>
+participant "store" as DS <<driven adapter>>
+
+ACT -> DC : 1. sign on, T101
+activate DC
+DC -> ID : signOn(Ana, [T101])
+ID -> S : signOn(Ana, [T101])
+activate S
+S -> OS : find(Ana)
+alt Active, train crew
+  S -> OD : openFor(Ana)
+  alt none open
+    S -> OK : now()
+    S -> OT : isTrainKnown(T101)
+    OT -> DTC : isTrainKnown(T101) [timeout 200 ms]
+    alt known
+      DTC --> S : yes
+    else #FBE3D6 2a. unknown or timeout
+      DTC --> S : no answer
+    end
+    S -> CD : signOn(Ana, [T101], at, flags)
+    S -> OD : 2. add(duty)
+    OD -> DS : add(duty)
+    S -> OL : write(sign-on)
+    S --> DC : OnDuty since 06:10
+  else #FBE3D6 1a
+    S --> DC : Refused(crew-duty.already-on-duty)
+  end
+else #FBE3D6 *a
+  S --> DC : Refused(auth.forbidden or staff-member.bad-state)
+end
+deactivate S
+ACT -> DC : 3. sign off
+DC -> ID : signOff(D-7)
+ID -> S : signOff(D-7)
+activate S
+S -> OD : find(D-7)
+S -> CD : signOff(at)
+S -> OD : 4. save(duty)
+S -> OL : write(sign-off)
+S --> DC : hours on duty
+deactivate S
+deactivate DC
+CLK -> DP : 5a. correct D-7, reason
+activate DP
+DP -> ID : correctDuty(D-7, times, trains, reason)
+ID -> S : correctDuty(D-7, times, trains, reason)
+activate S
+S -> OD : find(D-7)
+S -> CD : correct(times, trains, reason, by, at)
+S -> OD : add(correction)
+S -> OD : save(D-7 as Corrected)
+S -> OL : write(correction)
+deactivate S
+deactivate DP
+@enduml

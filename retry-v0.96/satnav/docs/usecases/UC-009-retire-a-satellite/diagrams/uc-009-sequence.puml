@@ -1,0 +1,49 @@
+@startuml uc-009-sequence
+!include ../../../diagrams/_style.puml
+title UC-009 Retire a satellite (draft)
+
+actor "Supervisor" as A
+participant "Satellite navigation system" as S
+participant "Satellite (via uplink)" as SAT
+participant "Service users" as U <<external>>
+
+A -> S : 1. retire satellite 7 from a date
+activate S
+S -> U : 2. service notice
+... until the date ...
+S -> SAT : 3. stop navigation broadcast
+activate SAT
+SAT --> S : stopped
+deactivate SAT
+S -> SAT : 4. disposal burns
+activate SAT
+SAT --> S : in disposal orbit
+deactivate SAT
+S -> SAT : 5. empty fuel and batteries; transmitter off
+activate SAT
+SAT --> S : safe
+deactivate SAT
+S --> A : 6. Retired; slot released
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 1a. not a supervisor
+  S -[#B34A00]-> A : "Your role cannot do this."
+  note over S : satellite unchanged
+else #FBE3D6 2a. failed satellite
+  S -[#B34A00]-> U : notice with immediate effect
+  note over S : disposal starts now
+else #FBE3D6 4a. no response
+  S -[#B34A00]-> A : retry; record as uncontrolled
+  note over S : slot Occupied
+else #FBE3D6 6a. still in slot
+  S -[#B34A00]-> A : slot not released
+  note over S : slot Occupied
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

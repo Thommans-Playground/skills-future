@@ -1,0 +1,25 @@
+@startuml uc-001-robustness
+title UC-001 Broadcast the navigation signal: robustness (analysis) (draft)
+
+actor "Satellite clock (time)" as A
+boundary "on-board scheduler" as B1
+control "Broadcast the navigation signal (the use case)" as C1
+entity "NavigationMessage" as E0
+boundary "SignalTransmitter" as B2
+actor "Navigation payload (hardware)" as X0
+boundary "AlertSink" as B3
+actor "Telemetry downlink" as X1
+
+A -- B1
+B1 -- C1 : switchMessage
+C1 -- E0
+C1 -- B2
+B2 -- X0
+C1 -- B3
+B3 -- X1
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml

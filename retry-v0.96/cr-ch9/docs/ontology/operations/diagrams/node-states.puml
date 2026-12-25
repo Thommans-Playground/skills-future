@@ -1,0 +1,25 @@
+@startuml node-states
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title Node lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+state Active
+state Standby
+state Failed
+state OutOfService
+
+[*] -down[dashed]-> Standby : FR-039 install
+Standby -down-> Active : UC-014 step 2 take over
+Active -down-> Failed : UC-014 step 2 fail
+Standby -down-> Failed : UC-014 1b fail
+Standby -down-> OutOfService : UC-014 4a take out of service
+OutOfService -down-> Standby : UC-014 4a return
+Failed -down-> Standby : UC-014 step 6 repaired and returned
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

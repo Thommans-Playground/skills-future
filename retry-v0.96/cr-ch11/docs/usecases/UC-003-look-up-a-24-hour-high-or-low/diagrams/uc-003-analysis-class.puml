@@ -1,0 +1,43 @@
+@startuml uc-003-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-003 Look up a 24-hour high or low: the words (analysis) (draft)
+
+entity "DailyExtremes" as DE <<draft>> <<entity>> {
+  + window : Readings of the last 24 hours
+}
+entity "RainfallTotal" as RT <<draft>> <<entity>> {
+  + window : rain of each minute of the last 24 hours
+}
+class "Extreme" as EX <<draft>> <<value-object>> <<(V,white)>> {
+  + kind : MeasurementKind
+  + which : high | low
+  + value : number
+  + at : datetime
+  + windDirection : compass point
+}
+class "MeasurementKind" as MK <<draft>> <<value-object>> <<(V,white)>> {
+  + name : text
+  + primary : boolean
+}
+class "KeypadMode" as KM <<draft>> <<value-object>> <<(V,white)>> {
+  + mode : Normal | ShowingExtreme | ...
+  + since : datetime
+}
+entity "StationSettings" as SS <<draft>> <<entity>> {
+  + units : Units
+}
+class "Units" as UN <<draft>> <<value-object>> <<(V,white)>> {
+  + system : metric | imperial
+}
+
+DE "1" *-- "8" EX : keeps
+RT "1" *-- "0..1" EX : keeps the rate high
+EX "0..*" --> "1" MK : of
+SS "1" *-- "1" UN : holds
+EX ..> UN : shown in
+
+note bottom of DE : RULE-003: exactly the previous 24 hours
+note bottom of RT : RULE-009: the highest 60-minute rain rate; high only
+note bottom of UN : RULE-007: converted only to be shown
+note right of KM #FFF4A8 : OPEN-012: keys assumed
+@enduml

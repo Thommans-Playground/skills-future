@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100vh; font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; color: #1f2328; background: #f5f6f7; }
+nav { overflow: auto; padding: 20px 12px; background: #fff; border-right: 1px solid #e1e4e8; }
+nav h1 { font-size: 18px; padding: 0 8px 8px; }
+nav h2 { font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: 1.5px; text-transform: uppercase; color: #c8102e; padding: 18px 8px 6px; }
+nav a { display: block; padding: 5px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+nav a[aria-current] { background: #1f2328; color: #fff; }
+main { overflow: auto; display: flex; flex-direction: column; }
+section { flex: 1; display: flex; flex-direction: column; }
+section[hidden] { display: none; }
+header { padding: 14px 32px; border-bottom: 1px solid #e1e4e8; background: #fff; color: #5a6170; }
+header b { color: #1f2328; margin-right: 10px; }
+header a { float: right; color: #c8102e; }
+article { padding: 24px 32px 48px; max-width: 900px; }
+article > * { margin-bottom: 12px; }
+article h3 { margin-top: 28px; }
+ul, ol { padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #c9cdd6; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f1f2f4; }
+pre.mermaid[data-processed] { text-align: center; }
+pre { background: #fff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 12px; overflow: auto; font-size: 13px; }
+iframe { flex: 1; width: 100%; border: 0; min-height: 320px; }
+@media (max-width: 640px) { body { grid-template-columns: 1fr; height: auto; } iframe { min-height: 70vh; } }
+</style>
+</head>
+<body>
+<nav>
+<h1>Product</h1>
+<h2>Thinking</h2>
+<a href="#discover">Discovery</a>
+<a href="#strategy">Strategy</a>
+<a href="#plan">Plan</a>
+</nav>
+<main>
+<section id="s-discover" hidden>
+<header><b>Discovery</b>nobody yet · 2026-12-25</header>
+<article>
+<h2>Discovery: computer-assisted train traffic management</h2>
+<p>Built from the brief alone (<a href="../notes/2026-12-25-train-traffic-brief.md">note</a>, REQ-001 to REQ-010). No one who runs trains was asked, so every pain reading is <strong>unconfirmed</strong>. No web search was approved: &quot;unique&quot; is judged from general knowledge only.</p>
+<h3>At a glance</h3>
+<table><tr><th></th><th></th></tr><tr><td>The idea</td><td>One distributed system that plans regional traffic, routes each train, knows where every train is, keeps trains apart and watches their health.</td></tr><tr><td>The pain</td><td>Dispatchers decide routes and protect trains from a partial, slow picture, and onboard faults surface only when a train stops on the line (guess).</td></tr><tr><td>What is special</td><td>Routing, tracking, collision avoidance and failure prediction share one live picture of every train, so each decision sees the others&#x27; facts (REQ-002, REQ-003, REQ-006, REQ-008).</td></tr><tr><td>Quick win</td><td>One accurate live position for every train, fused from GPS and the railway&#x27;s own detectors, shown to dispatchers (REQ-003, REQ-004).</td></tr><tr><td>Biggest potential</td><td>Plan, route and protect in one loop: a failure prediction reroutes a train to a depot before it breaks down (REQ-002, REQ-008); a guess until the predictions prove accurate.</td></tr><tr><td>Question to take forward</td><td>How might we let a dispatcher keep every train in a region safe and on plan without piecing the picture together by hand?</td></tr></table>
+<h3>The problem</h3>
+<p>Dispatchers in a region have to route trains and keep them apart, but the facts they need (where each train is, how fast, whether its equipment is healthy, what the plan says) arrive from separate sources, late and imprecise, which costs delays, wasted track capacity and safety margin (guess, from the brief&#x27;s goals in REQ-010 and the <a href="../notes/2026-12-25-train-traffic-brief.md">note</a>).</p>
+<p><strong>Opportunity:</strong> we can improve how traffic is planned, routed and protected for the railway&#x27;s dispatchers and planners by giving them one accurate, live picture of every train and the track, leading to lower operating costs and better use of track and trains, with safety improved as a by-product.</p>
+<p><strong>Why chain:</strong> routes are drawn with wide margins ← nobody knows exactly where trains are (guess) ← positions come from coarse track detection only (guess) ← the existing equipment was never joined into one picture (guess).</p>
+<p><strong>One cause behind:</strong> the pains below are faces of one cause: no shared, accurate, live picture of trains and track.</p>
+<p><strong>Who feels it most:</strong> the dispatcher controlling a busy region, who must act within seconds on trains at up to 250 mph (REQ-010).</p>
+<pre class="mermaid">flowchart LR
+  A[&quot;Plan drawn up for the period&quot;] --&gt; B[&quot;Dispatcher routes a train&quot;]
+  B --&gt; C[&quot;Positions pieced together from reports&quot;]
+  C --&gt; D[&quot;Conflict seen late, train held&quot;]
+  D --&gt; E[&quot;Onboard fault stops a train on the line&quot;]</pre>
+<h3>People</h3>
+<table><tr><th></th><th>Dispatcher</th><th>Traffic planner</th><th>Train engineer</th></tr><tr><td>Who</td><td>controls the trains in one region from a control centre (REQ-002, REQ-004)</td><td>lays out a region&#x27;s traffic for a coming period (REQ-001)</td><td>drives the train and acts on orders and alarms (REQ-007)</td></tr><tr><td>Today</td><td>routes trains and watches traffic from separate sources (guess)</td><td>plans from timetables and capacity rules (guess)</td><td>watches the cab instruments alone (guess)</td></tr><tr><td>Practical job</td><td>keep every train safe and on plan</td><td>fit the period&#x27;s services into the network&#x27;s capacity</td><td>run the train to its route and stop when told</td></tr><tr><td>Emotional job</td><td>feel in control, never surprised</td><td>feel the plan will hold</td><td>trust the orders and the train</td></tr><tr><td>Social job</td><td>be the one who kept the line running</td><td>be seen to use the network well</td><td>be seen as a safe driver</td></tr><tr><td>Pains</td><td>late, imprecise positions; conflicts seen late (guess)</td><td>plans that dispatchers cannot follow (guess)</td><td>faults found only when they bite (guess)</td></tr><tr><td>Gains</td><td>one live picture; warnings early; one command to stop a train</td><td>conflicts found before the plan is published</td><td>early warning of a fault; clear orders</td></tr><tr><td>In their words</td><td>none yet</td><td>none yet</td><td>none yet</td></tr></table>
+<h3>Who has a say</h3>
+<table><tr><th>Who</th><th>Influence</th><th>Interest</th><th>What we do</th></tr><tr><td>Railway operator (the customer)</td><td>high</td><td>high</td><td>work closely: settle the open items with them</td></tr><tr><td>National safety regulator (the standards in REQ-010)</td><td>high</td><td>low</td><td>keep satisfied: OPEN-001 names the standards</td></tr><tr><td>Neighbouring operators (REQ-005)</td><td>medium</td><td>medium</td><td>keep informed; agree the exchange (OPEN-008)</td></tr><tr><td>Dispatchers, planners, engineers, maintenance crews</td><td>low</td><td>high</td><td>keep informed; test with them</td></tr></table>
+<h3>What is good and unique</h3>
+<table><tr><th>Strength</th><th>Verdict</th><th>Evidence</th></tr><tr><td>Fused position from GPS plus the railway&#x27;s own detectors, to 10 yards (REQ-003, REQ-010)</td><td>better</td><td>REQ-003; general knowledge: track circuits alone give section-level position</td></tr><tr><td>Failure prediction against the journey ahead, not just alarms (REQ-008)</td><td>unique</td><td>REQ-008; guess</td></tr><tr><td>Automatic and manual collision avoidance on one picture (REQ-006)</td><td>ordinary</td><td>REQ-006; guess, from general knowledge: train protection systems already do this</td></tr><tr><td>Interoperation with neighbouring operators (REQ-005)</td><td>ordinary</td><td>REQ-005; guess</td></tr><tr><td>Full functional redundancy at 99.99% (REQ-010)</td><td>unproven</td><td>REQ-010, OPEN-004</td></tr></table>
+<p>&quot;Unique&quot; is a judgement from general knowledge, not market research.</p>
+<h3>Top 5 possibilities</h3>
+<table><tr><th>Idea</th><th>What it would open up</th><th>Value</th><th>Effort (guess)</th><th>Evidence</th><th>Think about</th></tr><tr><td>One live position per train, fused from GPS and own detectors, on the dispatcher&#x27;s display</td><td>every other function rests on it</td><td>high</td><td>medium</td><td>REQ-003, REQ-004</td><td>Is 10 yards reachable without new wayside equipment?</td></tr><tr><td>Plan conflict check before publishing</td><td>routes drawn from a plan that is known to fit</td><td>high</td><td>small</td><td>REQ-001</td><td>Do planners already have such a check?</td></tr><tr><td>Predictive health feeding routing</td><td>a train at risk is sent to a depot, not stranded</td><td>high</td><td>large</td><td>REQ-008, REQ-002; guess</td><td>How accurate must a prediction be before anyone acts on it?</td></tr><tr><td>Automatic protection with a dispatcher override</td><td>no collision waits on a person</td><td>high</td><td>large</td><td>REQ-006</td><td>Who has the last word: the system or the interlocking (OPEN-003)?</td></tr><tr><td>Seamless boundary handover with neighbours</td><td>a train never unknown at the border</td><td>medium</td><td>medium</td><td>REQ-005</td><td>Will neighbours adopt one exchange format (OPEN-008)?</td></tr></table>
+<h3>Top 3 issues</h3>
+<table><tr><th>Issue</th><th>What we claim, and where</th><th>Why it may not hold</th><th>Cheapest check</th></tr><tr><td>Accuracy</td><td>position to 10 yards, speed to 1.5 mph (REQ-010)</td><td>GPS is lost in tunnels and cuttings; detectors are sparse</td><td>proof of concept: one train, GPS plus odometry plus one detector, measured on a test track</td></tr><tr><td>Authority</td><td>the system avoids collisions automatically (REQ-006)</td><td>existing interlockings and onboard protection may have to stay the safety authority</td><td>ask the customer and the regulator (OPEN-001, OPEN-003)</td></tr><tr><td>Redundancy from off-the-shelf parts</td><td>99.99% with full redundancy using COTS (REQ-010)</td><td>COTS parts may not pair or fail over cleanly</td><td>proof of concept: a hot standby pair failing over under load (OPEN-004)</td></tr></table>
+<h3>What to find out</h3>
+<table><tr><th>Guess</th><th>Method</th><th>Whom to ask</th></tr><tr><td>Dispatchers lack an accurate live picture today</td><td>interviews and a day observing a control centre</td><td>dispatchers, the operator</td></tr><tr><td>The 10-yard target is reachable with GPS plus own resources</td><td>proof of concept on a test track</td><td>the operator&#x27;s signalling engineers</td></tr><tr><td>Predictions would change a dispatcher&#x27;s decision</td><td>prototype of the alert, shown to dispatchers</td><td>dispatchers, maintenance planners</td></tr></table>
+<h3>How might we</h3>
+<ol><li><strong>How might we let a dispatcher keep every train in a region safe and on plan without piecing the picture together by hand?</strong> — it names the person at the centre of both primary functions, and the cause behind the pains.</li><li>How might we make sure no train is stranded by equipment that could have been seen failing?</li><li>How might we let a planner know a period&#x27;s plan will hold before dispatchers have to follow it?</li></ol>
+<h3>Set aside</h3>
+<ul><li>A pain reading centred on maintenance cost alone: the brief puts routing and onboard monitoring first.</li><li>Passenger information and freight booking: not asked for in the brief.</li><li>The four explorer lenses and the sceptic were run here in one pass, not as separate agents: this run has no agent tool.</li></ul>
+</article>
+</section>
+<section id="s-strategy" hidden>
+<header><b>Strategy</b>draft · 2026-12-25</header>
+<article>
+<h2>Strategy</h2>
+<p>A draft built on guesses: nobody who runs trains has confirmed the pain in <a href="discover.md">discovery</a>, and there is no market page (<code>/vbench:product-market</code> was skipped: no web searches were approved), so the current way and the segments below come from the brief and general knowledge.</p>
+<h3>Vision</h3>
+<p>Every train in the network runs on a plan that fits, on a route that is safe, watched from end to end, so that the railway carries more for less without ever trading away safety.</p>
+<h3>Positioning</h3>
+<p>For railway operators who need to carry more traffic at lower cost without losing safety, the train traffic management system is a distributed traffic control system that plans, routes, tracks and protects every train from one live picture. Unlike today&#x27;s separate signalling, timetabling and maintenance tools (guess: no market page), it joins position, plan and train health so each decision sees all three.</p>
+<h3>Who first</h3>
+<table><tr><th>Segment</th><th>Why first</th><th>What they gain</th><th>What it costs them</th></tr><tr><td>The customer&#x27;s own regions, one region first (REQ-004)</td><td>the brief is one operator&#x27;s; one region is the smallest whole unit a dispatcher controls</td><td>an accurate live picture and protection in that region</td><td>running old and new side by side during the change (guess)</td></tr><tr><td>Neighbouring operators (REQ-005)</td><td>only once a region runs: they need a working boundary</td><td>trains known across the boundary</td><td>adopting the exchange (OPEN-008)</td></tr></table>
+<p><strong>Unit economics:</strong> lifetime value unknown, cost of winning one unknown: a single customer&#x27;s system, so the measure that matters is the operating cost saved (OPEN-009).</p>
+<h3>Strengths, weaknesses, opportunities, threats</h3>
+<table><tr><th></th><th>Item</th><th>What we do about it</th></tr><tr><td>Strength</td><td>one live picture shared by routing, protection and health (REQ-002, REQ-003, REQ-006, REQ-008)</td><td>build the tracking core first; everything reads it</td></tr><tr><td>Strength</td><td>failure prediction against the journey (REQ-008)</td><td>prove accuracy before routing acts on it</td></tr><tr><td>Weakness</td><td>requirements incomplete and changing; hardware changing (note)</td><td>hexagons with an adapter per device; small increments</td></tr><tr><td>Weakness</td><td>many subcontracted teams (note)</td><td>one architecture group owns the ports and the shared mechanisms</td></tr><tr><td>Opportunity</td><td>existing standards for communications, graphics, networks, sensors (note)</td><td>build adapters on them, invent nothing</td></tr><tr><td>Threat</td><td>the safety standards and the regulator&#x27;s approval (OPEN-001)</td><td>name the standards before collision avoidance is designed in detail</td></tr><tr><td>Threat</td><td>off-the-shelf parts may not give full redundancy (OPEN-004)</td><td>prove a hot standby pair early</td></tr></table>
+<h3>North Star</h3>
+<p><strong>Train-minutes run on plan, safely</strong>: minutes of train running that followed their planned route and times with no safety intervention needed. It shows value received by dispatchers and the operator before cost savings show.</p>
+<table><tr><th>Input measure</th><th>Kind</th><th>Leading or lagging</th><th>Read from</th><th>Baseline</th><th>Target</th><th>Worked out as</th><th>Why this level</th></tr><tr><td>Trains with a live position within 10 yards</td><td>breadth</td><td>leading</td><td>the tracking log</td><td>unknown</td><td>unknown</td><td>measure in the first slice</td><td>positions are what every function rests on (REQ-003)</td></tr><tr><td>Conflicts warned before a person had to see them</td><td>depth</td><td>leading</td><td>the protection log</td><td>unknown</td><td>unknown</td><td>measure in the first slice</td><td>early warning is the safety gain (REQ-006)</td></tr><tr><td>Onboard failures predicted before they stopped a train</td><td>efficiency</td><td>lagging</td><td>maintenance records against failures</td><td>unknown</td><td>unknown</td><td>needs a period of records</td><td>the prediction&#x27;s worth (REQ-008)</td></tr></table>
+<p><strong>Balancing measure:</strong> automatic interventions that turned out unnecessary, so protection is not bought with needless stops.</p>
+<h3>Objectives</h3>
+<table><tr><th>Objective</th><th>Key result</th><th>Baseline</th><th>Target</th><th>By</th></tr><tr><td>Dispatchers in the first region trust one live picture</td><td>share of trains with a position within 10 yards</td><td>unknown</td><td>unknown</td><td>unknown</td></tr><tr><td>No collision risk goes unseen in the first region</td><td>conflicts warned before the separation limit</td><td>unknown</td><td>unknown</td><td>unknown</td></tr></table>
+<h3>Open questions</h3>
+<ul><li>OPEN-009: the baseline and target for lower operating costs</li><li>OPEN-007: how many trains and regions</li></ul>
+</article>
+</section>
+<section id="s-plan" hidden>
+<header><b>Plan</b>draft · 2026-12-25</header>
+<article>
+<h2>Plan</h2>
+<p>A draft from the requests (REQ-001 to REQ-010), before requirements exist. No one confirmed the priorities: they are proposals.</p>
+<h3>Story map</h3>
+<table><tr><th></th><th>Plan</th><th>Route</th><th>Track and watch</th><th>Protect</th><th>Look after trains</th><th>Cross the boundary</th><th>Run the system</th></tr><tr><td>First slice</td><td>a plan for one region and one period, checked for conflicts (REQ-001)</td><td>draw up and issue one train&#x27;s route from the plan (REQ-002)</td><td>fuse GPS and one own source into a live position for each train, on the dispatcher&#x27;s display (REQ-003, REQ-004)</td><td>warn of a predicted conflict and stop a train automatically; dispatcher orders a stop (REQ-006)</td><td>read onboard sensors and alarm out-of-range values (REQ-007)</td><td></td><td>see each node&#x27;s health and fail over to its standby (new)</td></tr><tr><td>Next</td><td>publish and withdraw plans (REQ-001)</td><td>change a running train&#x27;s route (REQ-002)</td><td>take a track section out of service and back (new); hand a region&#x27;s control to another dispatcher (new)</td><td>slow and hold orders, release after a stop (REQ-006)</td><td>record maintenance (REQ-009); predict failure against the journey (REQ-008)</td><td>offer and accept trains at the boundary (REQ-005)</td><td></td></tr><tr><td>Later</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+<h3>What breaks without each part</h3>
+<table><tr><th>Part</th><th>Without it, the user</th><th>First slice, later or drop</th></tr><tr><td>Live position (REQ-003)</td><td>cannot start: routing, protection and the display all need it</td><td>first slice</td></tr><tr><td>Route a train (REQ-002)</td><td>cannot start: a train has nothing to follow</td><td>first slice</td></tr><tr><td>Protection (REQ-006)</td><td>a collision risk goes unseen: unsafe to run</td><td>first slice</td></tr><tr><td>Onboard monitoring (REQ-007)</td><td>a fault surfaces only when it bites</td><td>first slice, thin</td></tr><tr><td>Regional plan (REQ-001)</td><td>routes are drawn without a plan: works, less efficiently</td><td>first slice, thin (one period, one region)</td></tr><tr><td>Failure prediction (REQ-008)</td><td>loses early warning only</td><td>later</td></tr><tr><td>Maintenance record (REQ-009)</td><td>prediction loses its starting point; history on paper</td><td>later</td></tr><tr><td>Boundary handover (REQ-005)</td><td>trains crossing the border are handled by phone</td><td>later</td></tr><tr><td>Fail over (new)</td><td>one node failure stops a function: 99.99% not met</td><td>first slice</td></tr></table>
+<h3>What comes before what</h3>
+<p>The first slices, in order: the live position comes first, since routing, protection and the display read it; then routing from a plan; then protection; then onboard monitoring. The use case pages will hold the order once written.</p>
+<h3>Priorities</h3>
+<table><tr><th>Item</th><th>ID</th><th>Must, Should, Could, Won&#x27;t</th><th>Why</th></tr><tr><td>Track every train</td><td>REQ-003</td><td>Must</td><td>every function rests on it</td></tr><tr><td>Monitor regional traffic</td><td>REQ-004</td><td>Must</td><td>the dispatcher&#x27;s view</td></tr><tr><td>Route trains</td><td>REQ-002</td><td>Must</td><td>a primary function</td></tr><tr><td>Help avoid collisions</td><td>REQ-006</td><td>Must</td><td>safety</td></tr><tr><td>Monitor onboard systems</td><td>REQ-007</td><td>Must</td><td>a primary function</td></tr><tr><td>Qualities</td><td>REQ-010</td><td>Must</td><td>the brief&#x27;s hard limits</td></tr><tr><td>Keep the system running through a failure</td><td>new</td><td>Must</td><td>99.99% with full redundancy (REQ-010)</td></tr><tr><td>Plan regional traffic</td><td>REQ-001</td><td>Should</td><td>guides routing; routes can be drawn without it at first</td></tr><tr><td>Predict onboard failures</td><td>REQ-008</td><td>Should</td><td>needs monitoring and maintenance records first</td></tr><tr><td>Record maintenance</td><td>REQ-009</td><td>Should</td><td>feeds prediction</td></tr><tr><td>Interoperate with neighbours</td><td>REQ-005</td><td>Should</td><td>needs a working region first, and OPEN-008 settled</td></tr><tr><td>Take a track section out of service</td><td>new</td><td>Should</td><td>routes and protection must know closed track</td></tr><tr><td>Hand a region&#x27;s control to another dispatcher</td><td>new</td><td>Should</td><td>shifts change; one controller at a time</td></tr></table>
+<h3>Riskiest assumptions</h3>
+<table><tr><th>Assumption</th><th>Cheapest test, and its kind</th><th>What would change the plan</th></tr><tr><td>GPS plus the railway&#x27;s own resources give position to 10 yards and speed to 1.5 mph, at 250 mph and in tunnels (REQ-003, REQ-010)</td><td>proof of concept: one train on a test track</td><td>more own resources (transponders) in the first slice, or a new target</td></tr><tr><td>The system may stop trains itself (REQ-006, OPEN-003)</td><td>ask the customer and the regulator</td><td>protection becomes advice to the dispatcher and the existing onboard protection</td></tr><tr><td>Off-the-shelf nodes can run as hot standby pairs at 99.99% (OPEN-004)</td><td>proof of concept: fail one node of a pair under load</td><td>another redundancy scheme, or a decision record on special hardware</td></tr><tr><td>Predictions are accurate enough to act on (REQ-008)</td><td>proof of value: predictions against a period of real records</td><td>prediction stays advice and moves later</td></tr></table>
+<h3>Hypotheses</h3>
+<p>&gt; We believe fusing GPS with the railway&#x27;s own position sources for dispatchers will lead to positions they can act &gt; on. We will know we are right when 95% of positions are within 10 yards of a surveyed reference on a test run by the &gt; end of the first slice. We will check it by a proof of concept on a test track.</p>
+<table><tr><th>#</th><th>Hypothesis</th><th>Risk if wrong, and why that level</th><th>Threshold</th><th>Test</th><th>Compared with</th></tr><tr><td>1</td><td>fused position meets 10 yards and 1.5 mph</td><td>high: routing, protection and display rest on it</td><td>95% of fixes within 10 yards (the 95% is a suggestion, OPEN-006)</td><td>proof of concept</td><td>baseline only</td></tr><tr><td>2</td><td>one node of a pair can fail with no loss of positions or orders</td><td>high: 99.99% rests on it</td><td>no lost update in a failover test</td><td>proof of concept</td><td>baseline only</td></tr><tr><td>3</td><td>failure predictions are worth acting on</td><td>medium: only prediction and its rerouting fall</td><td>unknown: set with the customer</td><td>proof of value</td><td>failures in the same period without prediction</td></tr></table>
+<h3>Releases and gates</h3>
+<table><tr><th>Release</th><th>What it proves</th><th>In it</th><th>Exit criteria</th><th>If missed</th></tr><tr><td>1</td><td>one region can be tracked, routed and protected safely</td><td>the first slice row</td><td>hypotheses 1 and 2 met</td><td>stop and revisit position sources or redundancy</td></tr><tr><td>2</td><td>the whole region&#x27;s day runs on the system</td><td>the next row</td><td>release 1 exit met; dispatchers&#x27; trial in one region</td><td>another round in one region</td></tr></table>
+<p>Dates: unknown.</p>
+<p><strong>What each release needs inside:</strong></p>
+<table><tr><th>Promise to users</th><th>Engineering</th><th>Compliance and data</th><th>Support and sales</th><th>People</th></tr><tr><td>Release 1: an accurate, protected region</td><td>position fusion, redundancy pairs, the messaging between nodes</td><td>safety case to the standards (OPEN-001)</td><td>control centre training</td><td>the architecture group; device subcontractors</td></tr><tr><td>Release 2: the region&#x27;s whole day</td><td>planning, maintenance records, boundary exchange</td><td>agreement with neighbours (OPEN-008)</td><td></td><td></td></tr></table>
+<h3>Suggested changes</h3>
+<p>For <code>/vbench:requirements</code> to take in as requests:</p>
+<ul><li><strong>new:</strong> keep the system running through a failure: who sees each node&#x27;s health and fails over (from REQ-010&#x27;s redundancy, and who runs the system).</li><li><strong>new:</strong> take a track section out of service and back, so routes and protection know closed track.</li><li><strong>new:</strong> hand a region&#x27;s control from one dispatcher to another at a shift change.</li></ul>
+</article>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+// Diagrams are drawn when their page is first shown: Mermaid cannot measure a hidden one. Offline, the source stays.
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+function show() {
+  const wanted = location.hash.slice(1);
+  const current = links.find(a => a.hash === '#' + wanted) || links[0];
+  if (!current) return;
+  for (const a of links) {
+    a.toggleAttribute('aria-current', a === current);
+    const section = document.getElementById('s-' + a.hash.slice(1));
+    section.hidden = a !== current;
+    const frame = section.querySelector('iframe');
+    if (frame && a === current && !frame.src) frame.src = frame.dataset.src;
+    if (window.mermaid && a === current) mermaid.run({ nodes: section.querySelectorAll('pre.mermaid') }).catch(() => {});
+  }
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

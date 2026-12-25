@@ -1,0 +1,21 @@
+@startuml uc-010-robustness
+title UC-010 Keep a ground site powered: robustness (analysis) (draft)
+
+actor "Power monitor" as A
+boundary "power monitor" as B1
+control "Keep a ground site powered (the use case)" as C1
+entity "GroundSite" as E0
+boundary "PowerControl" as B2
+actor "Site switchgear and generator" as X0
+
+A -- B1
+B1 -- C1 : reportPowerLoss
+C1 -- E0
+C1 -- B2
+B2 -- X0
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml

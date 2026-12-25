@@ -1,0 +1,11 @@
+@startuml uc-006-state
+!include ../../../diagrams/_style.puml
+title UC-006 Handle a satellite anomaly: how Anomaly moves (draft)
+
+[*] --> Detected : UC-006 step 2
+Detected --> Recovering : UC-006 step 5
+Recovering --> Resolved : UC-006 step 7
+Recovering --> Unrecoverable : UC-006 6a
+Detected --> Unrecoverable : UC-006 6a
+note right of Recovering : 6b: only a supervisor may declare failed (AC-006-08)
+@enduml

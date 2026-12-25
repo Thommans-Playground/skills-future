@@ -1,0 +1,19 @@
+@startuml software-release-states
+!include ../../../diagrams/_style.puml
+title SoftwareRelease lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> Received : UC-013 step 1 receive
+Received -down-> Verified : UC-013 step 2 verify
+Received -down-> Rejected : UC-013 2a verify fails
+Verified -down-> Approved : UC-013 step 4 approve
+Approved -down-> Installed : UC-013 step 5 install
+Installed -down-> RolledBack : UC-013 6a post-installation check fails
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

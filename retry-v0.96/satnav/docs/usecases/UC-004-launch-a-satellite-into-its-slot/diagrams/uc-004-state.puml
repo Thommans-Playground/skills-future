@@ -1,0 +1,12 @@
+@startuml uc-004-state
+!include ../../../diagrams/_style.puml
+title UC-004 Launch a satellite into its orbital slot: how Satellite moves (draft)
+
+Stored --> InPreparation : UC-004 step 2
+InPreparation --> Launched : UC-004 step 4
+Launched --> Placing : UC-004 step 6
+Launched --> Lost : UC-004 5a
+Placing --> InCheckout : UC-004 step 8
+InPreparation --> Stored : UC-004 3a
+note right of Stored : 2a: a satellite not in storage is refused (AC-004-08)
+@enduml

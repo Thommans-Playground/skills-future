@@ -1,0 +1,19 @@
+@startuml uc-008-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-008 Clear a replaced sensor's calibration: how the Sensor and the KeypadMode move (draft)
+
+state "Normal" as Normal <<draft>>
+state "Calibrating" as Calibrating <<draft>>
+state "Working" as Working <<draft>>
+state "Failed" as Failed <<draft>>
+state "Unchecked" as Unchecked <<draft>>
+
+Normal --> Calibrating : steps 1-3
+Calibrating --> Normal : step 5 ENTER, cleared
+Calibrating --> Normal : 4a CANCEL or 30 s
+Working --> Unchecked : step 5 Calibration cleared
+Failed --> Unchecked : step 5 Calibration cleared
+
+note right of Unchecked : the next sample (UC-001) moves it on
+@enduml

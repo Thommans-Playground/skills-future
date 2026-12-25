@@ -1,0 +1,30 @@
+@startuml uc-007-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-007 Start up the station: the words (analysis) (draft)
+
+entity "Sensor" as SE <<draft>> <<entity>> {
+  + kind : MeasurementKind
+  + state : Unchecked | Working | Failed
+}
+class "Calibration" as CA <<draft>> <<value-object>> <<(V,white)>> {
+  + offset : number
+}
+entity "DailyExtremes" as DE <<draft>> <<entity>> {
+  + window : Readings of the last 24 hours
+}
+entity "RainfallTotal" as RT <<draft>> <<entity>> {
+  + window : rain of each minute of the last 24 hours
+}
+entity "StationSettings" as SS <<draft>> <<entity>> {
+  + units : Units
+}
+class "KeypadMode" as KM <<draft>> <<value-object>> <<(V,white)>> {
+  + mode : Normal | ...
+}
+
+SE "1" *-- "0..1" CA : has
+
+note bottom of DE : RULE-003: older than 24 hours dropped
+note bottom of RT : RULE-009: rain older than 24 hours dropped
+note bottom of SE : RULE-002: no answer is Failed
+@enduml

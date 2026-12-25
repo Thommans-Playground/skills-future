@@ -1,0 +1,38 @@
+@startuml uc-003-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-003 Plan regional traffic (draft)
+
+actor "Traffic planner" as P
+participant "Train traffic management system" as S
+
+P -> S : 1. create a plan (or copy one)
+activate S
+S --> P : Draft plan
+P -> S : 2. add planned services
+S --> P : services with their claimed sections
+P -> S : 3. check the plan
+S -> S : 4. compare services that share sections
+activate S
+deactivate S
+alt no conflict
+  S --> P : Checked
+else #FBE3D6 4a. conflicts
+  S -[#B34A00]-> P : the conflicting pairs; still Draft
+end
+P -> S : 5. publish
+alt Checked, no overlapping plan
+  S --> P : 6. Published
+  S ->] : TrafficPlanPublished
+else #FBE3D6 5a or 5b
+  S -[#B34A00]-> P : refused, with the reason
+  note over S : the plan stays as it was
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

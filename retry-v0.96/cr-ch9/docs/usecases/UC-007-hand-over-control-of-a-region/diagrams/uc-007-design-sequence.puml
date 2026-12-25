@@ -1,0 +1,47 @@
+@startuml uc-007-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-007 Hand over control of a region: design sequence (draft)
+
+actor "Dispatcher" as ACT
+participant "console/dispatcher" as DC <<driving adapter>>
+participant "network.HandOverControl" as IP <<port>>
+participant "HandOverControlService" as S <<application>>
+participant "Region" as RG <<domain>>
+participant "network.RegionStore" as OS <<port>>
+participant "network.Events" as OE <<port>>
+participant "operations.Log" as OL <<port>>
+participant "store" as DS <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+participant "log-client" as DL <<driven adapter>>
+
+ACT -> DC : 1. offer North to Eli
+activate DC
+DC -> IP : offerControl(North, Eli)
+IP -> S : offerControl(North, Eli)
+activate S
+S -> OS : find(North)
+OS -> DS : find(North)
+DS --> S : Region
+S -> RG : offer(Dana, Eli)
+S -> OS : save(region)
+deactivate S
+ACT -> DC : 4. accept (as Eli)
+DC -> IP : acceptControl(North)
+IP -> S : acceptControl(North)
+activate S
+S -> OS : find(North)
+S -> RG : accept(Eli)
+alt offered to Eli
+  RG --> S : Controlled by Eli
+  S -> OS : 5. save(region)
+  S -> OE : publish(ControlHandedOver)
+  OE -> DM : publish(ControlHandedOver)
+  S -> OL : write(handed over)
+  OL -> DL : write(handed over)
+else 4a
+  RG --> S #pink : Refused(region.bad-state)
+end
+deactivate S
+deactivate DC
+@enduml

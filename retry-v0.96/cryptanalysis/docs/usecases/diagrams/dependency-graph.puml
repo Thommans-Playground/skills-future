@@ -1,0 +1,13 @@
+@startuml dependency-graph
+title Use case dependencies: the order of work
+
+rectangle "Wave 1" as W1 {
+  usecase "UC-001\nSolve a cryptogram" as UC_001
+}
+rectangle "Wave 2" as W2 {
+  usecase "UC-002\nRecord an expert's heuristic" as UC_002
+}
+
+UC_001 --> UC_002 : then
+
+@enduml

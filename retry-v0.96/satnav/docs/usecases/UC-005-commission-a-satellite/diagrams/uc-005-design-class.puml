@@ -1,0 +1,112 @@
+@startuml uc-005-design-class
+title UC-005 Check out and commission a satellite: ports and adapters (design) (draft)
+
+package "core" {
+  class "CommissionSatelliteService" as S <<application>> {
+    --
+    + runCheckoutTest(satellite, test) : Result
+    + listCheckoutResults(satellite) : Result[]
+    + declareOperational(satellite, supervisor) : void
+  }
+  class "Satellite" as D0 <<domain>> {
+    - state : State
+    --
+    + recordTest(result) : void
+    + declareOperational() : void
+  }
+  class "CheckoutTest" as D1 <<domain>> {
+    - name : text
+    - result : text
+  }
+  class "OrbitalSlot" as D2 <<domain>> {
+    - state : State
+    --
+    + occupy() : void
+  }
+  class "LaunchCampaign" as D3 <<domain>> {
+    - clockStartedAt : time
+    --
+    + complete(now) : void
+  }
+}
+
+interface "CommissionSatellite" as IP <<port>> {
+  + runCheckoutTest(satellite, test) : Result
+  + listCheckoutResults(satellite) : Result[]
+  + declareOperational(satellite, supervisor) : void
+}
+interface "SatelliteLink" as OP0 <<port>> {
+  + runTest(satellite, test) : Result
+}
+interface "Satellites" as OP1 <<port>> {
+  + find(id) : Satellite
+  + save(satellite) : void
+}
+interface "OrbitalSlots" as OP2 <<port>> {
+  + save(slot) : void
+}
+interface "LaunchCampaigns" as OP3 <<port>> {
+  + save(campaign) : void
+}
+interface "EventPublisher" as OP4 <<port>> {
+  + publish(event) : void
+}
+interface "Clock" as OP5 <<port>> {
+  + now() : time
+}
+interface "AlertSink" as OP6 <<port>> {
+  + raise(alert) : void
+}
+interface "AuditTrail" as OP7 <<port>> {
+  + record(entry) : void
+}
+
+class "CheckoutConsole" as DA <<driving adapter>> {
+  + submit(request) : response
+}
+class "TelemetryCommandAdapter" as DR0 <<driven adapter>> {
+  + runTest(satellite, test) : Result
+}
+class "ConstellationStore" as DR1 <<driven adapter>> {
+  + find(id) : Satellite
+  + save(satellite) : void
+}
+class "BrokerPublisher" as DR4 <<driven adapter>> {
+  + publish(event) : void
+}
+class "ClockAdapter" as DR5 <<driven adapter>> {
+  + now() : time
+}
+class "OperationsAlertClient" as DR6 <<driven adapter>> {
+  + raise(alert) : void
+}
+class "OperationsAuditClient" as DR7 <<driven adapter>> {
+  + record(entry) : void
+}
+class "Uplink station" as X0 <<external>>
+
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> D0 : uses
+S ..> D1 : uses
+S ..> D2 : uses
+S ..> D3 : uses
+D0 --> D1 : has
+S ..> OP0 : needs
+DR0 ..|> OP0 : implements
+S ..> OP1 : needs
+DR1 ..|> OP1 : implements
+S ..> OP2 : needs
+DR1 ..|> OP2 : implements
+S ..> OP3 : needs
+DR1 ..|> OP3 : implements
+S ..> OP4 : needs
+DR4 ..|> OP4 : implements
+S ..> OP5 : needs
+DR5 ..|> OP5 : implements
+S ..> OP6 : needs
+DR6 ..|> OP6 : implements
+S ..> OP7 : needs
+DR7 ..|> OP7 : implements
+DR0 --> X0 : talks to
+@enduml

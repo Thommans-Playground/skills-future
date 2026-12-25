@@ -1,0 +1,48 @@
+@startuml uc-016-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-016 Pay staff for a pay period: the words (analysis) (draft)
+
+entity "PayRun" as W0 <<draft>> <<aggregate-root>> {
+  + payRunId : id
+  + period : PayPeriod
+  + releasedBy : payroll clerk
+  + status : state
+}
+entity "Payslip" as W1 <<draft>> <<entity>> {
+  + staffId : StaffMember id
+  + normalHours : hours
+  + overtimeHours : hours
+  + gross : money
+  + deductions : list of money
+  + adjustments : list
+  + net : money
+}
+entity "PayPeriod" as W2 <<draft>> <<value-object>> {
+  + firstDay : date
+  + lastDay : date
+}
+entity "WorkedHours" as W3 <<draft>> <<value-object>> {
+  + day : date
+  + normal : hours
+  + overtime : hours
+}
+entity "StaffMember" as W4 <<draft>> <<aggregate-root>> {
+  + staffId : id
+  + payBasis : hourly or salaried
+  + rate : money
+  + bankAccount : account
+  + deductions : list
+}
+entity "CrewDuty" as W5 <<draft>> <<aggregate-root>> {
+  + dutyId : id
+  + signedOnAt : date-time
+  + signedOffAt : date-time
+  + flags : list
+}
+W0 "1" *-- "1" W2 : covers
+W0 "1" *-- "1..*" W1 : holds
+W1 "0..*" --> "1" W4 : pays
+W1 "1" *-- "0..*" W3 : counts
+W4 "1" --> "0..*" W5 : works
+W3 ..> W5 : worked out from
+@enduml

@@ -1,0 +1,54 @@
+@startuml uc-003-analysis-class
+title UC-003 Warn users of an untrustworthy signal: the words (analysis) (draft)
+
+entity "IntegrityAlert" as W0 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + raisedAt : time
+  + observedError : metres
+  + threshold : IntegrityThreshold
+  + confirmedBy : person
+}
+class "SignalObservation" as W1 <<draft>> <<value-object>> <<(V,white)>> {
+  + station : GroundEquipment
+  + satellite : Satellite
+  + time : time
+  + observedRange : metres
+  + predictedRange : metres
+  + error : metres
+}
+class "IntegrityThreshold" as W2 <<draft>> <<value-object>> <<(V,white)>> {
+  + limit : metres
+  + timeToAlarm : seconds
+}
+entity "Satellite" as W3 <<draft>> <<aggregate-root>> {
+  + id : satellite
+  + slot : OrbitalSlot
+  + controlMode : automatic
+  + launchedAt : time
+  + designLifeEnds : date
+}
+entity "NavigationMessage" as W4 <<draft>> <<aggregate-root>> {
+  + satellite : Satellite
+  + issueOfData : integer
+  + validFrom : time
+  + validUntil : time
+  + orbitClock : OrbitClockSolution
+  + systemTime : SystemTime
+}
+entity "Alert" as W5 <<draft>> <<aggregate-root>> {
+  + source : event
+  + severity : warning
+  + raisedAt : time
+  + assignedTo : person
+  + acknowledgedBy : person
+}
+class "IntegrityAlertRaised" as W6 <<draft>> <<domain-event>> <<(V,white)>> {
+  + satellite : Satellite
+  + raisedAt : time
+  + observedError : metres
+}
+
+W0 "0..*" --> "1" W3 : is raised for
+W0 "1" ..> "1..*" W1 : is raised from
+W0 "0..*" ..> "1" W2 : is judged against
+@enduml

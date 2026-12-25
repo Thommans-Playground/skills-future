@@ -1,0 +1,56 @@
+@startuml uc-009-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-009 Order a train to slow, stop or hold: ports and adapters (design) (draft)
+
+package "core" {
+  class "OrderTrainService" as S <<application>> {
+    --
+    + submitOrder(trainId, kind, speed) : MovementOrder
+    + acknowledgeOrder(orderId) : void
+  }
+  class "MovementOrder" as MO <<domain>> {
+    --
+    + give(kind, speed, inForce) : MovementOrder
+    + acknowledge() : void
+  }
+}
+interface "protection.OrderTrain" as IP <<port>> {
+  + submitOrder(trainId, kind, speed) : MovementOrder
+  + acknowledgeOrder(orderId) : void
+}
+interface "network.Control" as ON <<port>> {
+  + isController(regionId, dispatcher) : boolean
+}
+interface "protection.OrderStore" as OO <<port>> {
+  + inForce(trainId) : list
+  + save(order) : void
+}
+interface "protection.Onboard" as OB <<port>> {
+  + sendOrder(trainId, order) : void
+}
+interface "operations.Log" as OL <<port>> {
+  + write(entry) : void
+}
+class "console/dispatcher" as DC <<driving adapter>>
+class "cab/order-ack" as DA <<driving adapter>>
+class "network-client" as DN <<driven adapter>>
+class "store" as DS <<driven adapter>>
+class "onboard-link" as DO <<driven adapter>>
+class "Onboard computer" as XO <<external>>
+class "log-client" as DL <<driven adapter>>
+
+S ..|> IP : implements
+DC ..> IP : calls
+DA ..> IP : calls
+S ..> MO : uses
+S ..> ON : needs
+DN ..|> ON : implements
+S ..> OO : needs
+DS ..|> OO : implements
+S ..> OB : needs
+DO ..|> OB : implements
+DO --> XO : talks to
+S ..> OL : needs
+DL ..|> OL : implements
+note bottom of DN : technology not chosen: Choices still open on the hexagons page
+@enduml

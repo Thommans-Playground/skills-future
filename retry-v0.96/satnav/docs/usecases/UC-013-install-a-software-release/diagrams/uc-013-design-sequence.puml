@@ -1,0 +1,109 @@
+@startuml uc-013-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-013 Install a software release: design sequence (draft)
+
+actor "Maintainer" as A
+participant "OperatorConsole" as DA <<driving adapter>>
+participant "InstallRelease" as IP <<port>>
+participant "InstallReleaseService" as S <<application>>
+participant "SoftwareRelease" as D0 <<domain>>
+participant "Delegation" as D1 <<domain>>
+participant "ReleaseVerifier" as OP0 <<port>>
+participant "Roster" as OP1 <<port>>
+participant "SoftwareTarget" as OP2 <<port>>
+participant "SoftwareReleases" as OP3 <<port>>
+participant "AuditRecords" as OP4 <<port>>
+participant "ConsoleNotifier" as OP5 <<port>>
+participant "Clock" as OP6 <<port>>
+participant "SignatureVerifier" as DR0 <<driven adapter>>
+participant "RosterAdapter" as DR1 <<driven adapter>>
+participant "Installers" as DR2 <<driven adapter>>
+participant "OperationsStore" as DR3 <<driven adapter>>
+participant "ConsoleAndPagerNotifier" as DR5 <<driven adapter>>
+participant "ClockAdapter" as DR6 <<driven adapter>>
+participant "Duty roster" as X0 <<external>>
+participant "Ground elements and satellites" as X1 <<external>>
+
+A -> DA : 4. approve release
+activate DA
+DA -> IP : receiveRelease(release, maintainer)
+IP -> S : receiveRelease(release, maintainer)
+activate S
+S -> OP3 : find(release)
+OP3 -> DR3 : find(release)
+activate DR3
+DR3 --> S : SoftwareRelease
+deactivate DR3
+S -> OP6 : now()
+OP6 -> DR6 : now()
+activate DR6
+DR6 --> S : time
+deactivate DR6
+S -> OP1 : delegationFor(person, now)
+OP1 -> DR1 : delegationFor(person, now)
+activate DR1
+DR1 -> X0 : delegationFor(person, now)
+X0 --> DR1 : done
+DR1 --> S : none
+deactivate DR1
+S -> D0 : approve(approver, delegation)
+D0 --> S : Approved
+S -> OP4 : record(approval)
+OP4 -> DR3 : record(approval)
+activate DR3
+DR3 --> S : done
+deactivate DR3
+S -> OP2 : 5. install(target, release)
+OP2 -> DR2 : 5. install(target, release)
+activate DR2
+DR2 -> X1 : install on standby
+X1 --> DR2 : done
+DR2 --> S : installed
+deactivate DR2
+S -> OP2 : switchToTwin(target)
+OP2 -> DR2 : switchToTwin(target)
+activate DR2
+DR2 -> X1 : switch
+X1 --> DR2 : done
+DR2 --> S : switched
+deactivate DR2
+S -> D0 : installed()
+D0 --> S : Installed
+S -> OP2 : 6. check(target)
+OP2 -> DR2 : 6. check(target)
+activate DR2
+DR2 -> X1 : post-installation tests
+X1 --> DR2 : done
+DR2 --> S : passed
+deactivate DR2
+S -> OP3 : save(release)
+OP3 -> DR3 : save(release)
+activate DR3
+DR3 --> S : done
+deactivate DR3
+alt main scenario
+  S --> DA : done
+else 4a or 4c or 4d. refused
+  S -> D0 : approve(approver, delegation)
+  D0 --> S #pink : refused
+else 6a. check failed
+  S -> OP2 : rollBack(target)
+  OP2 -> DR2 : rollBack(target)
+  activate DR2
+  DR2 -> X1 : roll back
+  X1 --> DR2 : done
+  DR2 --> S : previous release in service
+  deactivate DR2
+  S -> D0 : rolledBack()
+  D0 --> S #pink : RolledBack
+  S -> OP5 : notify(person, rollback)
+  OP5 -> DR5 : notify(person, rollback)
+  activate DR5
+  DR5 --> S : done
+  deactivate DR5
+end
+S --> DA : release state
+deactivate S
+DA --> A : release Installed or RolledBack
+deactivate DA
+@enduml

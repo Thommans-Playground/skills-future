@@ -1,0 +1,45 @@
+@startuml uc-002-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-002 Decide a leave request: design sequence (draft)
+
+actor "Manager" as A
+participant "DecidePage" as DA <<driving adapter>>
+participant "leave.DecideRequest" as IP <<port>>
+participant "DecideRequestService" as S <<application>>
+participant "leave.LeaveRequests" as LRP <<port>>
+participant "LeaveRequest" as R <<domain>>
+participant "ManagerDecision" as MD <<domain>>
+participant "audit.ActivityLog" as LOG <<port>>
+participant "DbLeaveRequests" as DB <<driven adapter>>
+
+A -> DA : 3. approve or refuse
+activate DA
+DA -> IP : decideLeaveRequest(requestId, outcome, comment)
+IP -> S : decideLeaveRequest(requestId, outcome, comment)
+activate S
+S -> LRP : find(requestId)
+LRP -> DB : find(requestId)
+DB --> S : LeaveRequest
+S -> R : decide(manager, outcome, comment)
+activate R
+alt Pending and manager is the approver
+  R -> MD : create(outcome, manager, now, comment)
+  R --> S : Approved or Refused
+else #pink 2a. not the approver, or own request
+  R --> S : Refused(leave-request.not-found)
+else #pink 3b. not Pending
+  R --> S : Refused(leave-request.no-longer-waiting)
+end
+deactivate R
+S -> LRP : save(request, statusChanged)
+LRP -> DB : save(request, statusChanged)
+alt #pink version changed meanwhile
+  DB --> S : stale
+  S --> DA : Refused(leave-request.no-longer-waiting)
+end
+S -> LOG : append(entry)
+S --> DA : the request
+deactivate S
+DA --> A : 5. Approved. <employee> has been told.
+deactivate DA
+@enduml

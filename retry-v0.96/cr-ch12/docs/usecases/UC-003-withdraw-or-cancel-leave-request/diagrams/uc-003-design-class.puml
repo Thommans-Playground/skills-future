@@ -1,0 +1,60 @@
+@startuml uc-003-design-class
+title UC-003 Withdraw or cancel a leave request: ports and adapters (design) (draft)
+
+package "core" {
+  class "TakeBackRequestService" as S <<application>> {
+    + withdrawLeaveRequest(requestId) : RequestView
+    + cancelLeaveRequest(requestId) : RequestView
+  }
+  class "LeaveRequest" as R <<domain>> {
+    - status : Status
+    - period : LeavePeriod
+    --
+    + withdraw(today) : Status
+    + cancel(today) : Status
+  }
+  class "AccessPolicy" as AP <<domain>> {
+    + allows(actor, action, record) : boolean
+  }
+}
+interface "leave.TakeBackRequest" as IP <<port>> {
+  + withdrawLeaveRequest(requestId) : RequestView
+  + cancelLeaveRequest(requestId) : RequestView
+}
+interface "leave.LeaveRequests" as LRP <<port>> {
+  + find(id) : LeaveRequest
+  + lockEmployee(employee) : void
+  + save(request, event) : void
+}
+interface "leave.Clock" as CL <<port>> {
+  + today() : date
+}
+interface "audit.ActivityLog" as LOG <<port>> {
+  + append(entry) : void
+}
+class "MyLeavePage" as DA <<driving adapter>> {
+  + handleTakeBack(form) : Response
+}
+class "DbLeaveRequests" as DB <<driven adapter>> {
+  + find(id) : LeaveRequest
+  + lockEmployee(employee) : void
+  + save(request, event) : void
+}
+class "SystemClock" as SC <<driven adapter>> {
+  + today() : date
+}
+class "DbActivityLog" as DBL <<driven adapter>> {
+  + append(entry) : void
+}
+S ..|> IP : implements
+DA ..> IP : calls
+S ..> R : uses
+S ..> AP : uses
+S ..> LRP : needs
+S ..> CL : needs
+S ..> LOG : needs
+DB ..|> LRP : implements
+SC ..|> CL : implements
+DBL ..|> LOG : implements
+note bottom of DB : database not chosen: waits for an ADR (OPEN-013)
+@enduml

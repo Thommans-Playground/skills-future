@@ -1,0 +1,26 @@
+@startuml satellite-states
+!include ../../../diagrams/_style.puml
+title Satellite lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+Stored -down-> InPreparation : UC-004 step 2 campaign opened
+InPreparation -down-> Launched : UC-004 step 4 lift-off
+Launched -down-> Placing : UC-004 step 6 telemetry acquired
+Launched -down-> Lost : UC-004 5a launch failed or no contact
+Placing -down-> InCheckout : UC-004 step 8 slot reached
+InCheckout -down-> Operational : UC-005 step 5 declare operational
+InCheckout -down-> Failed : UC-005 2a declare failed
+Operational -down-> Unusable : UC-006 step 2 integrity alert, anomaly, manoeuvre or retirement
+Unusable -down-> Operational : UC-006 step 8 recovered, confirmed or manoeuvre done
+Unusable -down-> Failed : UC-006 6a declare failed
+Failed -down-> Retired : UC-009 step 6 retire
+Unusable -down-> Retired : UC-009 step 6 retire
+InPreparation -down-> Stored : UC-004 3a campaign aborted
+
+legend right
+  | dashed arrow: no use case yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

@@ -1,0 +1,53 @@
+@startuml uc-011-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-011 Watch onboard units' health: the words (analysis) (draft)
+
+entity "MonitoredUnit" as W0 <<draft>> <<aggregate-root>> {
+  + unitId : id
+  + trainId : Train id
+  + kind : text
+  + safeRange : range per sensor
+  + readRate : per second
+  + status : state
+}
+class "SensorReading" as W1 <<draft>> <<value-object>> <<(V,white)>> {
+  + sensor : name
+  + value : number and unit
+  + at : date-time
+}
+class "FailurePrediction" as W2 <<draft>> <<value-object>> <<(V,white)>> {
+  + likelihood : 0 to 1
+  + byEndOf : route id
+  + at : date-time
+}
+entity "MaintenanceRecord" as W3 <<draft>> <<aggregate-root>> {
+  + recordId : id
+  + trainId : Train id
+  + unitId : unit id
+  + work : text
+  + partsReplaced : list
+  + by : crew member
+}
+entity "Train" as W4 <<draft>> <<aggregate-root>> {
+  + trainId : id
+  + consist : list of vehicles
+  + maxSpeed : mph
+  + brakingCurve : braking distance by speed
+  + regionId : Region id
+  + reporting : state
+}
+entity "TrainRoute" as W5 <<draft>> <<aggregate-root>> {
+  + routeId : id
+  + trainId : Train id
+  + serviceId : planned service id
+  + sections : list of RouteSection
+  + status : state
+  + version : number
+}
+W0 "1..*" --> "1" W4 : is fitted to
+W0 "1" *-- "0..*" W1 : has
+W0 "1" *-- "0..1" W2 : has
+W0 "1" --> "0..*" W3 : is serviced by
+W3 "0..1" --> "0..1" W3 : corrects
+W5 "0..*" --> "1" W4 : is drawn for
+@enduml

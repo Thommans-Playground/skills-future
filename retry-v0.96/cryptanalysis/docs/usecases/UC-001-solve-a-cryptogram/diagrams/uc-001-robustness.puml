@@ -1,0 +1,31 @@
+@startuml uc-001-robustness
+' Robustness analysis (reference/ooad.md).
+title UC-001 Solve a cryptogram: robustness (analysis) (draft)
+
+actor "Person with a cryptogram" as P
+boundary "Solve command" as B1
+control "Solve cryptogram" as C1
+control "Reasoner" as C2
+entity "Cryptogram" as E1
+entity "Key" as E2
+entity "Assumption" as E3
+entity "Conclusion" as E4
+boundary "English knowledge" as B2
+
+P -- B1
+B1 -- C1 : 1. solve(ciphertext, hints)
+C1 -- E1 : 2. open, check, apply hints
+E1 -- E2 : 2. hints into the key
+C1 -- B2 : 3. consider(view); 3a. check(hypothesis); 6. all words known?
+C1 -- C2 : 3-6. decide the next step
+C2 -- E1 : 3. assume; 4. conclude; 5a, 3b. retract; 6. solved or unsolvable
+E1 -- E3 : holds, retracts
+E1 -- E4 : holds, retracts
+E1 -- E2 : the key follows what is in force
+
+note bottom of B1 : driving adapter cli/solve + inbound port solving.Solve
+note bottom of C1 : application service SolveCryptogramService (core)
+note bottom of C2 : domain service Reasoner (core)
+note bottom of E1 : domain object, aggregate root (core)
+note bottom of B2 : outbound port solving.Knowledge + driven adapter knowledge/in_process
+@enduml

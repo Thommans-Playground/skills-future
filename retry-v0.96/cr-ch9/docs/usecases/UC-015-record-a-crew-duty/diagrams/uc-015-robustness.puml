@@ -1,0 +1,35 @@
+@startuml uc-015-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-015 Record a crew duty: robustness (analysis) (draft)
+
+actor "Train crew member" as A0
+actor "Payroll clerk" as A1
+boundary "Crew terminal" as B0
+boundary "Payroll console" as B1
+control "Record a crew duty (the use case)" as C1
+control "Duty watch (timer)" as C2
+entity "CrewDuty" as E0
+entity "StaffMember" as E1
+boundary "Duty store" as O0
+boundary "Staff store" as O1
+boundary "Tracking (is train known?)" as O2
+boundary "Log" as O3
+
+A0 -- B0
+A1 -- B1
+B0 -- C1 : 1. signOn, 3. signOff, 5. showDuties
+B1 -- C1 : 5. showDuties, 5a. correctDuty
+C2 -- C1 : 3a. flagOpenDuties
+C1 -- E0
+C1 -- E1
+C1 -- O0
+C1 -- O1
+C1 -- O2
+C1 -- O3
+note bottom of B0 : driving adapter console/crew + port payroll.Duty
+note bottom of C1 : application service DutyService (core)
+note bottom of O2 : outbound port tracking.Positions + tracking-client (timeout, rate limit)
+note bottom of O0 : outbound port + driven adapter
+note bottom of O1 : outbound port + driven adapter
+note bottom of O3 : outbound port operations.Log + log-client
+@enduml

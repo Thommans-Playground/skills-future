@@ -1,0 +1,51 @@
+@startuml ground-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Ground data model (draft)
+
+package "ground (owns these)" {
+  entity "gnd_ground_site" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * name : text
+    * kind : control
+    * backup_fuel_hours : hours
+    * status : text
+  }
+  entity "gnd_ground_equipment" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * site : GroundSite
+    * kind : text
+    redundant_with : GroundEquipment
+    software : release
+    * status : text
+  }
+  entity "gnd_communication_link" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * from : GroundSite
+    * to : GroundSite
+    * primary_path : own
+    * backup_path : own
+    * status : text
+  }
+  entity "gnd_control_centre" as T3 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * site : GroundSite
+    * data_in_step_until : time
+    * status : text
+  }
+  entity "gnd_work_order" as T4 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * equipment : GroundEquipment
+    * fault : text
+    * opened_at : time
+    maintainer : person
+    closed_at : time
+    * status : text
+  }
+}
+@enduml

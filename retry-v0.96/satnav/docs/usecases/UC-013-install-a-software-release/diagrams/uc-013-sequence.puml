@@ -1,0 +1,54 @@
+@startuml uc-013-sequence
+!include ../../../diagrams/_style.puml
+title UC-013 Install a software release (draft)
+
+actor "Maintainer" as A
+participant "Satellite navigation system" as S
+participant "Supervisor" as SV
+participant "Target and its twin" as T <<external>>
+
+A -> S : 1. receive release 4.2
+activate S
+S -> S : 2. verify origin and test report
+activate S
+deactivate S
+SV -> S : 3. review verified releases
+SV -> S : 4. approve
+S -> T : 5. install on standby twin; switch
+activate T
+T --> S : switched
+deactivate T
+S -> T : 6. post-installation tests
+activate T
+T --> S : passed
+deactivate T
+S --> A : 6. release Installed
+alt main scenario
+  S -> S : carries on as above
+else #FBE3D6 2a. verification fails
+  S -[#B34A00]-> A : Rejected with reason
+  note over S : nothing installed
+else #FBE3D6 4a. preparer approves
+  S -[#B34A00]-> SV : "You prepared this release; another supervisor must approve it"
+  note over S : Verified
+else #FBE3D6 4b. delegated operator
+  S -[#B34A00]-> S : approval with delegation recorded
+  note over S : Approved
+else #FBE3D6 4c. no role, no delegation
+  S -[#B34A00]-> SV : "Your role cannot do this."
+  note over S : Verified
+else #FBE3D6 4d. rejected release
+  S -[#B34A00]-> SV : "The release failed verification"
+  note over S : Rejected
+else #FBE3D6 6a. check fails
+  S -[#B34A00]-> T : roll back within 15 minutes; alert
+  note over S : RolledBack
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

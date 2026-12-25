@@ -1,0 +1,76 @@
+@startuml uc-011-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-011 Keep communication links up: design sequence (draft)
+
+actor "Link monitor" as A
+participant "LinkMonitorAdapter" as DA <<driving adapter>>
+participant "KeepLinksUp" as IP <<port>>
+participant "KeepLinksUpService" as S <<application>>
+participant "CommunicationLink" as D0 <<domain>>
+participant "LinkSwitch" as OP0 <<port>>
+participant "CommunicationLinks" as OP1 <<port>>
+participant "Clock" as OP2 <<port>>
+participant "AlertSink" as OP3 <<port>>
+participant "LinkSwitchAdapter" as DR0 <<driven adapter>>
+participant "GroundStore" as DR1 <<driven adapter>>
+participant "ClockAdapter" as DR2 <<driven adapter>>
+participant "OperationsAlertClient" as DR3 <<driven adapter>>
+participant "Communications provider" as X0 <<external>>
+
+A -> DA : 1. path fails
+activate DA
+DA -> IP : reportLinkFailure(link, path)
+IP -> S : reportLinkFailure(link, path)
+activate S
+S -> OP1 : find(link)
+OP1 -> DR1 : find(link)
+activate DR1
+DR1 --> S : CommunicationLink
+deactivate DR1
+S -> D0 : 2. pathFailed(path)
+D0 --> S : move to backup
+S -> OP0 : moveTraffic(link, backup)
+OP0 -> DR0 : moveTraffic(link, backup)
+activate DR0
+DR0 -> X0 : reroute
+X0 --> DR0 : done
+DR0 --> S : moved
+deactivate DR0
+S -> OP1 : save(link)
+OP1 -> DR1 : save(link)
+activate DR1
+DR1 --> S : done
+deactivate DR1
+S -> OP3 : raise(onBackup)
+OP3 -> DR3 : raise(onBackup)
+activate DR3
+DR3 --> S : done
+deactivate DR3
+S -> OP2 : 4. now()
+OP2 -> DR2 : 4. now()
+activate DR2
+DR2 --> S : time
+deactivate DR2
+S -> D0 : pathStable(path, since, now)
+D0 --> S : move back
+S -> OP0 : moveTraffic(link, primary)
+OP0 -> DR0 : moveTraffic(link, primary)
+activate DR0
+DR0 -> X0 : reroute
+X0 --> DR0 : done
+DR0 --> S : moved
+deactivate DR0
+alt main scenario
+  S --> DA : done
+else 2a. both paths down
+  S -> OP3 : raise(linkDown)
+  OP3 -> DR3 : raise(linkDown)
+  activate DR3
+  DR3 --> S : done
+  deactivate DR3
+end
+S --> DA : link path
+deactivate S
+DA --> A : traffic moved
+deactivate DA
+@enduml

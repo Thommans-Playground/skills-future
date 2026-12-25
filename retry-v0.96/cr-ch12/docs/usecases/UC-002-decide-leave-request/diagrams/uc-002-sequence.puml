@@ -1,0 +1,47 @@
+@startuml uc-002-sequence
+!include ../../../diagrams/_style.puml
+title UC-002 Decide a leave request (draft)
+
+actor "Manager" as A
+participant "Vacation tracking" as S
+participant "CompanyEmail" as M <<external>>
+
+A -> S : 1. open Waiting for me
+activate S
+alt nothing waiting
+  S --> A : 1a. Nothing is waiting for you.
+else
+  S --> A : waiting requests, oldest first
+end
+deactivate S
+A -> S : 2. open a request
+activate S
+alt #FBE3D6 2a. not waiting for this manager
+  S -[#B34A00]-> A : We could not find that request.
+else
+  S --> A : employee, type, days, balance after, overlaps
+end
+deactivate S
+A -> S : 3. approve, or 3a. refuse, with a comment
+activate S
+alt approve
+  S -> S : 4. record decision; Approved; log
+  S --> A : 5. Approved. <employee> has been told.
+  S ->> M : e-mail the employee (after commit)
+else 3a. refuse
+  S -> S : record decision; Refused; log
+  S --> A : Refused. <employee> has been told.
+  S ->> M : e-mail the employee with the comment
+else #FBE3D6 3b. no longer Pending
+  S -[#B34A00]-> A : This request is no longer waiting for a decision.
+  note over S : the request stays as it was
+else #FBE3D6 3c. comment over 500 characters
+  S -[#B34A00]-> A : Keep the comment to 500 characters.
+end
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

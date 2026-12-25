@@ -1,0 +1,94 @@
+@startuml uc-009-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-009 Retire a satellite: design sequence (draft)
+
+actor "Supervisor" as A
+participant "ConstellationConsole" as DA <<driving adapter>>
+participant "RetireSatellite" as IP <<port>>
+participant "RetireSatelliteService" as S <<application>>
+participant "Satellite" as D0 <<domain>>
+participant "Manoeuvre" as D1 <<domain>>
+participant "OrbitalSlot" as D2 <<domain>>
+participant "NoticePublisher" as OP0 <<port>>
+participant "SatelliteLink" as OP1 <<port>>
+participant "Satellites" as OP2 <<port>>
+participant "OrbitalSlots" as OP3 <<port>>
+participant "Manoeuvres" as OP4 <<port>>
+participant "EventPublisher" as OP5 <<port>>
+participant "AlertSink" as OP6 <<port>>
+participant "AuditTrail" as OP7 <<port>>
+participant "NoticeClient" as DR0 <<driven adapter>>
+participant "TelemetryCommandAdapter" as DR1 <<driven adapter>>
+participant "ConstellationStore" as DR2 <<driven adapter>>
+participant "BrokerPublisher" as DR5 <<driven adapter>>
+participant "OperationsAlertClient" as DR6 <<driven adapter>>
+participant "OperationsAuditClient" as DR7 <<driven adapter>>
+participant "Uplink station" as X0 <<external>>
+
+A -> DA : 1. retire satellite
+activate DA
+DA -> IP : retireSatellite(satellite, supervisor, when)
+IP -> S : retireSatellite(satellite, supervisor, when)
+activate S
+S -> OP2 : find(satellite)
+OP2 -> DR2 : find(satellite)
+activate DR2
+DR2 --> S : Satellite
+deactivate DR2
+S -> OP0 : 2. publish(notice)
+OP0 -> DR0 : 2. publish(notice)
+activate DR0
+DR0 --> S : done
+deactivate DR0
+S -> D1 : planDisposal(satellite)
+D1 --> S : Planned
+S -> OP4 : save(manoeuvre)
+OP4 -> DR2 : save(manoeuvre)
+activate DR2
+DR2 --> S : done
+deactivate DR2
+S -> OP7 : 4. record(commands)
+OP7 -> DR7 : 4. record(commands)
+activate DR7
+DR7 --> S : done
+deactivate DR7
+S -> OP1 : command(satellite, disposal)
+OP1 -> DR1 : command(satellite, disposal)
+activate DR1
+DR1 -> X0 : signed commands
+X0 --> DR1 : done
+DR1 --> S : done
+deactivate DR1
+S -> OP1 : 5. command(satellite, passivate)
+OP1 -> DR1 : 5. command(satellite, passivate)
+activate DR1
+DR1 -> X0 : signed commands
+X0 --> DR1 : done
+DR1 --> S : done
+deactivate DR1
+S -> D0 : 6. retire()
+D0 --> S : Retired
+S -> D2 : release(satellitePresent)
+D2 --> S : Vacant
+S -> OP5 : publish(statusChanged)
+OP5 -> DR5 : publish(statusChanged)
+activate DR5
+DR5 --> S : done
+deactivate DR5
+alt main scenario
+  S --> DA : done
+else 6a. still in slot
+  S -> D2 : release(satellitePresent)
+  D2 --> S #pink : refused
+else 4a. no response
+  S -> OP6 : raise(noResponse)
+  OP6 -> DR6 : raise(noResponse)
+  activate DR6
+  DR6 --> S : done
+  deactivate DR6
+end
+S --> DA : retired
+deactivate S
+DA --> A : satellite Retired
+deactivate DA
+@enduml

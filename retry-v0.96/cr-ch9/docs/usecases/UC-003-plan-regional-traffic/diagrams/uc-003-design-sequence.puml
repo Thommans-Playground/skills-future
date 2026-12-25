@@ -1,0 +1,71 @@
+@startuml uc-003-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-003 Plan regional traffic: design sequence (draft)
+
+actor "Traffic planner" as ACT
+participant "console/planner" as DC <<driving adapter>>
+participant "planning.PlanTraffic" as IP <<port>>
+participant "PlanTrafficService" as S <<application>>
+participant "TrafficPlan" as TP <<domain>>
+participant "PlannedService" as PS <<domain>>
+participant "planning.PlanStore" as OS <<port>>
+participant "network.Sections" as ON <<port>>
+participant "planning.Events" as OE <<port>>
+participant "operations.Log" as OL <<port>>
+participant "store" as DS <<driven adapter>>
+participant "network-client" as DN <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+participant "log-client" as DL <<driven adapter>>
+
+ACT -> DC : 1. create a plan
+activate DC
+DC -> IP : createPlan(North, period, copyOf)
+IP -> S : createPlan(North, period, copyOf)
+activate S
+S -> TP : copy(period)
+S -> OS : save(plan)
+OS -> DS : save(plan)
+deactivate S
+ACT -> DC : 2. add a service
+DC -> IP : addService(planId, origin, destination, stops)
+IP -> S : addService(planId, origin, destination, stops)
+activate S
+S -> ON : between(origin, destination)
+ON -> DN : between(origin, destination)
+DN --> S : sections
+S -> PS : claims(sections)
+S -> TP : add(service)
+S -> OS : save(plan)
+deactivate S
+ACT -> DC : 3. check
+DC -> IP : checkPlan(planId)
+IP -> S : checkPlan(planId)
+activate S
+S -> TP : conflicts()
+alt none
+  TP --> S : [] : Checked
+else 4a
+  TP --> S #pink : pairs : Draft
+end
+S -> OS : save(plan)
+deactivate S
+ACT -> DC : 5. publish
+DC -> IP : publishPlan(planId)
+IP -> S : publishPlan(planId)
+activate S
+S -> OS : published(North, period)
+S -> TP : publish(others)
+alt Checked, no overlap
+  TP --> S : Published
+  S -> OS : save(plan)
+  S -> OE : 6. publish(TrafficPlanPublished)
+  OE -> DM : publish(TrafficPlanPublished)
+  S -> OL : write(published)
+  OL -> DL : write(published)
+else 5a or 5b
+  TP --> S #pink : Refused(code, message)
+end
+deactivate S
+deactivate DC
+@enduml

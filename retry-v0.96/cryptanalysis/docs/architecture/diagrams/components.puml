@@ -1,0 +1,24 @@
+@startuml components
+!include ../../diagrams/_style.puml
+title Cryptogram solver components (draft)
+
+actor "Person with a cryptogram" as P
+rectangle "Cryptogram solver program" {
+  rectangle "cli/solve\n(driving adapter)" as CLI <<draft>>
+  rectangle "Solving\n(core hexagon)\nCryptogram, Reasoner" as SOL <<draft>>
+  rectangle "knowledge/in_process\n(driven adapter)" as KA <<draft>>
+  rectangle "English knowledge\n(supporting hexagon)\nHeuristic, Lexicon" as ENG <<draft>>
+  rectangle "words/file\n(driven adapter)" as WF <<draft>>
+}
+file "word list" as WL
+
+P -down-> CLI : ciphertext, hints
+CLI -down-> SOL : solving.Solve
+SOL -right-> KA : solving.Knowledge
+KA -down-> ENG : english_knowledge.Consider
+ENG -down-> WF : english_knowledge.WordSource
+WF -right-> WL : reads
+note right of CLI #FFF4A8 : OPEN-003: interface not chosen
+note right of WL #FFF4A8 : OPEN-013: which word list
+!include ../../diagrams/_legend.puml
+@enduml

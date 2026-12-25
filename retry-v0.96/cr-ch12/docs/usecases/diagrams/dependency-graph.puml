@@ -1,0 +1,39 @@
+@startuml dependency-graph
+title Use case dependencies: the order of work
+
+rectangle "Wave 1" as W1 {
+  usecase "UC-007\nMaintain the leave rules" as UC_007
+  usecase "UC-009\nTake in employee changes from HR" as UC_009
+}
+rectangle "Wave 2" as W2 {
+  usecase "UC-001\nRequest leave" as UC_001
+  usecase "UC-006\nAward personal time" as UC_006
+  usecase "UC-008\nAdjust an employee's leave data" as UC_008
+}
+rectangle "Wave 3" as W3 {
+  usecase "UC-002\nDecide a leave request" as UC_002
+  usecase "UC-003\nWithdraw or cancel a leave request" as UC_003
+  usecase "UC-004\nSee my leave" as UC_004
+  usecase "UC-005\nOverride a rule refusal" as UC_005
+  usecase "UC-010\nGive a leave summary" as UC_010
+  usecase "UC-012\nSearch the activity log" as UC_012
+  usecase "UC-013\nReview leave for compliance" as UC_013
+}
+rectangle "Wave 4" as W4 {
+  usecase "UC-011\nRemind approvers" as UC_011
+}
+
+UC_009 --> UC_001 : then
+UC_001 --> UC_002 : then
+UC_001 --> UC_003 : then
+UC_001 --> UC_004 : then
+UC_001 --> UC_005 : then
+UC_009 --> UC_006 : then
+UC_009 --> UC_008 : then
+UC_001 --> UC_010 : then
+UC_001 --> UC_011 : then
+UC_002 --> UC_011 : then
+UC_001 --> UC_012 : then
+UC_001 --> UC_013 : then
+
+@enduml

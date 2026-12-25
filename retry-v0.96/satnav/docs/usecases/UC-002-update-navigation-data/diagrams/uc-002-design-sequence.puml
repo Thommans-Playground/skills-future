@@ -1,0 +1,138 @@
+@startuml uc-002-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-002 Update the navigation data on the satellites: design sequence (draft)
+
+actor "Upload cycle timer" as A
+participant "CycleTimer" as DA <<driving adapter>>
+participant "UpdateNavigationData" as IP <<port>>
+participant "UpdateNavigationDataService" as S <<application>>
+participant "NavigationMessage" as D0 <<domain>>
+participant "OrbitClockSolution" as D1 <<domain>>
+participant "RangingMeasurement" as D2 <<domain>>
+participant "SystemTime" as D3 <<domain>>
+participant "MeasurementFeed" as OP0 <<port>>
+participant "UtcReference" as OP1 <<port>>
+participant "IndependentCheck" as OP2 <<port>>
+participant "SatelliteStatus" as OP3 <<port>>
+participant "Uplink" as OP4 <<port>>
+participant "NavigationMessages" as OP5 <<port>>
+participant "EventPublisher" as OP6 <<port>>
+participant "AlertSink" as OP7 <<port>>
+participant "AuditTrail" as OP8 <<port>>
+participant "StationDataAdapter" as DR0 <<driven adapter>>
+participant "UtcBulletinAdapter" as DR1 <<driven adapter>>
+participant "IntegrityDataClient" as DR2 <<driven adapter>>
+participant "ConstellationStatusClient" as DR3 <<driven adapter>>
+participant "UplinkStationAdapter" as DR4 <<driven adapter>>
+participant "MessageStore" as DR5 <<driven adapter>>
+participant "BrokerPublisher" as DR6 <<driven adapter>>
+participant "OperationsAlertClient" as DR7 <<driven adapter>>
+participant "OperationsAuditClient" as DR8 <<driven adapter>>
+participant "Monitoring stations" as X0 <<external>>
+participant "UTC time laboratory" as X1 <<external>>
+participant "Uplink station" as X2 <<external>>
+
+A -> DA : 1. cycle due
+activate DA
+DA -> IP : startUploadCycle(cycleTime)
+IP -> S : startUploadCycle(cycleTime)
+activate S
+S -> OP3 : inService()
+OP3 -> DR3 : inService()
+activate DR3
+DR3 --> S : satellites
+deactivate DR3
+S -> OP0 : 2. since(lastCycle)
+OP0 -> DR0 : 2. since(lastCycle)
+activate DR0
+DR0 -> X0 : fetch
+X0 --> DR0 : done
+DR0 --> S : measurements
+deactivate DR0
+S -> OP1 : 3. latestOffset()
+OP1 -> DR1 : 3. latestOffset()
+activate DR1
+DR1 -> X1 : bulletin
+X1 --> DR1 : done
+DR1 --> S : offset
+deactivate DR1
+S -> D3 : steer(utcOffset)
+D3 --> S : systemTime
+S -> D0 : 4. build(solution, systemTime)
+D0 --> S : Computed
+S -> OP2 : 5. predictedVsObserved(message)
+OP2 -> DR2 : 5. predictedVsObserved(message)
+activate DR2
+DR2 --> S : residuals
+deactivate DR2
+S -> D0 : check(independent)
+D0 --> S : Checked
+S -> OP3 : 6. mayCommandAutomatically(satellite)
+OP3 -> DR3 : 6. mayCommandAutomatically(satellite)
+activate DR3
+DR3 --> S : true
+deactivate DR3
+S -> OP4 : 7. send(satellite, message)
+OP4 -> DR4 : 7. send(satellite, message)
+activate DR4
+DR4 -> X2 : signed upload
+X2 --> DR4 : done
+DR4 --> S : confirmed
+deactivate DR4
+S -> D0 : markUploaded()
+D0 --> S : Uploaded
+S -> OP5 : save(message)
+OP5 -> DR5 : save(message)
+activate DR5
+DR5 --> S : done
+deactivate DR5
+S -> OP8 : 8. record(upload)
+OP8 -> DR8 : 8. record(upload)
+activate DR8
+DR8 --> S : done
+deactivate DR8
+alt main scenario
+  S --> DA : done
+else 5a. check fails
+  S -> D0 : check(independent)
+  D0 --> S #pink : Rejected
+  S -> OP6 : publish(messageRejected)
+  OP6 -> DR6 : publish(messageRejected)
+  activate DR6
+  DR6 --> S : done
+  deactivate DR6
+  S -> OP7 : raise(messageRejected)
+  OP7 -> DR7 : raise(messageRejected)
+  activate DR7
+  DR7 --> S : done
+  deactivate DR7
+else 6a. manual mode
+  S -> OP3 : mayCommandAutomatically(satellite)
+  OP3 -> DR3 : mayCommandAutomatically(satellite)
+  activate DR3
+  DR3 --> S : false
+  deactivate DR3
+  S -> OP7 : raise(uploadHeld)
+  OP7 -> DR7 : raise(uploadHeld)
+  activate DR7
+  DR7 --> S : done
+  deactivate DR7
+else 7a. not confirmed
+  S -> OP4 : send(satellite, message) via next station
+  OP4 -> DR4 : send(satellite, message) via next station
+  activate DR4
+  DR4 -> X2 : send(satellite, message) via next station
+  X2 --> DR4 : done
+  DR4 --> S : confirmed or failed
+  deactivate DR4
+  S -> OP7 : raise(uploadFailed)
+  OP7 -> DR7 : raise(uploadFailed)
+  activate DR7
+  DR7 --> S : done
+  deactivate DR7
+end
+S --> DA : cycle closed
+deactivate S
+DA --> A : cycle result on the console
+deactivate DA
+@enduml

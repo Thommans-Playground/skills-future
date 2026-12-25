@@ -1,0 +1,11 @@
+@startuml uc-003-state
+!include ../../../diagrams/_style.puml
+title UC-003 Warn users of an untrustworthy signal: how IntegrityAlert moves (draft)
+
+[*] --> Raised : UC-003 step 2
+Raised --> Broadcast : UC-003 step 4
+Broadcast --> AwaitingConfirmation : UC-003 step 6
+AwaitingConfirmation --> Broadcast : UC-003 6a
+AwaitingConfirmation --> Cleared : UC-003 step 8
+note right of Broadcast : 7b: a confirmation while out of threshold is refused (AC-003-08)
+@enduml

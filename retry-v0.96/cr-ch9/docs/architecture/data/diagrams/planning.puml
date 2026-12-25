@@ -1,0 +1,38 @@
+@startuml planning-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Planning data model (draft)
+
+package "planning (owns these)" {
+  entity "pln_traffic_plan" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * planId : uuid <<by identity>>
+    * regionId : uuid <<by identity>>
+    * periodStart : text
+    * periodEnd : text
+    * status : text
+  }
+  entity "pln_planned_service" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * serviceId : uuid <<by identity>>
+    * origin : text
+    * destination : text
+    * stops : text
+    * sectionsClaimed : text
+    * traffic_plan_id : uuid <<FK>>
+  }
+  entity "pln_train_route" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * routeId : uuid <<by identity>>
+    * trainId : uuid <<by identity>>
+     serviceId : uuid <<by identity>>
+    * sections : text
+    * status : text
+  }
+}
+T0 ||--o{ T1
+@enduml

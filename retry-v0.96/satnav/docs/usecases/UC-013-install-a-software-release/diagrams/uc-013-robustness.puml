@@ -1,0 +1,27 @@
+@startuml uc-013-robustness
+title UC-013 Install a software release: robustness (analysis) (draft)
+
+actor "Maintainer" as A
+boundary "operator console" as B1
+control "Install a software release (the use case)" as C1
+entity "SoftwareRelease" as E0
+entity "Delegation" as E1
+boundary "Roster" as B2
+actor "Duty roster" as X0
+boundary "SoftwareTarget" as B3
+actor "Ground elements and satellites" as X1
+
+A -- B1
+B1 -- C1 : receiveRelease
+C1 -- E0
+C1 -- E1
+C1 -- B2
+B2 -- X0
+C1 -- B3
+B3 -- X1
+
+note bottom of B1 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of E0 : domain object (core)
+note bottom of B2 : outbound port + driven adapter
+@enduml
