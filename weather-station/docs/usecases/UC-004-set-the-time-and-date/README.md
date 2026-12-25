@@ -12,7 +12,7 @@ extends:
 needs: [UC-006]
 requirement: [REQ-007]
 realises: [FR-011]
-status: draft
+status: approved
 ---
 
 # UC-004: Set the time and date
@@ -103,3 +103,4 @@ In [UC-004.feature](UC-004.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

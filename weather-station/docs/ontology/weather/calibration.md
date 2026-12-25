@@ -2,7 +2,7 @@
 name: Calibration
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "The correction applied to a sensor's raw readings, set against a known value."
 relations:
   - { verb: corrects, to: Reading, from_count: "1", to_count: "0..*" }

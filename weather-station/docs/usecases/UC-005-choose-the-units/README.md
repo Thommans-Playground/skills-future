@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-004]
 realises: [FR-012, FR-014]
-status: draft
+status: approved
 ---
 
 # UC-005: Choose the units
@@ -101,3 +101,4 @@ In [UC-005.feature](UC-005.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

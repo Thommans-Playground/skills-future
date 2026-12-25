@@ -2,7 +2,7 @@
 name: DerivedMeasures
 context: weather
 type: domain-service
-status: draft
+status: approved
 definition: "Works out wind chill, dew point and trends from readings."
 relations:
   - { verb: uses, to: Reading, from_count: "1", to_count: "1..*" }

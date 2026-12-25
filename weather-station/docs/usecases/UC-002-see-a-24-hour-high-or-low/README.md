@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-003, REQ-005]
 realises: [FR-009, FR-007, NFR-005]
-status: draft
+status: approved
 ---
 
 # UC-002: See a 24-hour high or low
@@ -102,3 +102,4 @@ In [UC-002.feature](UC-002.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

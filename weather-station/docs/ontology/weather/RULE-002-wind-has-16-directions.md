@@ -1,7 +1,7 @@
 ---
 id: RULE-002
 type: rule
-status: draft
+status: approved
 statement: "The wind direction is one of 16 compass points."
 satisfies: [FR-002]
 ---

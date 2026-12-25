@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-006]
 realises: [FR-010, FR-014]
-status: draft
+status: approved
 ---
 
 # UC-003: Calibrate a sensor
@@ -106,3 +106,4 @@ In [UC-003.feature](UC-003.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

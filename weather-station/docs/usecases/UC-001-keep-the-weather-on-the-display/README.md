@@ -12,7 +12,7 @@ extends:
 needs: [UC-006]
 requirement: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-010]
 realises: [FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-013, NFR-002, NFR-003]
-status: draft
+status: approved
 ---
 
 # UC-001: Keep the weather on the display
@@ -115,3 +115,4 @@ In [UC-001.feature](UC-001.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

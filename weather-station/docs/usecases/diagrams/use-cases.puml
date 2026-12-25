@@ -4,13 +4,13 @@ actor "Timer"
 actor "Weather watcher"
 actor "Maintainer"
 rectangle "Weather station" {
-  usecase "UC-001 Keep the weather on the display" as UC001 <<draft>>
-  usecase "UC-002 See a 24-hour high or low" as UC002 <<draft>>
-  usecase "UC-003 Calibrate a sensor" as UC003 <<draft>>
-  usecase "UC-004 Set the time and date" as UC004 <<draft>>
-  usecase "UC-005 Choose the units" as UC005 <<draft>>
-  usecase "UC-006 Start the station" as UC006 <<draft>>
-  usecase "UC-007 Reset a replaced sensor" as UC007 <<draft>>
+  usecase "UC-001 Keep the weather on the display" as UC001 <<approved>>
+  usecase "UC-002 See a 24-hour high or low" as UC002 <<approved>>
+  usecase "UC-003 Calibrate a sensor" as UC003 <<approved>>
+  usecase "UC-004 Set the time and date" as UC004 <<approved>>
+  usecase "UC-005 Choose the units" as UC005 <<approved>>
+  usecase "UC-006 Start the station" as UC006 <<approved>>
+  usecase "UC-007 Reset a replaced sensor" as UC007 <<approved>>
 }
 "Timer" --> UC001
 "Weather watcher" --> UC002

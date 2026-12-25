@@ -2,7 +2,7 @@
 name: Reading
 context: weather
 type: value-object
-status: draft
+status: approved
 definition: "One corrected value from a sensor, with when it was taken, or none when the sensor gave nothing good."
 relations:
   - { verb: is taken by, to: Sensor, from_count: "0..*", to_count: "1" }
