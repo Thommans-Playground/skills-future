@@ -1,0 +1,76 @@
+@startuml uc-001-design-class
+title UC-001 Request leave: ports and adapters (design)
+package "core" {
+  class "RequestLeaveService" as S <<application>> {
+    + preview(category, dates)
+    + submit(category, dates)
+  }
+  class "RuleCheck" as RuleCheck <<domain>> {
+    + check(request, balance, rules)
+  }
+  class "LeaveRequest" as LeaveRequest <<aggregate-root>> {
+    + submit(verdict, needsApproval)
+  }
+  class "LeaveBalance" as LeaveBalance <<aggregate-root>> {
+    + book(hours)
+  }
+}
+interface "leave.RequestLeave" as IP <<port>> {
+  + preview(category, dates)
+  + submit(category, dates)
+}
+interface "leave.Identity" as OP0 <<port>> {
+  + whoIsSignedIn()
+}
+interface "leave.Directory" as OP1 <<port>> {
+  + employee(id)
+}
+interface "leave.Rules" as OP2 <<port>> {
+  + rulesFor(category, site)
+}
+interface "leave.Balances" as OP3 <<port>> {
+  + balance(employee, category, year)
+  + save(balance)
+}
+interface "leave.Clock" as OP4 <<port>> {
+  + now()
+}
+interface "leave.Requests" as OP5 <<port>> {
+  + save(request)
+}
+interface "leave.AuditLog" as OP6 <<port>> {
+  + record(entry)
+}
+interface "leave.Notifications" as OP7 <<port>> {
+  + publish(event)
+}
+class "web" as W <<driving adapter>>
+class "sign-in" as AD0 <<driven adapter>>
+class "people module" as AD1 <<driven adapter>>
+class "store" as AD2 <<driven adapter>>
+class "clock" as AD3 <<driven adapter>>
+class "audit module" as AD4 <<driven adapter>>
+class "outbox" as AD5 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> RuleCheck : uses
+S ..> LeaveRequest : uses
+S ..> LeaveBalance : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD2 ..|> OP3 : implements
+S ..> OP4 : needs
+AD3 ..|> OP4 : implements
+S ..> OP5 : needs
+AD2 ..|> OP5 : implements
+S ..> OP6 : needs
+AD4 ..|> OP6 : implements
+S ..> OP7 : needs
+AD5 ..|> OP7 : implements
+note bottom of AD2 : technology waits for an ADR (OPEN-007)
+@enduml

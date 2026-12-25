@@ -1,0 +1,8 @@
+@startuml uc-010-analysis-class
+title UC-010: analysis
+class LeaveSummary <<value-object>>
+class LeaveBalance <<aggregate-root>>
+class LeaveRequest <<aggregate-root>>
+LeaveSummary -- "1..*" LeaveBalance : is read from
+LeaveSummary -- "0..*" LeaveRequest : is read from
+@enduml

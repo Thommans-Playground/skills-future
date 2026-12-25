@@ -1,0 +1,30 @@
+@startuml uc-010-design-sequence
+title UC-010 Give a leave summary: design sequence
+actor "Other system" as A
+participant "summary service" as W <<driving adapter>>
+participant "leave.LeaveSummaries" as IP <<port>>
+participant "LeaveSummaryService" as S <<application>>
+participant "Visibility" as Visibility <<domain>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Clock" as OP1 <<port>>
+participant "leave.Balances" as OP2 <<port>>
+participant "leave.Requests" as OP3 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "clock" as AD1 <<driven adapter>>
+participant "store" as AD2 <<driven adapter>>
+A -> W : 1, 2, 1a, 1b
+W -> IP : summary(employeeId)
+IP -> S : summary(employeeId)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : now()
+OP1 -> AD1 : now()
+S -> OP2 : balancesOf(employee, year)
+OP2 -> AD2 : balancesOf(employee, year)
+S -> OP3 : since(employee, date)
+OP3 -> AD2 : since(employee, date)
+S -> Visibility : of(viewer, request)
+S --> W : nothing changes; a LeaveSummary is returned
+deactivate S
+@enduml

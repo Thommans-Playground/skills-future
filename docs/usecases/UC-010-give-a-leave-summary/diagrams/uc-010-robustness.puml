@@ -1,0 +1,22 @@
+@startuml uc-010-robustness
+title UC-010 Give a leave summary: robustness (analysis)
+actor "Other system" as A
+boundary "Summary service" as B0
+control "Give a leave summary" as C
+boundary "Who is signed in" as P0
+boundary "The time now" as P1
+boundary "Balances kept" as P2
+boundary "Requests kept" as P3
+A -- B0
+B0 -- C : summary
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+note bottom of B0 : driving adapter summary service + inbound port leave.LeaveSummaries
+note bottom of C : application service LeaveSummaryService (core)
+note bottom of P0 : outbound port leave.Identity + driven adapter sign-in
+note bottom of P1 : outbound port leave.Clock + driven adapter clock
+note bottom of P2 : outbound port leave.Balances + driven adapter store
+note bottom of P3 : outbound port leave.Requests + driven adapter store
+@enduml

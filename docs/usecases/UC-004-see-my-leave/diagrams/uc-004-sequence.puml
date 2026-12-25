@@ -1,0 +1,12 @@
+@startuml uc-004-sequence
+title UC-004 See my leave
+actor "Employee" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The employee opens their leave.
+System --> A : 2. The system shows their balance in each category, and their requests from the start of the previous calendar year onwards, each with its status.
+alt 2a
+  System --> A #pink : They have no requests: the system shows their balances and says there are no requests yet.
+end
+@enduml

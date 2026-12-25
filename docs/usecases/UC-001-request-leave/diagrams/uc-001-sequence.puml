@@ -1,0 +1,27 @@
+@startuml uc-001-sequence
+title UC-001 Request leave
+actor "Employee" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The employee chooses a leave category and the dates.
+System --> A : 2. The system shows their balance in that category and whether the rules allow the dates, with the reason for any rule that fails.
+A -> System : 3. The employee submits the request.
+System --> A : 4. The system checks it against the category's and site's rules and the balance, and records it as Pending.
+System --> A : 5. The system e-mails the employee's immediate manager to approve it, and shows the employee that it waits for them.
+alt 2a
+  System --> A #pink : A rule fails: the system names it and the employee may change the dates or category.
+end
+alt 4a
+  System --> A #pink : A rule fails on submit: the system records the request as Refused, naming the rule, and e-mails the employee.
+end
+alt 4b
+  System --> A #pink : The employee needs no approval: the system records the request as Approved, reduces the balance and e-mails the employee.
+end
+alt 4c
+  System --> A #pink : The request starts more than 18 months ahead: the system refuses it, saying so.
+end
+alt *a
+  System --> A #pink : The mail server is down: the request is kept, and the e-mail is sent when it is back.
+end
+@enduml

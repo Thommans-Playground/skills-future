@@ -1,0 +1,27 @@
+@startuml uc-006-robustness
+title UC-006 Award personal time: robustness (analysis)
+actor "Manager" as A
+boundary "Award page" as B0
+control "Award personal time" as C
+entity "LeaveBalance" as E0
+boundary "Who is signed in" as P0
+boundary "Who works where" as P1
+boundary "The time now" as P2
+boundary "Balances kept" as P3
+boundary "The log" as P4
+A -- B0
+B0 -- C : award
+C -- E0
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+C -- P4
+note bottom of B0 : driving adapter web + inbound port leave.AwardTime
+note bottom of C : application service AwardTimeService (core)
+note bottom of P0 : outbound port leave.Identity + driven adapter sign-in
+note bottom of P1 : outbound port leave.Directory + driven adapter people module
+note bottom of P2 : outbound port leave.Clock + driven adapter clock
+note bottom of P3 : outbound port leave.Balances + driven adapter store
+note bottom of P4 : outbound port leave.AuditLog + driven adapter audit module
+@enduml

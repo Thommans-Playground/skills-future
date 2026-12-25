@@ -1,0 +1,49 @@
+@startuml uc-009-design-class
+title UC-009 Keep employees in step with HR: ports and adapters (design)
+package "core" {
+  class "SyncEmployeesService" as S <<application>> {
+    + sync(changes)
+  }
+  class "Employee" as Employee <<aggregate-root>> {
+    + applyChange(change)
+  }
+  class "LeaveRequest" as LeaveRequest <<aggregate-root>> {
+    + withdraw(by)
+  }
+}
+interface "people.Employees" as IP <<port>> {
+  + sync(changes)
+}
+interface "people.EmployeeFeed" as OP0 <<port>> {
+  + changesSince(time)
+}
+interface "leave.Requests" as OP1 <<port>> {
+  + pendingOf(employee)
+  + save(request)
+}
+interface "leave.AuditLog" as OP2 <<port>> {
+  + record(entry)
+}
+interface "leave.Notifications" as OP3 <<port>> {
+  + publish(event)
+}
+class "HR feed" as W <<driving adapter>>
+class "HR feed" as AD0 <<driven adapter>>
+class "store" as AD1 <<driven adapter>>
+class "audit module" as AD2 <<driven adapter>>
+class "outbox" as AD3 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> Employee : uses
+S ..> LeaveRequest : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD3 ..|> OP3 : implements
+note bottom of AD0 : technology waits for an ADR (OPEN-007)
+note bottom of AD1 : technology waits for an ADR (OPEN-007)
+@enduml

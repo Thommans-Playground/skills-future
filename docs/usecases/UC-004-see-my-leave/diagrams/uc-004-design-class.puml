@@ -1,0 +1,38 @@
+@startuml uc-004-design-class
+title UC-004 See my leave: ports and adapters (design)
+package "core" {
+  class "ViewLeaveService" as S <<application>> {
+    + myLeave()
+  }
+}
+interface "leave.ViewLeave" as IP <<port>> {
+  + myLeave()
+}
+interface "leave.Identity" as OP0 <<port>> {
+  + whoIsSignedIn()
+}
+interface "leave.Clock" as OP1 <<port>> {
+  + now()
+}
+interface "leave.Balances" as OP2 <<port>> {
+  + balancesOf(employee, year)
+}
+interface "leave.Requests" as OP3 <<port>> {
+  + since(employee, date)
+}
+class "web" as W <<driving adapter>>
+class "sign-in" as AD0 <<driven adapter>>
+class "clock" as AD1 <<driven adapter>>
+class "store" as AD2 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD2 ..|> OP3 : implements
+note bottom of AD2 : technology waits for an ADR (OPEN-007)
+@enduml

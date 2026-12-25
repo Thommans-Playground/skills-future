@@ -1,0 +1,23 @@
+@startuml uc-007-robustness
+title UC-007 Manage leave categories, sites and rules: robustness (analysis)
+actor "HR clerk" as A
+boundary "Rules page" as B0
+control "Manage leave categories, sites and rules" as C
+entity "LeaveCategory" as E0
+entity "Site" as E1
+boundary "Who is signed in" as P0
+boundary "Rules kept" as P1
+boundary "The log" as P2
+A -- B0
+B0 -- C : saveRule, addSite
+C -- E0
+C -- E1
+C -- P0
+C -- P1
+C -- P2
+note bottom of B0 : driving adapter web + inbound port leave.ManageRules
+note bottom of C : application service ManageRulesService (core)
+note bottom of P0 : outbound port leave.Identity + driven adapter sign-in
+note bottom of P1 : outbound port leave.Rules + driven adapter store
+note bottom of P2 : outbound port leave.AuditLog + driven adapter audit module
+@enduml

@@ -1,0 +1,32 @@
+@startuml uc-002-robustness
+title UC-002 Decide a leave request: robustness (analysis)
+actor "Manager" as A
+boundary "Team requests page" as B0
+control "Decide a leave request" as C
+entity "LeaveRequest" as E0
+entity "LeaveBalance" as E1
+boundary "Who is signed in" as P0
+boundary "Who works where" as P1
+boundary "Requests kept" as P2
+boundary "Balances kept" as P3
+boundary "The log" as P4
+boundary "E-mail events" as P5
+A -- B0
+B0 -- C : pendingForMe, decide
+C -- E0
+C -- E1
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+C -- P4
+C -- P5
+note bottom of B0 : driving adapter web + inbound port leave.DecideRequest
+note bottom of C : application service DecideRequestService (core)
+note bottom of P0 : outbound port leave.Identity + driven adapter sign-in
+note bottom of P1 : outbound port leave.Directory + driven adapter people module
+note bottom of P2 : outbound port leave.Requests + driven adapter store
+note bottom of P3 : outbound port leave.Balances + driven adapter store
+note bottom of P4 : outbound port leave.AuditLog + driven adapter audit module
+note bottom of P5 : outbound port leave.Notifications + driven adapter outbox
+@enduml

@@ -1,0 +1,50 @@
+@startuml uc-006-design-class
+title UC-006 Award personal time: ports and adapters (design)
+package "core" {
+  class "AwardTimeService" as S <<application>> {
+    + award(employeeId, hours, reason)
+  }
+  class "LeaveBalance" as LeaveBalance <<aggregate-root>> {
+    + award(by, hours, limit)
+  }
+}
+interface "leave.AwardTime" as IP <<port>> {
+  + award(employeeId, hours, reason)
+}
+interface "leave.Identity" as OP0 <<port>> {
+  + whoIsSignedIn()
+}
+interface "leave.Directory" as OP1 <<port>> {
+  + managerOf(employee)
+}
+interface "leave.Clock" as OP2 <<port>> {
+  + now()
+}
+interface "leave.Balances" as OP3 <<port>> {
+  + balance(employee, category, year)
+  + save(balance)
+}
+interface "leave.AuditLog" as OP4 <<port>> {
+  + record(entry)
+}
+class "web" as W <<driving adapter>>
+class "sign-in" as AD0 <<driven adapter>>
+class "people module" as AD1 <<driven adapter>>
+class "clock" as AD2 <<driven adapter>>
+class "store" as AD3 <<driven adapter>>
+class "audit module" as AD4 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> LeaveBalance : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD3 ..|> OP3 : implements
+S ..> OP4 : needs
+AD4 ..|> OP4 : implements
+note bottom of AD3 : technology waits for an ADR (OPEN-007)
+@enduml

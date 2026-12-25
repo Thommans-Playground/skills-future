@@ -1,0 +1,43 @@
+@startuml uc-008-design-sequence
+title UC-008 Set allowances and balances: design sequence
+actor "HR clerk" as A
+participant "web" as W <<driving adapter>>
+participant "leave.ManageBalances" as IP <<port>>
+participant "ManageBalancesService" as S <<application>>
+participant "LeaveBalance" as LeaveBalance <<aggregate-root>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Balances" as OP1 <<port>>
+participant "leave.AuditLog" as OP2 <<port>>
+participant "leave.Directory" as OP3 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "store" as AD1 <<driven adapter>>
+participant "audit module" as AD2 <<driven adapter>>
+participant "people module" as AD3 <<driven adapter>>
+A -> W : 1, 2, 3, 2b
+W -> IP : setAllowance(employeeId, category, year, hours, reason)
+IP -> S : setAllowance(employeeId, category, year, hours, reason)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : balance(employee, category, year)
+OP1 -> AD1 : balance(employee, category, year)
+S -> LeaveBalance : setAllowance(hours)
+S -> OP1 : save(balance)
+OP1 -> AD1 : save(balance)
+S -> OP2 : record(entry)
+OP2 -> AD2 : record(entry)
+S --> W : the balance's allowance is set; logged
+deactivate S
+A -> W : 2a
+W -> IP : setAwardLimit(managerId, hours)
+IP -> S : setAwardLimit(managerId, hours)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP3 : setAwardLimit(manager, hours)
+OP3 -> AD3 : setAwardLimit(manager, hours)
+S -> OP2 : record(entry)
+OP2 -> AD2 : record(entry)
+S --> W : the manager's award limit is set; logged
+deactivate S
+@enduml

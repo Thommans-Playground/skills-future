@@ -1,0 +1,59 @@
+@startuml uc-005-design-class
+title UC-005 Override a refusal: ports and adapters (design)
+package "core" {
+  class "OverrideRefusalService" as S <<application>> {
+    + override(requestId, reason)
+  }
+  class "LeaveRequest" as LeaveRequest <<aggregate-root>> {
+    + override(by, reason, needsApproval)
+  }
+  class "LeaveBalance" as LeaveBalance <<aggregate-root>> {
+    + book(hours)
+  }
+}
+interface "leave.OverrideRefusal" as IP <<port>> {
+  + override(requestId, reason)
+}
+interface "leave.Identity" as OP0 <<port>> {
+  + whoIsSignedIn()
+}
+interface "leave.Requests" as OP1 <<port>> {
+  + load(requestId)
+  + save(request)
+}
+interface "leave.Directory" as OP2 <<port>> {
+  + employee(id)
+}
+interface "leave.Balances" as OP3 <<port>> {
+  + save(balance)
+}
+interface "leave.AuditLog" as OP4 <<port>> {
+  + record(entry)
+}
+interface "leave.Notifications" as OP5 <<port>> {
+  + publish(event)
+}
+class "web" as W <<driving adapter>>
+class "sign-in" as AD0 <<driven adapter>>
+class "store" as AD1 <<driven adapter>>
+class "people module" as AD2 <<driven adapter>>
+class "audit module" as AD3 <<driven adapter>>
+class "outbox" as AD4 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> LeaveRequest : uses
+S ..> LeaveBalance : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD1 ..|> OP3 : implements
+S ..> OP4 : needs
+AD3 ..|> OP4 : implements
+S ..> OP5 : needs
+AD4 ..|> OP5 : implements
+note bottom of AD1 : technology waits for an ADR (OPEN-007)
+@enduml

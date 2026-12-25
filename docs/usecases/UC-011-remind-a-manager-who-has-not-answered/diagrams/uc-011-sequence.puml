@@ -1,0 +1,12 @@
+@startuml uc-011-sequence
+title UC-011 Remind a manager who has not answered
+actor "Timer" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The timer runs.
+System --> A : 2. The system finds pending requests that have waited longer than the set time, and e-mails each manager a reminder.
+alt 2a
+  System --> A #pink : Approved leave whose first day has passed: the system records it as Taken.
+end
+@enduml

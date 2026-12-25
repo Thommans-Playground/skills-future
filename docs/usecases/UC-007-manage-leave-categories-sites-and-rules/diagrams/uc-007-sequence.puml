@@ -1,0 +1,16 @@
+@startuml uc-007-sequence
+title UC-007 Manage leave categories, sites and rules
+actor "HR clerk" as A
+box "Leave system" #f8f8f8
+participant System
+end box
+A -> System : 1. The clerk opens a leave category or a site.
+A -> System : 2. The clerk adds or changes a rule, with its explanation.
+System --> A : 3. The system saves it; requests from now on are checked by it; the change is logged.
+alt 2a
+  System --> A #pink : A rule has no explanation: the system asks for one, since a refusal must say why.
+end
+alt 1a
+  System --> A #pink : The clerk adds a category or site: the system saves it with no rules yet.
+end
+@enduml

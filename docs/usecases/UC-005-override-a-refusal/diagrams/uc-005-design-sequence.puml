@@ -1,0 +1,42 @@
+@startuml uc-005-design-sequence
+title UC-005 Override a refusal: design sequence
+actor "HR clerk" as A
+participant "web" as W <<driving adapter>>
+participant "leave.OverrideRefusal" as IP <<port>>
+participant "OverrideRefusalService" as S <<application>>
+participant "LeaveRequest" as LeaveRequest <<aggregate-root>>
+participant "LeaveBalance" as LeaveBalance <<aggregate-root>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Requests" as OP1 <<port>>
+participant "leave.Directory" as OP2 <<port>>
+participant "leave.Balances" as OP3 <<port>>
+participant "leave.AuditLog" as OP4 <<port>>
+participant "leave.Notifications" as OP5 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "store" as AD1 <<driven adapter>>
+participant "people module" as AD2 <<driven adapter>>
+participant "audit module" as AD3 <<driven adapter>>
+participant "outbox" as AD4 <<driven adapter>>
+A -> W : 1-4, 2a, 3a, 3b
+W -> IP : override(requestId, reason)
+IP -> S : override(requestId, reason)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : load(requestId)
+OP1 -> AD1 : load(requestId)
+S -> OP2 : employee(id)
+OP2 -> AD2 : employee(id)
+S -> LeaveRequest : override(by, reason, needsApproval)
+S -> LeaveBalance : book(hours)
+S -> OP1 : save(request)
+OP1 -> AD1 : save(request)
+S -> OP3 : save(balance)
+OP3 -> AD1 : save(balance)
+S -> OP4 : record(entry)
+OP4 -> AD3 : record(entry)
+S -> OP5 : publish(event)
+OP5 -> AD4 : publish(event)
+S --> W : an Override is added to the request, which becomes Pending or Approved (balance reduced); 
+deactivate S
+@enduml

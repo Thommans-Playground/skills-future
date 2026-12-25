@@ -1,0 +1,59 @@
+@startuml uc-003-design-sequence
+title UC-003 Withdraw or cancel a request: design sequence
+actor "Employee" as A
+participant "web" as W <<driving adapter>>
+participant "leave.ManageMyRequests" as IP <<port>>
+participant "ManageMyRequestsService" as S <<application>>
+participant "LeaveRequest" as LeaveRequest <<aggregate-root>>
+participant "LeaveBalance" as LeaveBalance <<aggregate-root>>
+participant "leave.Identity" as OP0 <<port>>
+participant "leave.Requests" as OP1 <<port>>
+participant "leave.AuditLog" as OP2 <<port>>
+participant "leave.Notifications" as OP3 <<port>>
+participant "leave.Clock" as OP4 <<port>>
+participant "leave.Balances" as OP5 <<port>>
+participant "sign-in" as AD0 <<driven adapter>>
+participant "store" as AD1 <<driven adapter>>
+participant "audit module" as AD2 <<driven adapter>>
+participant "outbox" as AD3 <<driven adapter>>
+participant "clock" as AD4 <<driven adapter>>
+A -> W : 1, 2, 3
+W -> IP : withdraw(requestId)
+IP -> S : withdraw(requestId)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP1 : load(requestId)
+OP1 -> AD1 : load(requestId)
+S -> LeaveRequest : withdraw(by)
+S -> OP1 : save(request)
+OP1 -> AD1 : save(request)
+S -> OP2 : record(entry)
+OP2 -> AD2 : record(entry)
+S -> OP3 : publish(event)
+OP3 -> AD3 : publish(event)
+S --> W : the request is Withdrawn; logged; `request.cancelled` sent
+deactivate S
+A -> W : 1a, 1b
+W -> IP : cancel(requestId)
+IP -> S : cancel(requestId)
+activate S
+S -> OP0 : whoIsSignedIn()
+OP0 -> AD0 : whoIsSignedIn()
+S -> OP4 : now()
+OP4 -> AD4 : now()
+S -> OP1 : load(requestId)
+OP1 -> AD1 : load(requestId)
+S -> LeaveRequest : cancel(by, today)
+S -> LeaveBalance : release(hours)
+S -> OP1 : save(request)
+OP1 -> AD1 : save(request)
+S -> OP5 : save(balance)
+OP5 -> AD1 : save(balance)
+S -> OP2 : record(entry)
+OP2 -> AD2 : record(entry)
+S -> OP3 : publish(event)
+OP3 -> AD3 : publish(event)
+S --> W : the request is Cancelled and the balance restored; started leave: nothing changes
+deactivate S
+@enduml

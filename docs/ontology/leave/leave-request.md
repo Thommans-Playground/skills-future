@@ -28,6 +28,8 @@ What everything else is about. A refused request is kept, not deleted, so an ove
 
 ## Lifecycle
 
+### States
+
 | State | Means | Ends here? |
 |---|---|---|
 | `Pending` | passed the rules, waiting for the manager | no |
@@ -36,6 +38,8 @@ What everything else is about. A refused request is kept, not deleted, so an ove
 | `Withdrawn` | taken back by the employee before a decision | yes |
 | `Cancelled` | approved, then cancelled before it started; the balance is restored | yes |
 | `Taken` | its first day has passed | yes |
+
+### Transitions
 
 | From | Event | Who | Guard (must be true first) | To | Also happens | Source |
 |---|---|---|---|---|---|---|
