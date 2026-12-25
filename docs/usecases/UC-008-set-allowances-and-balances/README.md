@@ -12,7 +12,7 @@ extends:
 needs: [UC-009]
 requirement: [REQ-011, REQ-008]
 realises: [FR-015]
-status: draft
+status: approved
 ---
 
 # UC-008: Set allowances and balances
@@ -105,3 +105,4 @@ In [UC-008.feature](UC-008.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

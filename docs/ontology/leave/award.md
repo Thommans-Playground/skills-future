@@ -2,7 +2,7 @@
 name: Award
 context: leave
 type: entity
-status: draft
+status: approved
 definition: "Personal time a manager gives a direct report, within the limit HR set for that manager."
 relations:
   []

@@ -2,7 +2,7 @@
 name: Site
 context: leave
 type: aggregate-root
-status: draft
+status: approved
 definition: "A place employees work from, with its own leave rules, such as its public holidays."
 relations:
   - { verb: has, to: Rule, from_count: "1", to_count: "0..*", kind: composition }

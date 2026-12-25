@@ -1,7 +1,7 @@
 ---
 id: RULE-002
 type: rule
-status: draft
+status: approved
 statement: "A request may start no more than 18 months ahead."
 satisfies: [FR-007]
 ---

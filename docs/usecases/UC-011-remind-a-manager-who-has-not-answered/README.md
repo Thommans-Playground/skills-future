@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-014]
 realises: [FR-018]
-status: draft
+status: approved
 ---
 
 # UC-011: Remind a manager who has not answered
@@ -99,3 +99,4 @@ In [UC-011.feature](UC-011.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

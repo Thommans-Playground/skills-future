@@ -2,7 +2,7 @@
 name: Employee
 context: people
 type: aggregate-root
-status: draft
+status: approved
 definition: "A person who works for the company, as HR's systems describe them: their site, their immediate manager, and whether they need approval."
 relations:
   - { verb: works at, to: Site, from_count: "0..*", to_count: "1" }

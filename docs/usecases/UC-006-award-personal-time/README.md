@@ -12,7 +12,7 @@ extends:
 needs: [UC-008, UC-009]
 requirement: [REQ-008]
 realises: [FR-012]
-status: draft
+status: approved
 ---
 
 # UC-006: Award personal time
@@ -103,3 +103,4 @@ In [UC-006.feature](UC-006.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

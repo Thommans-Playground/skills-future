@@ -2,7 +2,7 @@
 name: LeaveBalance
 context: leave
 type: aggregate-root
-status: draft
+status: approved
 definition: "How much leave of one category an employee has for one year: their allowance, awards, and what is taken or booked."
 relations:
   - { verb: belongs to, to: Employee, from_count: "0..*", to_count: "1" }
