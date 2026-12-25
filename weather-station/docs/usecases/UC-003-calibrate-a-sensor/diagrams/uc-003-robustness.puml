@@ -1,0 +1,24 @@
+@startuml uc-003-robustness
+title UC-003 Calibrate a sensor: robustness (analysis)
+actor "Weather watcher" as A
+boundary "Keypad" as B0
+control "Calibrate a sensor" as C
+entity "Sensor" as E0
+boundary "Sensor devices" as P0
+boundary "The clock" as P1
+boundary "Kept data" as P2
+boundary "The display" as P3
+A -- B0
+B0 -- C : calibrate
+C -- E0
+C -- P0
+C -- P1
+C -- P2
+C -- P3
+note bottom of B0 : driving adapter keypad + inbound port weather.Calibrate
+note bottom of C : application service CalibrateService (core)
+note bottom of P0 : outbound port weather.SensorDevices + driven adapter sensor adapters
+note bottom of P1 : outbound port weather.Clock + driven adapter clock
+note bottom of P2 : outbound port weather.Store + driven adapter flash file
+note bottom of P3 : outbound port weather.Display + driven adapter LCD
+@enduml

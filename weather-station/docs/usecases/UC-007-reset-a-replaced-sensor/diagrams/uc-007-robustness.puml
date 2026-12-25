@@ -1,0 +1,18 @@
+@startuml uc-007-robustness
+title UC-007 Reset a replaced sensor: robustness (analysis)
+actor "Maintainer" as A
+boundary "Keypad" as B0
+control "Reset a replaced sensor" as C
+entity "Sensor" as E0
+boundary "Kept data" as P0
+boundary "The display" as P1
+A -- B0
+B0 -- C : clearCalibration
+C -- E0
+C -- P0
+C -- P1
+note bottom of B0 : driving adapter keypad + inbound port weather.Calibrate
+note bottom of C : application service CalibrateService (core)
+note bottom of P0 : outbound port weather.Store + driven adapter flash file
+note bottom of P1 : outbound port weather.Display + driven adapter LCD
+@enduml

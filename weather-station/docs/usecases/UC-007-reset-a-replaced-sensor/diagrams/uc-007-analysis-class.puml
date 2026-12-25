@@ -1,0 +1,6 @@
+@startuml uc-007-analysis-class
+title UC-007: analysis
+class Sensor <<aggregate-root>>
+class Calibration <<value-object>>
+Sensor *-- "0..1" Calibration : has
+@enduml

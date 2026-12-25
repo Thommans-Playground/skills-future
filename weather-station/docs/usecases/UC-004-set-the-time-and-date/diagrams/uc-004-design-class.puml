@@ -1,0 +1,37 @@
+@startuml uc-004-design-class
+title UC-004 Set the time and date: ports and adapters (design)
+package "core" {
+  class "SetClockService" as S <<application>> {
+    + setClock(dateTime)
+  }
+  class "DailyExtremes" as DailyExtremes <<aggregate-root>> {
+    + dropOlderThan(dateTime)
+  }
+}
+interface "weather.SetClock" as IP <<port>> {
+  + setClock(dateTime)
+}
+interface "weather.Clock" as OP0 <<port>> {
+  + set(dateTime)
+}
+interface "weather.Store" as OP1 <<port>> {
+  + saveReadings(extremes)
+}
+interface "weather.Display" as OP2 <<port>> {
+  + drawMessage(text)
+}
+class "keypad" as W <<driving adapter>>
+class "clock" as AD0 <<driven adapter>>
+class "flash file" as AD1 <<driven adapter>>
+class "LCD" as AD2 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> DailyExtremes : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+note bottom of AD1 : technology waits for the platform choice (NFR-004)
+@enduml

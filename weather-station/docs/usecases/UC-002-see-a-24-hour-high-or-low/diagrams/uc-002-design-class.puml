@@ -1,0 +1,35 @@
+@startuml uc-002-design-class
+title UC-002 See a 24-hour high or low: ports and adapters (design)
+package "core" {
+  class "ShowExtremeService" as S <<application>> {
+    + showExtreme(kind, highOrLow)
+  }
+  class "DailyExtremes" as DailyExtremes <<aggregate-root>> {
+    + extreme(highOrLow)
+  }
+  class "StationSettings" as StationSettings <<aggregate-root>> {
+    + show(readings)
+  }
+}
+interface "weather.ShowExtreme" as IP <<port>> {
+  + showExtreme(kind, highOrLow)
+}
+interface "weather.Store" as OP0 <<port>> {
+  + loadExtremes(kind)
+}
+interface "weather.Display" as OP1 <<port>> {
+  + drawExtreme(reading)
+}
+class "keypad" as W <<driving adapter>>
+class "flash file" as AD0 <<driven adapter>>
+class "LCD" as AD1 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> DailyExtremes : uses
+S ..> StationSettings : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+note bottom of AD0 : technology waits for the platform choice (NFR-004)
+@enduml

@@ -1,0 +1,16 @@
+@startuml uc-004-sequence
+title UC-004 Set the time and date
+actor "Weather watcher" as A
+box "Weather station" #f8f8f8
+participant System
+end box
+A -> System : 1. The watcher chooses set clock.
+A -> System : 2. The watcher enters the time and date.
+System --> A : 3. The system sets the clock and shows the new time.
+alt 2a
+  System --> A #pink : The date does not exist (31 April): the system refuses it.
+end
+alt 3a
+  System --> A #pink : The clock moves back or forward by more than a day: the system keeps the extremes but their 24-hour window now runs from the new time.
+end
+@enduml

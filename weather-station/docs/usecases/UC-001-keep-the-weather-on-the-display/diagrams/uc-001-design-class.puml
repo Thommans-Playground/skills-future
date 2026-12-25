@@ -1,0 +1,59 @@
+@startuml uc-001-design-class
+title UC-001 Keep the weather on the display: ports and adapters (design)
+package "core" {
+  class "KeepWeatherShownService" as S <<application>> {
+    + tick()
+  }
+  class "Sensor" as Sensor <<aggregate-root>> {
+    + read(raw, now)
+  }
+  class "DailyExtremes" as DailyExtremes <<aggregate-root>> {
+    + add(reading)
+  }
+  class "DerivedMeasures" as DerivedMeasures <<domain-service>> {
+    + derive(readings)
+  }
+  class "StationSettings" as StationSettings <<aggregate-root>> {
+    + show(readings)
+  }
+  class "WeatherReport" as WeatherReport <<value-object>> {
+    + create(figures, now)
+  }
+}
+interface "weather.Tick" as IP <<port>> {
+  + tick()
+}
+interface "weather.Clock" as OP0 <<port>> {
+  + now()
+}
+interface "weather.SensorDevices" as OP1 <<port>> {
+  + raw(kind)
+}
+interface "weather.Display" as OP2 <<port>> {
+  + draw(report)
+}
+interface "weather.Store" as OP3 <<port>> {
+  + saveReadings(extremes)
+}
+class "timer" as W <<driving adapter>>
+class "clock" as AD0 <<driven adapter>>
+class "sensor adapters" as AD1 <<driven adapter>>
+class "LCD" as AD2 <<driven adapter>>
+class "flash file" as AD3 <<driven adapter>>
+S ..|> IP : implements
+W ..> IP : calls
+S ..> Sensor : uses
+S ..> DailyExtremes : uses
+S ..> DerivedMeasures : uses
+S ..> StationSettings : uses
+S ..> WeatherReport : uses
+S ..> OP0 : needs
+AD0 ..|> OP0 : implements
+S ..> OP1 : needs
+AD1 ..|> OP1 : implements
+S ..> OP2 : needs
+AD2 ..|> OP2 : implements
+S ..> OP3 : needs
+AD3 ..|> OP3 : implements
+note bottom of AD3 : technology waits for the platform choice (NFR-004)
+@enduml

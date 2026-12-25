@@ -1,0 +1,4 @@
+@startuml uc-003-state
+title UC-003: Sensor
+Answering --> Answering : 4. calibrated
+@enduml

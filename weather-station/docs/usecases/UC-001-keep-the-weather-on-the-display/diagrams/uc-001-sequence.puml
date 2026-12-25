@@ -1,0 +1,26 @@
+@startuml uc-001-sequence
+title UC-001 Keep the weather on the display
+actor "Timer" as A
+box "Weather station" #f8f8f8
+participant System
+end box
+A -> System : 1. The timer beats.
+System --> A : 2. The system reads each sensor whose interval has come, corrects the value by its calibration, and adds it to that measurement's 24-hour extremes.
+System --> A : 3. The system works out the wind chill, the dew point and the two trends.
+System --> A : 4. The system redraws the display, when its interval has come, with all eight figures in the chosen units and the time and date.
+alt 2a
+  System --> A #pink : A sensor does not answer or reads out of range: the system marks it Failed and shows its figure, and every figure that needs it, as missing.
+end
+alt 2b
+  System --> A #pink : A failed sensor answers in range again: the system marks it Answering and shows its figure again.
+end
+alt 3a
+  System --> A #pink : It is warmer than 10 °C or the wind is under 4.8 km/h: the wind chill shown equals the temperature.
+end
+alt 2c
+  System --> A #pink : A reading is older than 24 hours: the system drops it from the extremes.
+end
+alt *a
+  System --> A #pink : A save to the store fails: the display goes on; the next save tries again.
+end
+@enduml

@@ -1,0 +1,10 @@
+@startuml uc-003-analysis-class
+title UC-003: analysis
+class Sensor <<aggregate-root>>
+class Calibration <<value-object>>
+class Reading <<value-object>>
+Sensor *-- "0..1" Calibration : has
+Sensor -- "0..*" Reading : produces
+Calibration -- "0..*" Reading : corrects
+Reading -- "1" Sensor : is taken by
+@enduml

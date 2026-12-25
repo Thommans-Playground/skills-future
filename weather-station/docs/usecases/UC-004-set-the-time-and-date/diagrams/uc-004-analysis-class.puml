@@ -1,0 +1,6 @@
+@startuml uc-004-analysis-class
+title UC-004: analysis
+class DailyExtremes <<aggregate-root>>
+class Reading <<value-object>>
+DailyExtremes -- "0..*" Reading : is built from
+@enduml

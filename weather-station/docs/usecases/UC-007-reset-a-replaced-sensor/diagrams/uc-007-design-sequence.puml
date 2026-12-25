@@ -1,0 +1,23 @@
+@startuml uc-007-design-sequence
+title UC-007 Reset a replaced sensor: design sequence
+actor "Maintainer" as A
+participant "keypad" as W <<driving adapter>>
+participant "weather.Calibrate" as IP <<port>>
+participant "CalibrateService" as S <<application>>
+participant "Sensor" as Sensor <<aggregate-root>>
+participant "weather.Store" as OP0 <<port>>
+participant "weather.Display" as OP1 <<port>>
+participant "flash file" as AD0 <<driven adapter>>
+participant "LCD" as AD1 <<driven adapter>>
+A -> W : 1-4, 3a
+W -> IP : clearCalibration(kind)
+IP -> S : clearCalibration(kind)
+activate S
+S -> Sensor : clearCalibration()
+S -> OP0 : saveSensor(sensor)
+OP0 -> AD0 : saveSensor(sensor)
+S -> OP1 : drawMessage(text)
+OP1 -> AD1 : drawMessage(text)
+S --> W : the sensor has no calibration; kept
+deactivate S
+@enduml

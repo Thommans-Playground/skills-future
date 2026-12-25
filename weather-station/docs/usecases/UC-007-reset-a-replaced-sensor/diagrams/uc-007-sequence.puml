@@ -1,0 +1,14 @@
+@startuml uc-007-sequence
+title UC-007 Reset a replaced sensor
+actor "Maintainer" as A
+box "Weather station" #f8f8f8
+participant System
+end box
+A -> System : 1. The maintainer chooses reset calibration and the sensor.
+System --> A : 2. The system asks to confirm.
+A -> System : 3. The maintainer confirms.
+System --> A : 4. The system clears the sensor's calibration, keeps that, and shows the raw reading.
+alt 3a
+  System --> A #pink : The maintainer does not confirm: nothing changes.
+end
+@enduml

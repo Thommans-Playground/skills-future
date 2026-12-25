@@ -1,0 +1,25 @@
+@startuml uc-002-design-sequence
+title UC-002 See a 24-hour high or low: design sequence
+actor "Weather watcher" as A
+participant "keypad" as W <<driving adapter>>
+participant "weather.ShowExtreme" as IP <<port>>
+participant "ShowExtremeService" as S <<application>>
+participant "DailyExtremes" as DailyExtremes <<aggregate-root>>
+participant "StationSettings" as StationSettings <<aggregate-root>>
+participant "weather.Store" as OP0 <<port>>
+participant "weather.Display" as OP1 <<port>>
+participant "flash file" as AD0 <<driven adapter>>
+participant "LCD" as AD1 <<driven adapter>>
+A -> W : 1-3, 1a, 2a
+W -> IP : showExtreme(kind, highOrLow)
+IP -> S : showExtreme(kind, highOrLow)
+activate S
+S -> OP0 : loadExtremes(kind)
+OP0 -> AD0 : loadExtremes(kind)
+S -> DailyExtremes : extreme(highOrLow)
+S -> StationSettings : show(readings)
+S -> OP1 : drawExtreme(reading)
+OP1 -> AD1 : drawExtreme(reading)
+S --> W : nothing changes; the display shows the extreme with its time, or missing, then the usual d
+deactivate S
+@enduml

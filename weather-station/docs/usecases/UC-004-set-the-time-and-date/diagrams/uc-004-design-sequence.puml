@@ -1,0 +1,27 @@
+@startuml uc-004-design-sequence
+title UC-004 Set the time and date: design sequence
+actor "Weather watcher" as A
+participant "keypad" as W <<driving adapter>>
+participant "weather.SetClock" as IP <<port>>
+participant "SetClockService" as S <<application>>
+participant "DailyExtremes" as DailyExtremes <<aggregate-root>>
+participant "weather.Clock" as OP0 <<port>>
+participant "weather.Store" as OP1 <<port>>
+participant "weather.Display" as OP2 <<port>>
+participant "clock" as AD0 <<driven adapter>>
+participant "flash file" as AD1 <<driven adapter>>
+participant "LCD" as AD2 <<driven adapter>>
+A -> W : 1-3, 2a, 3a
+W -> IP : setClock(dateTime)
+IP -> S : setClock(dateTime)
+activate S
+S -> OP0 : set(dateTime)
+OP0 -> AD0 : set(dateTime)
+S -> DailyExtremes : dropOlderThan(dateTime)
+S -> OP1 : saveReadings(extremes)
+OP1 -> AD1 : saveReadings(extremes)
+S -> OP2 : drawMessage(text)
+OP2 -> AD2 : drawMessage(text)
+S --> W : the clock is set; the extremes' window follows it
+deactivate S
+@enduml
