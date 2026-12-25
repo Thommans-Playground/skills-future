@@ -2,7 +2,7 @@
 name: Rule
 context: leave
 type: value-object
-status: draft
+status: approved
 definition: "One check a request must pass, owned by a leave category or a site, that says why when it fails."
 relations:
   []

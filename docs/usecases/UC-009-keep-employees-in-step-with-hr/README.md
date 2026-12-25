@@ -12,7 +12,7 @@ extends:
 needs: []
 requirement: [REQ-010]
 realises: [FR-014]
-status: draft
+status: approved
 ---
 
 # UC-009: Keep employees in step with HR
@@ -104,3 +104,4 @@ In [UC-009.feature](UC-009.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

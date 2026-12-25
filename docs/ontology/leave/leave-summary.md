@@ -2,7 +2,7 @@
 name: LeaveSummary
 context: leave
 type: value-object
-status: draft
+status: approved
 definition: "What another internal system may know of one employee's leave: their balance in each category and their approved leave ahead, never the category of sick leave."
 relations:
   - { verb: is read from, to: LeaveBalance, from_count: "1", to_count: "1..*" }

@@ -1,7 +1,7 @@
 ---
 id: RULE-005
 type: rule
-status: draft
+status: approved
 statement: "A manager sees that a report is away, but not that the leave is sick leave."
 satisfies: [NFR-003]
 ---

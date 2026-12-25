@@ -2,7 +2,7 @@
 name: Override
 context: leave
 type: entity
-status: draft
+status: approved
 definition: "An HR clerk's decision to set aside a rule that refused a request, with the reason."
 relations:
   []

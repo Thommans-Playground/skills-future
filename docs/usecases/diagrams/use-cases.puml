@@ -7,17 +7,17 @@ actor "HR systems"
 actor "Other system"
 actor "Timer"
 rectangle "Leave system" {
-  usecase "UC-001 Request leave" as UC001 <<draft>>
-  usecase "UC-002 Decide a leave request" as UC002 <<draft>>
-  usecase "UC-003 Withdraw or cancel a request" as UC003 <<draft>>
-  usecase "UC-004 See my leave" as UC004 <<draft>>
-  usecase "UC-005 Override a refusal" as UC005 <<draft>>
-  usecase "UC-006 Award personal time" as UC006 <<draft>>
-  usecase "UC-007 Manage leave categories, sites and rules" as UC007 <<draft>>
-  usecase "UC-008 Set allowances and balances" as UC008 <<draft>>
-  usecase "UC-009 Keep employees in step with HR" as UC009 <<draft>>
-  usecase "UC-010 Give a leave summary" as UC010 <<draft>>
-  usecase "UC-011 Remind a manager who has not answered" as UC011 <<draft>>
+  usecase "UC-001 Request leave" as UC001 <<approved>>
+  usecase "UC-002 Decide a leave request" as UC002 <<approved>>
+  usecase "UC-003 Withdraw or cancel a request" as UC003 <<approved>>
+  usecase "UC-004 See my leave" as UC004 <<approved>>
+  usecase "UC-005 Override a refusal" as UC005 <<approved>>
+  usecase "UC-006 Award personal time" as UC006 <<approved>>
+  usecase "UC-007 Manage leave categories, sites and rules" as UC007 <<approved>>
+  usecase "UC-008 Set allowances and balances" as UC008 <<approved>>
+  usecase "UC-009 Keep employees in step with HR" as UC009 <<approved>>
+  usecase "UC-010 Give a leave summary" as UC010 <<approved>>
+  usecase "UC-011 Remind a manager who has not answered" as UC011 <<approved>>
 }
 "Employee" --> UC001
 "Manager" --> UC002

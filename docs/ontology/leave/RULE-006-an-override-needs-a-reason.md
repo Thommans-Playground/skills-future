@@ -1,7 +1,7 @@
 ---
 id: RULE-006
 type: rule
-status: draft
+status: approved
 statement: "Only an HR clerk overrides a refusal, and only with a reason."
 satisfies: [FR-011]
 ---

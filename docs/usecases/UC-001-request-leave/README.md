@@ -12,7 +12,7 @@ extends:
 needs: [UC-007, UC-008, UC-009]
 requirement: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-015]
 realises: [FR-001, FR-002, FR-003, FR-004, FR-007, FR-008, FR-009, FR-010, FR-019, NFR-001, NFR-002]
-status: draft
+status: approved
 ---
 
 # UC-001: Request leave
@@ -120,3 +120,4 @@ In [UC-001.feature](UC-001.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

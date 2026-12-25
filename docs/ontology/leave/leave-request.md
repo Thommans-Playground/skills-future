@@ -2,7 +2,7 @@
 name: LeaveRequest
 context: leave
 type: aggregate-root
-status: draft
+status: approved
 definition: "One employee's request for leave of one category over a range of dates, and its decision."
 relations:
   - { verb: is of, to: LeaveCategory, from_count: "0..*", to_count: "1" }

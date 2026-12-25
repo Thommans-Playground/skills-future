@@ -2,7 +2,7 @@
 name: LogEntry
 context: audit
 type: entity
-status: draft
+status: approved
 definition: "A record that someone did something to a request, balance, rule or override, and when."
 relations:
   - { verb: records, to: LeaveRequest, from_count: "0..*", to_count: "0..1" }

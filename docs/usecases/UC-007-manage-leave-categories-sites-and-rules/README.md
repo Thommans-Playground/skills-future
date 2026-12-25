@@ -12,7 +12,7 @@ extends:
 needs: [UC-009]
 requirement: [REQ-002]
 realises: [FR-016]
-status: draft
+status: approved
 ---
 
 # UC-007: Manage leave categories, sites and rules
@@ -105,3 +105,4 @@ In [UC-007.feature](UC-007.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |

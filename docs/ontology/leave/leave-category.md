@@ -2,7 +2,7 @@
 name: LeaveCategory
 context: leave
 type: aggregate-root
-status: draft
+status: approved
 definition: "A kind of leave, such as vacation, sick leave or personal time, with the rules that check requests for it."
 relations:
   - { verb: has, to: Rule, from_count: "1", to_count: "0..*", kind: composition }

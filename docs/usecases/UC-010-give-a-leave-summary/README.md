@@ -12,7 +12,7 @@ extends:
 needs: [UC-001]
 requirement: [REQ-009]
 realises: [FR-013]
-status: draft
+status: approved
 ---
 
 # UC-010: Give a leave summary
@@ -100,3 +100,4 @@ In [UC-010.feature](UC-010.feature).
 
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
+| 2026-12-25 | Approve this use case? | yes | yes (approved with the ontology and hexagons) |
