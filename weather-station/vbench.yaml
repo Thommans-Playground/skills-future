@@ -1,0 +1,8 @@
+name: weather-station
+type: product
+card:
+  maturity: 1
+  criticality: 2
+  security: 1
+  exposure: 1
+  obligations: 1
