@@ -36,6 +36,8 @@ iframe { flex: 1; width: 100%; border: 0; min-height: 320px; }
 <h1>Product</h1>
 <h2>Thinking</h2>
 <a href="#discover">Discovery</a>
+<a href="#strategy">Strategy</a>
+<a href="#plan">Plan</a>
 </nav>
 <main>
 <section id="s-discover" hidden>
@@ -68,6 +70,37 @@ iframe { flex: 1; width: 100%; border: 0; min-height: 320px; }
 <ol><li><strong>How might we give employees a trustworthy answer to a leave request the same day, without HR checking it?</strong> — names the person and the outcome, and the brief&#x27;s two facts support it.</li><li>How might we let an employee know what they may take before they ask?</li><li>How might we let a manager see who else is away when deciding?</li></ol>
 <h3>Set aside</h3>
 <ul><li>One cause behind waiting and not knowing: struck by the sceptic; no record links them.</li><li>Approve by exception: struck; it goes beyond REQ-003 and nobody asked.</li><li>Which pain is right: unconfirmed; the HR lead was not available to choose.</li></ul>
+</article>
+</section>
+<section id="s-strategy" hidden>
+<header><b>Strategy</b>draft · 2026-12-25</header>
+<article>
+<h2>Strategy</h2>
+<p>Drafts built on the brief and an unconfirmed discovery; market research skipped (an internal tool; no searches approved).</p>
+<p><strong>Vision:</strong> nobody in the company waits on a person to learn whether they may take leave.</p>
+<p><strong>Positioning:</strong> for employees on several projects, who need a fast, trustworthy answer to a leave request, the leave system is an intranet application that checks each request by rules and needs at most one approval, unlike today&#x27;s manager-then-clerk route (REQ-002, REQ-003), with an answer the same day where no approval is needed. The current way is from the brief; <code>/vbench:product-market</code> was not run.</p>
+<p><strong>Segments and value:</strong> employees first (they wait; REQ-001); managers second (one decision, REQ-003); HR gains time it no longer spends checking (REQ-002) and keeps the data (REQ-011). An internal tool: no customer to win, so value is time saved, not revenue.</p>
+<h3>SWOT</h3>
+<table><tr><th></th><th></th><th>What we do</th></tr><tr><td>Strengths</td><td>one approval at most; rules instead of a clerk</td><td>build the rule check first</td></tr><tr><td>Weaknesses</td><td>rules not yet written (OPEN-001); balances&#x27; owner unclear (OPEN-004)</td><td>settle both before the first slice</td></tr><tr><td>Opportunities</td><td>an HR legacy module or bought product may exist (guess)</td><td>check before building</td></tr><tr><td>Threats</td><td>a manager who never answers keeps the wait (OPEN-006)</td><td>a reminder and a fallback</td></tr></table>
+<h3>Measures</h3>
+<table><tr><th>Measure</th><th>Kind</th><th>Read from</th><th>Target, and why</th></tr><tr><td><strong>North Star:</strong> requests decided within one working day</td><td>lagging</td><td>the activity log (REQ-006)</td><td>unknown: no baseline; measure the first month</td></tr><tr><td>requests decided by rules alone</td><td>leading</td><td>the log</td><td>unknown</td></tr><tr><td>requests a manager answered within a day</td><td>leading</td><td>the log</td><td>unknown</td></tr><tr><td>overrides per 100 requests</td><td>balancing</td><td>the log (REQ-007)</td><td>rising means the rules are wrong</td></tr></table>
+<h3>Objectives</h3>
+<ol><li>Take HR out of the request chain: no request waits on a clerk.</li><li>Employees know the answer, and why, without asking HR.</li></ol>
+</article>
+</section>
+<section id="s-plan" hidden>
+<header><b>Plan</b>draft · 2026-12-25</header>
+<article>
+<h2>Plan</h2>
+<p>From the requests (REQ-), before requirements. Drafts on an unconfirmed discovery.</p>
+<h3>Story map</h3>
+<table><tr><th></th><th>Ask for leave</th><th>Rules check it</th><th>Manager decides</th><th>Be told</th><th>See and plan</th><th>Keep the data right</th><th>Other systems ask</th></tr><tr><td>First slice</td><td>request vacation for dates (REQ-001)</td><td>check the balance (REQ-002)</td><td>approve or refuse (REQ-003)</td><td>e-mail on a decision (REQ-005)</td><td>see my requests and balance (REQ-004)</td><td>employees and managers from HR systems (REQ-010); HR sets allowances (REQ-011)</td><td></td></tr><tr><td>Next</td><td>sick leave and personal time (REQ-001); cancel or change a pending request (<strong>new</strong>)</td><td>site and leave-type rules (REQ-002); no approval for some (REQ-003)</td><td>e-mail asking for approval (REQ-005); a reminder when unanswered (<strong>new</strong>)</td><td></td><td>history back to last year; 18 months ahead (REQ-004)</td><td>override a refusal, logged (REQ-007); activity log (REQ-006)</td><td></td></tr><tr><td>Later</td><td>say why before submitting (<strong>new</strong>)</td><td></td><td>award personal time within limits (REQ-008); who else is away (<strong>new</strong>)</td><td></td><td></td><td></td><td>leave summary service (REQ-009)</td></tr></table>
+<h3>Priorities</h3>
+<table><tr><th>Item</th><th>ID</th><th>Must, Should, Could, Won&#x27;t</th><th>Why</th></tr><tr><td>request and track my own leave</td><td>REQ-001</td><td>Must</td><td>the core</td></tr><tr><td>rule check</td><td>REQ-002</td><td>Must</td><td>replaces the clerk</td></tr><tr><td>optional manager approval</td><td>REQ-003</td><td>Must</td><td>at most one approval</td></tr><tr><td>see past and future requests</td><td>REQ-004</td><td>Must</td><td>the balance and status</td></tr><tr><td>e-mail</td><td>REQ-005</td><td>Must</td><td>nobody keeps checking</td></tr><tr><td>activity log</td><td>REQ-006</td><td>Must</td><td>personal data; overrides need it</td></tr><tr><td>override a refusal</td><td>REQ-007</td><td>Should</td><td>exceptions without a new rule</td></tr><tr><td>award personal time</td><td>REQ-008</td><td>Should</td><td>stated feature, not the pain</td></tr><tr><td>summary service</td><td>REQ-009</td><td>Could</td><td>no consumer named yet</td></tr><tr><td>employee data from HR systems</td><td>REQ-010</td><td>Must</td><td>who reports to whom</td></tr><tr><td>HR maintains leave data</td><td>REQ-011</td><td>Must</td><td>allowances and balances</td></tr><tr><td>easy to use</td><td>REQ-012</td><td>Must</td><td>the overriding goal; needs a measure</td></tr><tr><td>cancel or change a pending request</td><td>new</td><td>Should</td><td>OPEN-006</td></tr><tr><td>reminder when a manager does not answer</td><td>new</td><td>Should</td><td>OPEN-006</td></tr><tr><td>say why before submitting</td><td>new</td><td>Could</td><td>discovery&#x27;s quick win</td></tr><tr><td>who else is away, when approving</td><td>new</td><td>Could</td><td>the brief&#x27;s own reason, unconfirmed</td></tr></table>
+<h3>Riskiest assumptions</h3>
+<table><tr><th>Assumption</th><th>Cheapest test, and its kind</th><th>What would change the plan</th></tr><tr><td>the policy can be written as rules</td><td>HR writes the rule behind a sample of recent requests (concierge)</td><td>many need judgement: keep a clerk for those</td></tr><tr><td>HR systems give who reports to whom</td><td>ask IT for the feed&#x27;s fields (desk research)</td><td>no manager link: HR keeps it in this system</td></tr></table>
+<h3>Suggested changes</h3>
+<ul><li>New requests for <code>/vbench:requirements</code>: cancel or change a pending request; a reminder and fallback when a manager does not answer; say why before submitting; who else is away when approving.</li></ul>
 </article>
 </section>
 </main>
