@@ -1,0 +1,13 @@
+@startuml uc-005-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-005 Change or cancel a train's route: how TrainRoute moves (draft)
+
+state Active
+state Replaced
+state Issued
+state Cancelled
+Active --> Replaced : UC-005 step 6 new route acknowledged
+Issued --> Cancelled : UC-005 1a cancel
+note right of Active : 4a, 5a, 6a: the old route stays Active (AC-005-03)
+@enduml

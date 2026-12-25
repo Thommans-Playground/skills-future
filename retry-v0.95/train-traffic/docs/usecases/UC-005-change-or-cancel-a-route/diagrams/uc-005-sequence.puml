@@ -1,0 +1,41 @@
+@startuml uc-005-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-005 Change or cancel a train's route (draft)
+
+actor "Dispatcher" as D
+actor "Train engineer" as E
+participant "Train traffic management system" as S
+participant "Onboard computer" as OB <<external>>
+participant "Interlocking" as IL <<external>>
+
+D -> S : 1. change T101's route
+activate S
+S --> D : 2. remaining sections
+D -> S : 3. submit the change
+S -> S : 4. check the new route
+activate S
+deactivate S
+alt feasible
+  S -> OB : issue the new route
+  OB -> E : 5. show, tone
+  E -> OB : acknowledge key
+  OB --> S : acknowledged
+  S -> S : 6. new Active, old Replaced
+  S -> IL : set new sections ahead
+else #FBE3D6 4a, 5a, 6a
+  S -[#B34A00]-> D : refused, with the reason
+  note over S : the old route stays Active
+end
+deactivate S
+D -> S : 1a. cancel an unstarted route
+activate S
+S -> OB : route cancelled
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

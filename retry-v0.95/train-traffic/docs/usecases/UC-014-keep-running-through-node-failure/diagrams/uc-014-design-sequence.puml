@@ -1,0 +1,73 @@
+@startuml uc-014-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-014 Keep the system running through a node failure: design sequence (draft)
+
+actor "System operator" as ACT
+participant "console/operator" as DC <<driving adapter>>
+participant "node-agent" as DG <<driving adapter>>
+participant "operations.Heartbeat" as IHb <<port>>
+participant "operations.NodeHealth" as INh <<port>>
+participant "operations.Restore" as IR <<port>>
+participant "operations.Log" as IL <<port>>
+participant "KeepRunningService" as S <<application>>
+participant "FailoverPolicy" as FP <<domain>>
+participant "Node" as ND <<domain>>
+participant "operations.NodeStore" as ON <<port>>
+participant "operations.BackupStore" as OB <<port>>
+participant "operations.LogStore" as OLs <<port>>
+participant "operations.Alerts" as OA <<port>>
+participant "operations.Events" as OE <<port>>
+participant "store" as DS <<driven adapter>>
+participant "backup-store" as DB <<driven adapter>>
+participant "alerts" as DA <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+
+DG -> IHb : 1. heartbeatMissed(protection-A)
+activate DG
+IHb -> S : heartbeatMissed(protection-A)
+activate S
+S -> ON : find(protection-A)
+ON -> DS : find(protection-A)
+DS --> S : Node and partner
+S -> FP : 2. onMissed(node, partner)
+activate FP
+FP -> ND : fail()
+FP -> ND : takeOver(epoch)
+FP --> S : changes
+deactivate FP
+S -> ON : save(node)
+S -> OE : publish(NodeFailed)
+OE -> DM : publish(NodeFailed)
+S -> OA : 3. alert(protection-A failed)
+OA -> DA : alert(protection-A failed)
+S -> OLs : append(failover)
+OLs -> DS : append(failover)
+deactivate S
+deactivate DG
+ACT -> DC : 5. return protection-A
+activate DC
+DC -> INh : returnNode(protection-A)
+INh -> S : returnNode(protection-A)
+activate S
+S -> ON : find(protection-A)
+S -> ND : returnInStep()
+alt Failed or OutOfService
+  ND --> S : Standby
+else 4b
+  ND --> S #pink : Refused(node.bad-state)
+end
+S -> ON : save(node)
+S -> OLs : append(returned)
+deactivate S
+ACT -> DC : 4c. restore
+DC -> IR : restore(backupId)
+IR -> S : restore(backupId)
+activate S
+S -> OB : load(backupId)
+OB -> DB : load(backupId)
+S -> OLs : between(backup time, now)
+S -> OLs : append(restored)
+deactivate S
+deactivate DC
+@enduml

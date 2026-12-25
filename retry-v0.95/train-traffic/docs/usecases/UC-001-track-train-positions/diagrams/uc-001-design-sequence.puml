@@ -1,0 +1,73 @@
+@startuml uc-001-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Track train positions: design sequence (draft)
+
+participant "gps-receiver" as DG <<driving adapter>>
+participant "detector-link" as DD <<driving adapter>>
+participant "onboard-link" as DO <<driving adapter>>
+participant "timer" as DW <<driving adapter>>
+participant "tracking.ReportFix" as IP <<port>>
+participant "tracking.Watchdog" as IW <<port>>
+participant "ReportFixService" as S <<application>>
+participant "Train" as T <<domain>>
+participant "PositionFusion" as F <<domain>>
+participant "tracking.TrainStore" as OS <<port>>
+participant "network.Sections" as ON <<port>>
+participant "tracking.Events" as OE <<port>>
+participant "Clock" as OC <<port>>
+participant "store" as DS <<driven adapter>>
+participant "network-client" as DN <<driven adapter>>
+participant "messaging" as DM <<driven adapter>>
+participant "gps-time" as DT <<driven adapter>>
+participant "Navstar GPS" as XG <<external>>
+
+DG -> IP : 1. reportFix(trainId, gps, fix, at, accuracy)
+activate DG
+IP -> S : reportFix(trainId, gps, fix, at, accuracy)
+activate S
+S -> OC : now()
+OC -> DT : now()
+DT --> S : time
+S -> OS : find(trainId)
+OS -> DS : find(trainId)
+activate DS
+DS --> S : Train
+deactivate DS
+alt 2a. unknown train
+  S -> OE #pink : publish(UnknownTrainDetected)
+else known
+S -> T : 2-3. addFix(fix)
+activate T
+T -> F : fuse(fixes)
+F --> T : TrainPosition
+S -> ON : 4. locate(location)
+ON -> DN : locate(location)
+DN --> S : SectionAndOffset
+S -> T : place(sectionId, offset)
+alt accuracy within 10 yards
+  T --> S : Reporting
+else 3a. GPS lost or 3c. sources disagree
+  T --> S #pink : Degraded
+else 4a. off the network
+  T --> S #pink : Degraded, off network
+end
+deactivate T
+S -> OS : 5. save(train)
+OS -> DS : save(train)
+S -> OE : 6. publish(PositionUpdated)
+OE -> DM : publish(PositionUpdated)
+end
+deactivate S
+deactivate DG
+
+DW -> IW : *a. checkSilence(now)
+IW -> S : checkSilence(now)
+activate S
+S -> OS : all()
+S -> T : markSilent(now)
+T --> S : true for trains past the limit
+S -> OS : save(train)
+S -> OE : publish(TrainWentSilent)
+deactivate S
+@enduml

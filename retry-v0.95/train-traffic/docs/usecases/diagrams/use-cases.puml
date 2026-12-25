@@ -1,0 +1,72 @@
+@startuml use-cases
+' Syntax: https://plantuml.com/use-case-diagram
+!include ../../diagrams/_style.puml
+!include ../../diagrams/_legend.puml
+title Train traffic management system use cases (approved)
+left to right direction
+
+actor "Traffic planner" as TP
+actor "Dispatcher" as D
+actor "Train engineer" as E
+actor "Maintenance crew" as M
+actor "System operator" as O
+actor "Navstar GPS" as GPS <<external>>
+actor "Wayside detector" as WD <<external>>
+actor "Onboard computer" as OB <<external>>
+actor "Interlocking" as IL <<external>>
+actor "Neighbour traffic system" as NB <<external>>
+
+rectangle "Train traffic management system" {
+  package "Traffic planning" {
+    usecase "UC-003\nPlan regional traffic" as UC003 <<approved>>
+    usecase "UC-004\nRoute a train" as UC004 <<approved>>
+    usecase "UC-005\nChange or cancel a train's route" as UC005 <<approved>>
+  }
+  package "Traffic monitoring" {
+    usecase "UC-001\nTrack train positions" as UC001 <<approved>>
+    usecase "UC-002\nWatch regional traffic" as UC002 <<approved>>
+    usecase "UC-006\nTake a track section out of service" as UC006 <<approved>>
+    usecase "UC-007\nHand over control of a region" as UC007 <<approved>>
+    usecase "UC-013\nHand a train over at the boundary" as UC013 <<approved>>
+  }
+  package "Collision avoidance" {
+    usecase "UC-008\nProtect trains from collision" as UC008 <<approved>>
+    usecase "UC-009\nOrder a train to slow, stop or hold" as UC009 <<approved>>
+    usecase "UC-010\nRelease a stopped or slowed train" as UC010 <<approved>>
+  }
+  package "Onboard monitoring" {
+    usecase "UC-011\nWatch onboard units' health" as UC011 <<approved>>
+    usecase "UC-012\nRecord maintenance on a train" as UC012 <<approved>>
+  }
+  package "Operations" {
+    usecase "UC-014\nKeep the system running through a node failure" as UC014 <<approved>>
+  }
+}
+
+TP --> UC003
+D --> UC002
+D --> UC004
+D --> UC005
+D --> UC006
+D --> UC007
+D --> UC009
+D --> UC010
+D --> UC013
+E --> UC004
+E --> UC005
+E --> UC009
+M --> UC012
+O --> UC014
+GPS --> UC001
+WD --> UC001
+OB --> UC001
+OB --> UC011
+UC004 --> OB
+UC004 --> IL
+UC005 --> OB
+UC008 --> OB
+UC009 --> OB
+UC010 --> OB
+UC013 --> NB
+UC008 .> UC001 : <<extend>>
+@enduml

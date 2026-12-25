@@ -1,0 +1,50 @@
+@startuml uc-004-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-004 Route a train (draft)
+
+actor "Dispatcher" as D
+actor "Train engineer" as E
+participant "Train traffic management system" as S
+participant "Onboard computer" as OB <<external>>
+participant "Interlocking" as IL <<external>>
+
+D -> S : 1. start a route for T101
+activate S
+S --> D : 2. proposed sections and times
+D -> S : 3. submit
+group within 1 second (AC-004-05)
+  S -> S : 4. check feasible and unclaimed
+  activate S
+  deactivate S
+end
+alt feasible
+  S -> OB : 5. issue the route
+  activate OB
+  OB -> E : 6. show route, tone
+  E -> OB : acknowledge key
+  OB --> S : acknowledged
+  deactivate OB
+  S -> IL : 7. set sections ahead
+  activate IL
+  IL --> S : 8. set
+  deactivate IL
+  S --> D : sections shown set
+else #FBE3D6 4a. section not available
+  S -[#B34A00]-> D : refused, naming the section
+  note over S : the route stays Proposed, claims nothing
+else #FBE3D6 6a. no acknowledgement in 60 s
+  S -[#B34A00]-> D : "T101 has not acknowledged its route"
+end
+loop as the train advances
+  S -> IL : 8. set the next sections
+end
+deactivate S
+note over S #FFF4A8 : OPEN-003: what the system may command
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

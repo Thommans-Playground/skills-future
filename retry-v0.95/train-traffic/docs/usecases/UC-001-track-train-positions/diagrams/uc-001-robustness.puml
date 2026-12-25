@@ -1,0 +1,37 @@
+@startuml uc-001-robustness
+' Syntax: https://plantuml.com/use-case-diagram (actor, boundary, control, entity)
+title UC-001 Track train positions: robustness (analysis) (draft)
+
+actor "Navstar GPS" as A0
+boundary "GPS receiver feed" as B0
+actor "Onboard computer" as A1
+boundary "Onboard odometry feed" as B1
+actor "Wayside detector" as A2
+boundary "Detector feed" as B2
+control "Track train positions (the use case)" as C1
+entity "Train" as E0
+entity "TrainPosition" as E1
+entity "PositionFix" as E2
+entity "TrackSection" as E3
+boundary "Section lookup" as O0
+boundary "Position events" as O1
+
+A0 -- B0
+B0 -- C1 : 1. reportFix
+A1 -- B1
+B1 -- C1 : 1. reportFix
+A2 -- B2
+B2 -- C1 : 1. reportFix
+C1 -- E0
+C1 -- E1
+C1 -- E2
+C1 -- E3
+C1 -- O0
+C1 -- O1
+note bottom of B0 : driving adapter + inbound port
+note bottom of B1 : driving adapter + inbound port
+note bottom of B2 : driving adapter + inbound port
+note bottom of C1 : application service (core)
+note bottom of O0 : outbound port + driven adapter
+note bottom of O1 : outbound port + driven adapter
+@enduml

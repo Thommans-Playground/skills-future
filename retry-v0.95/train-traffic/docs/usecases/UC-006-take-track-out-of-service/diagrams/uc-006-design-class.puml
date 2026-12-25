@@ -1,0 +1,62 @@
+@startuml uc-006-design-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-006 Take a track section out of service: ports and adapters (design) (draft)
+
+package "core" {
+  class "ManageTrackService" as S <<application>> {
+    --
+    + takeOutOfService(sectionId, reason) : list
+    + returnToService(sectionId) : void
+  }
+  class "TrackSection" as TS <<domain>> {
+    --
+    + takeOut(reason) : void
+    + returnToService() : void
+  }
+  class "Region" as RG <<domain>> {
+    --
+    + isControlledBy(dispatcher) : boolean
+  }
+}
+interface "network.ManageTrack" as IP <<port>> {
+  + takeOutOfService(sectionId, reason) : list
+  + returnToService(sectionId) : void
+}
+interface "network.SectionStore" as OS <<port>> {
+  + find(sectionId) : TrackSection
+  + save(section) : void
+}
+interface "network.RegionStore" as OG <<port>> {
+  + find(regionId) : Region
+}
+interface "planning.Routes" as OR <<port>> {
+  + crossing(sectionId) : list
+}
+interface "network.Events" as OE <<port>> {
+  + publish(event) : void
+}
+interface "operations.Log" as OL <<port>> {
+  + write(entry) : void
+}
+class "console/dispatcher" as DC <<driving adapter>>
+class "store" as DS <<driven adapter>>
+class "planning-client" as DP <<driven adapter>>
+class "messaging" as DM <<driven adapter>>
+class "log-client" as DL <<driven adapter>>
+
+S ..|> IP : implements
+DC ..> IP : calls
+S ..> TS : uses
+S ..> RG : uses
+S ..> OS : needs
+DS ..|> OS : implements
+S ..> OG : needs
+DS ..|> OG : implements
+S ..> OR : needs
+DP ..|> OR : implements
+S ..> OE : needs
+DM ..|> OE : implements
+S ..> OL : needs
+DL ..|> OL : implements
+note bottom of DS : technology not chosen: Choices still open on the hexagons page
+@enduml

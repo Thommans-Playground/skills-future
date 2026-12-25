@@ -1,0 +1,15 @@
+@startuml uc-001-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Track train positions: how Train moves (draft)
+
+state Reporting
+state Degraded
+state Silent
+Reporting --> Degraded : UC-001 3a GPS lost
+Degraded --> Reporting : UC-001 3b GPS back
+Reporting --> Silent : UC-001 *a no fix in time
+Degraded --> Silent : UC-001 *a no fix in time
+Silent --> Reporting : UC-001 *a fix arrives
+note right of Reporting : a refused or late fix leaves it here (AC-001-07, AC-001-08)
+@enduml

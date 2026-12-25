@@ -1,0 +1,35 @@
+@startuml uc-009-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-009 Order a train to slow, stop or hold (draft)
+
+actor "Dispatcher" as D
+participant "Train traffic management system" as S
+participant "Onboard computer" as OB <<external>>
+actor "Train engineer" as E
+
+D -> S : 1. order T101: slow to 40 / stop / hold
+activate S
+alt in control, valid
+  S -> OB : 2. order
+  activate OB
+  OB -> E : 3. flash, tone
+  E -> OB : acknowledge key
+  OB --> S : acknowledged
+  deactivate OB
+  S --> D : 4. in force
+else #FBE3D6 1a, 1b, 1c
+  S -[#B34A00]-> D : refused or asked, with the reason
+else #FBE3D6 3b. no acknowledgement in 15 s
+  S -[#B34A00]-> D : "T101 has not acknowledged the order"
+end
+... the train slows or stops ...
+note over S : 6. in force until released (UC-010)
+deactivate S
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

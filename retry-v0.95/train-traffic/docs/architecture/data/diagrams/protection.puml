@@ -1,0 +1,27 @@
+@startuml protection-data
+' Syntax: https://plantuml.com/ie-diagram
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title Protection data model (draft)
+
+package "protection (owns these)" {
+  entity "prt_conflict" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * conflictId : text
+    * trains : text
+    * place : text
+    * predictedAt : text
+    * timeToBraking : text
+  }
+  entity "prt_movement_order" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * orderId : uuid <<by identity>>
+    * trainId : uuid <<by identity>>
+    * kind : text
+    * speed : text
+    * givenBy : text
+  }
+}
+@enduml

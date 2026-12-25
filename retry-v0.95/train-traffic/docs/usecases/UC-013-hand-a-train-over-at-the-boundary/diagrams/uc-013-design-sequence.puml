@@ -1,0 +1,70 @@
+@startuml uc-013-design-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-013 Hand a train over at the boundary: design sequence (draft)
+
+actor "Dispatcher" as ACT
+participant "console/dispatcher" as DC <<driving adapter>>
+participant "neighbour-link (inbox)" as DX <<driving adapter>>
+participant "messaging (events in)" as DE <<driving adapter>>
+participant "interchange.Handover" as IH <<port>>
+participant "interchange.NeighbourInbox" as IN <<port>>
+participant "interchange.BoundaryWatch" as IB <<port>>
+participant "HandOverTrainService" as S <<application>>
+participant "TrainHandover" as TH <<domain>>
+participant "interchange.HandoverStore" as OS <<port>>
+participant "interchange.Neighbour" as ONb <<port>>
+participant "planning.Routes" as OR <<port>>
+participant "network.Control" as OC <<port>>
+participant "operations.Log" as OL <<port>>
+participant "store" as DS <<driven adapter>>
+participant "neighbour-link" as DNb <<driven adapter>>
+participant "planning-client" as DP <<driven adapter>>
+participant "network-client" as DN <<driven adapter>>
+participant "log-client" as DL <<driven adapter>>
+participant "Neighbour traffic system" as XN <<external>>
+
+DX -> IN : 1. receiveOffer(N55)
+activate DX
+IN -> S : receiveOffer(N55)
+activate S
+S -> TH : offer(train, point, at)
+S -> OS : save(handover)
+OS -> DS : save(handover)
+S -> OC : 2. controller(North)
+OC -> DN : controller(North)
+DN --> S : Dana
+deactivate S
+deactivate DX
+ACT -> DC : 3. accept
+activate DC
+DC -> IH : acceptHandover(id)
+IH -> S : acceptHandover(id)
+activate S
+S -> OS : find(id)
+S -> TH : accept(Dana)
+alt Offered
+  TH --> S : Accepted
+  S -> OS : save(handover)
+  S -> ONb : 4. send(accepted)
+  ONb -> DNb : send(accepted)
+  DNb -> XN : signed answer
+else not Offered
+  TH --> S #pink : Refused(train-handover.bad-state)
+end
+deactivate S
+deactivate DC
+DE -> IB : 5. trainNearBoundary(N55)
+activate DE
+IB -> S : trainNearBoundary(N55)
+activate S
+S -> OS : forTrain(N55)
+S -> TH : complete(at)
+S -> OS : save(handover)
+S -> OL : write(responsibility moved)
+OL -> DL : write(responsibility moved)
+S -> ONb : send(moved)
+ONb -> DNb : send(moved)
+deactivate S
+deactivate DE
+@enduml

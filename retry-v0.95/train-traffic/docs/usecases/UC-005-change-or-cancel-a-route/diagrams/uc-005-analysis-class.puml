@@ -1,0 +1,38 @@
+@startuml uc-005-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-005 Change or cancel a train's route: the words (analysis) (draft)
+
+entity "TrainRoute" as W0 <<draft>> <<aggregate-root>> {
+  + routeId : id
+  + trainId : Train id
+  + serviceId : planned service id
+  + sections : list of RouteSection
+  + status : state
+  + version : number
+}
+class "RouteSection" as W1 <<draft>> <<value-object>> <<(V,white)>> {
+  + sectionId : TrackSection id
+  + enterAt : date-time
+  + leaveAt : date-time
+  + set : yes or no
+}
+entity "TrackSection" as W2 <<draft>> <<aggregate-root>> {
+  + sectionId : id
+  + regionId : Region id
+  + length : yards
+  + speedLimit : mph
+  + status : state
+  + closedReason : text
+}
+entity "Region" as W3 <<draft>> <<aggregate-root>> {
+  + regionId : id
+  + name : text
+  + controller : dispatcher id
+  + offeredTo : dispatcher id
+  + latenessMargin : minutes
+  + status : state
+}
+W0 "1" *-- "1..*" W1 : is made of
+W2 "1" --> "1..*" W2 : connects to
+W3 "1" o-- "1..*" W2 : contains
+@enduml

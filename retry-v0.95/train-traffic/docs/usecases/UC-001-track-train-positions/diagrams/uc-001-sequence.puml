@@ -1,0 +1,49 @@
+@startuml uc-001-sequence
+' Syntax: https://plantuml.com/sequence-diagram
+!include ../../../diagrams/_style.puml
+title UC-001 Track train positions (draft)
+
+participant "Navstar GPS" as G <<external>>
+participant "Onboard computer" as OB <<external>>
+participant "Wayside detector" as WD <<external>>
+participant "Train traffic management system" as S
+
+OB -> S : 1. odometry distance and speed
+activate S
+G -> S : 1. GPS fix
+WD -> S : 1. detector passage
+group within 1 second (AC-001-04)
+S -> S : 2. find the train and its fixes
+activate S
+deactivate S
+S -> S : 3. fuse into one position
+activate S
+deactivate S
+alt accuracy within 10 yards
+  S -> S : 4-5. place on a section, keep it
+  S ->] : 6. PositionUpdated
+else #FBE3D6 3a. GPS lost
+  S -[#B34A00]> S : keep it marked degraded; train Degraded
+  S ->] : 6. PositionUpdated (degraded)
+else #FBE3D6 1a. authentication fails
+  S -[#B34A00]> S : refuse and log
+  note over S : the last position stays
+else #FBE3D6 4a. off the network
+  S -[#B34A00]>] : alert the dispatcher
+end
+end
+deactivate S
+
+... every second ...
+S -> S : *a. watchdog: no fix within the staleness limit
+activate S
+S ->] : TrainWentSilent
+deactivate S
+note over S #FFF4A8 : OPEN-012: staleness limit assumed 2 s
+
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

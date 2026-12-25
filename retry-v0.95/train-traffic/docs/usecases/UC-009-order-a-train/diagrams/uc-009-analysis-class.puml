@@ -1,0 +1,47 @@
+@startuml uc-009-analysis-class
+' Syntax: https://plantuml.com/class-diagram
+title UC-009 Order a train to slow, stop or hold: the words (analysis) (draft)
+
+entity "MovementOrder" as W0 <<draft>> <<aggregate-root>> {
+  + orderId : id
+  + trainId : Train id
+  + kind : slow
+  + speed : mph
+  + givenBy : dispatcher id or system
+  + status : state
+}
+entity "Train" as W1 <<draft>> <<aggregate-root>> {
+  + trainId : id
+  + consist : list of vehicles
+  + maxSpeed : mph
+  + brakingCurve : braking distance by speed
+  + regionId : Region id
+  + reporting : state
+}
+entity "Region" as W2 <<draft>> <<aggregate-root>> {
+  + regionId : id
+  + name : text
+  + controller : dispatcher id
+  + offeredTo : dispatcher id
+  + latenessMargin : minutes
+  + status : state
+}
+entity "Conflict" as W3 <<draft>> <<aggregate-root>> {
+  + conflictId : id
+  + trains : two Train ids
+  + place : TrackSection id
+  + predictedAt : date-time
+  + timeToBraking : seconds
+  + status : state
+}
+entity "LogEntry" as W4 <<draft>> <<aggregate-root>> {
+  + entryId : id
+  + at : date-time
+  + who : person
+  + what : text
+  + subject : the record it concerns
+}
+W0 "0..*" --> "1" W1 : applies to
+W0 "0..*" --> "0..1" W3 : may answer
+W3 "0..*" --> "2" W1 : involves
+@enduml

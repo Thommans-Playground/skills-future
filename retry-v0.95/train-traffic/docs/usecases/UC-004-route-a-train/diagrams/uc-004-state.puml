@@ -1,0 +1,17 @@
+@startuml uc-004-state
+' Syntax: https://plantuml.com/state-diagram
+!include ../../../diagrams/_style.puml
+title UC-004 Route a train: how TrainRoute moves (draft)
+
+state Proposed
+state Issued
+state Active
+state Completed
+[*] --> Proposed : UC-004 step 1 draw up
+Proposed --> Issued : UC-004 step 5 issue
+Issued --> Active : UC-004 step 7 acknowledged
+Active --> Completed : UC-004 step 8 last section passed
+note right of Proposed : 4a: a refused route stays here (AC-004-04)
+note right of Issued : 6a: unacknowledged, it stays here; nothing is set (AC-004-07)
+note left of Proposed #FFF4A8 : OPEN-003: what the system may command
+@enduml
