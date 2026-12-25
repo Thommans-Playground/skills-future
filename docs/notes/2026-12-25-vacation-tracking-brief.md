@@ -39,6 +39,8 @@ about: Brief for a vacation tracking web application in the intranet
 | Date | Asked | Recommended | Answer |
 |---|---|---|---|
 | 2026-12-25 | File the brief as a note, 12 requests, the context and 6 open items? | file it | file it |
+| 2026-12-25 | Which pain is most like yours? | waiting days for an answer | not answered: every reading unconfirmed |
+| 2026-12-25 | Approve FR-001 to FR-020, NFR-001 to NFR-005 and REQ-013 to REQ-016? | approve all | approve all |
 
 ## Impact
 
@@ -48,17 +50,17 @@ No records existed to compare with. Nothing checked.
 
 | Item | Kind | Filed as | Touches | Next | Done so far |
 |---|---|---|---|---|---|
-| 1 | Ask | REQ-001 | | requirements | |
-| 2 | Ask | REQ-002 | | requirements | |
-| 3 | Ask | REQ-003 | | requirements | |
-| 4 | Ask | REQ-004 | | requirements | |
-| 5 | Ask | REQ-005 | | requirements | |
-| 6 | Ask | REQ-006 | | requirements | |
-| 7 | Ask | REQ-007 | | requirements | |
-| 8 | Ask | REQ-008 | | requirements | |
-| 9 | Ask | REQ-009 | | requirements | |
-| 10 | Ask | REQ-010 | | requirements | |
-| 11 | Ask | REQ-011 | | requirements | |
-| 12 | Ask | REQ-012 | | requirements | |
-| 13 | Context | requirements/context.md | REQ-001 | requirements | |
+| 1 | Ask | REQ-001 | | ontology | requirements |
+| 2 | Ask | REQ-002 | | ontology | requirements |
+| 3 | Ask | REQ-003 | | ontology | requirements |
+| 4 | Ask | REQ-004 | | ontology | requirements |
+| 5 | Ask | REQ-005 | | ontology | requirements |
+| 6 | Ask | REQ-006 | | ontology | requirements |
+| 7 | Ask | REQ-007 | | ontology | requirements |
+| 8 | Ask | REQ-008 | | ontology | requirements |
+| 9 | Ask | REQ-009 | | ontology | requirements |
+| 10 | Ask | REQ-010 | | ontology | requirements |
+| 11 | Ask | REQ-011 | | ontology | requirements |
+| 12 | Ask | REQ-012 | | ontology | requirements |
+| 13 | Context | requirements/context.md | REQ-001 | ontology | requirements |
 | To check | Open item | OPEN-001 to OPEN-006 | REQ-002, REQ-003, REQ-007, REQ-010, REQ-011 | decide | |
