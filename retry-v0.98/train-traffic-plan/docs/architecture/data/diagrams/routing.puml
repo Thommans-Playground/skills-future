@@ -1,0 +1,46 @@
+@startuml routing-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title routing data model (draft)
+
+package "routing (owns these)" {
+  entity "ro_traffic_plan" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * region_id : uuid
+    * period_from : timestamptz
+    * period_to : timestamptz
+    * status : text
+  }
+  entity "ro_planned_path" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * plan_id : uuid <<FK>>
+    * train_id : uuid
+    * steps : jsonb
+  }
+  entity "ro_route" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * train_id : uuid
+    * steps : jsonb
+    * status : text
+    replaces : uuid
+    approved_by : text
+  }
+  entity "ro_section_reservation" as T3 <<draft>> {
+    * section_id : uuid <<PK>>
+    --
+    * version : integer
+  }
+  entity "ro_reservation_slot" as T4 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * section_id : uuid <<FK>>
+    * route_id : uuid
+    * during : tstzrange
+  }
+}
+T0 ||--o{ T1
+T3 ||--o{ T4
+@enduml

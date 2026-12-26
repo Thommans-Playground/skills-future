@@ -1,0 +1,29 @@
+@startuml uc-008-sequence
+!include ../../../diagrams/_style.puml
+title UC-008 Log maintenance (draft)
+actor "Maintenance engineer" as A
+participant "Train traffic management system" as S
+
+A -> S : 1. record a job: train, system, work, date
+activate S
+alt known and valid
+  S -> S : 2. record for good (RULE-015)
+  S --> A : 3. confirmed
+else #FBE3D6 2a. unknown train or system
+  S -[#B34A00]-> A : "We could not find that train."
+else #FBE3D6 2b. field missing or invalid
+  S -[#B34A00]-> A : each field named
+end
+deactivate S
+A -> S : 4. history of the train, perhaps one system
+activate S
+alt allowed
+  S --> A : 5. newest first
+else #FBE3D6 4a. not allowed
+  S -[#B34A00]-> A : "You cannot do this for that region."
+end
+deactivate S
+legend right
+  |<#FBE3D6> failure path, numbered |
+endlegend
+@enduml

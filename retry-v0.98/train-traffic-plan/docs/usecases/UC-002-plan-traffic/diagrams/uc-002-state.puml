@@ -1,0 +1,14 @@
+@startuml uc-002-state
+!include ../../../diagrams/_style.puml
+title UC-002 Plan traffic: how it moves (draft)
+hide empty description
+
+state draft <<draft>>
+state active <<draft>>
+state ended <<draft>>
+
+[*] --> draft : UC-002 step 2
+draft --> active : UC-002 step 6
+active --> ended : UC-002 *c
+note right of draft : 5a and 6a leave it here (AC-002-02, AC-002-05)
+@enduml

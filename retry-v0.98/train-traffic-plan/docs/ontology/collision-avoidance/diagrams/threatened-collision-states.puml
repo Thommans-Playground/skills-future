@@ -1,0 +1,17 @@
+@startuml threatened-collision-states
+!include ../../../diagrams/_style.puml
+title ThreatenedCollision lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> detected : UC-005 step 3 separation breached
+detected -down-> braking : UC-005 step 4 a train reaches its braking point
+detected -down-> resolved : UC-005 4a separation restored
+braking -down-> resolved : UC-005 step 5 separation restored or trains stopped
+note right of detected #FFF4A8 : OPEN-004: which wins when the automatic braking and a person disagree
+legend right
+  | solid arrow: a use case makes this move; dashed: none yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

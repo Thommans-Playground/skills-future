@@ -1,0 +1,47 @@
+@startuml train-health-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title train-health data model (draft)
+
+package "train-health (owns these)" {
+  entity "th_onboard_reading" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * train_id : uuid
+    * system_id : uuid
+    * value : numeric
+    * at : timestamptz
+  }
+  entity "th_normal_range" as T1 <<draft>> {
+    * system_id : uuid <<PK>>
+    --
+    * low : numeric
+    * high : numeric
+  }
+  entity "th_failure_prediction" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * train_id : uuid
+    * system_id : uuid
+    * route_id : uuid
+    * likelihood : numeric
+    * at : timestamptz
+  }
+  entity "th_failure_threshold" as T3 <<draft>> {
+    * system_kind : text <<PK>>
+    --
+    * likelihood : numeric
+  }
+  entity "th_maintenance_record" as T4 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * train_id : uuid
+    * system_id : uuid
+    * work : text
+    * by : text
+    * at : timestamptz
+    corrects : uuid
+  }
+}
+T4 ||--o{ T4
+@enduml

@@ -1,0 +1,29 @@
+@startuml uc-007-robustness
+title UC-007 Predict failure: robustness (analysis) (draft)
+
+boundary "Route events and timer" as B1
+control "Predict failure" as C1
+control "FailurePredictor" as C2
+entity "FailurePrediction" as E1
+entity "OnboardReading" as E2
+entity "MaintenanceRecord" as E3
+entity "FailureThreshold" as E4
+boundary "Health announcements" as B2
+
+B1 -- C1 : 1, *a. routeIssued, repredict
+C1 -- C2 : 2. estimate
+C2 -- E2 : readings
+C2 -- E3 : history
+C1 -- E1 : 3. record
+E1 -- E4 : 4. above?
+C1 -- B2 : 4. failure.likely
+
+note bottom of B1 : driving adapter + inbound port health.OnRouteIssued
+note bottom of C1 : application service (core)
+note bottom of C2 : domain service (core)
+note bottom of E1 : domain object (core)
+note bottom of E2 : domain object (core)
+note bottom of E3 : domain object (core)
+note bottom of E4 : domain object (core)
+note bottom of B2 : outbound port health.Events + driven adapter
+@enduml

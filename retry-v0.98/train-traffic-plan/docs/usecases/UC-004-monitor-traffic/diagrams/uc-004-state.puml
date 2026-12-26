@@ -1,0 +1,11 @@
+@startuml uc-004-state
+!include ../../../diagrams/_style.puml
+title UC-004 Monitor traffic: how it moves (draft)
+hide empty description
+
+state raised <<draft>>
+state cleared <<draft>>
+
+[*] --> raised : UC-004 5a, 3a
+raised --> cleared : UC-004 5b
+@enduml

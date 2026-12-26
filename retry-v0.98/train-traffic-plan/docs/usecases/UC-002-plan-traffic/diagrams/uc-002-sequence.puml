@@ -1,0 +1,46 @@
+@startuml uc-002-sequence
+!include ../../../diagrams/_style.puml
+title UC-002 Plan traffic (draft)
+actor "Traffic planner" as A
+participant "Train traffic management system" as S
+
+A -> S : 1. start a plan for region and period
+activate S
+alt own region
+  S --> A : 2. draft plan
+else #FBE3D6 1a. another region
+  S -[#B34A00]-> A : "You cannot do this for that region."
+end
+deactivate S
+loop each train to plan
+  A -> S : 3. add a planned path
+  activate S
+  alt sections and train known
+    S --> A : path added
+  else #FBE3D6 3a. unknown section or train
+    S -[#B34A00]-> A : path refused, named
+  end
+  deactivate S
+end
+A -> S : 4. submit
+activate S
+group within 1 second (AC-002-08)
+  S -> S : 5. check no two paths share a section at once (RULE-001)
+  activate S
+  deactivate S
+  alt no conflict and no other active plan
+    S --> A : 6. plan active
+  else #FBE3D6 5a. conflict
+    S -[#B34A00]-> A : "Trains a and b would both be on section s."
+    note over S : the plan stays draft
+  else #FBE3D6 6a. another active plan
+    S -[#B34A00]-> A : "A plan for this region is already active for part of this period."
+  end
+end
+deactivate S
+note over S #FFF4A8 : OPEN-010: the planning period and what a plan holds
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

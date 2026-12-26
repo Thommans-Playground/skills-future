@@ -1,0 +1,67 @@
+@startuml uc-002-design-class
+title UC-002 Plan traffic: ports and adapters (design) (draft)
+
+package "core" {
+  class "PlanTrafficService" as SV <<application>> {
+    --
+    + listPlans(region, period) : TrafficPlan[]
+    + startPlan(region, period) : TrafficPlan
+    + addPath(plan, train, steps) : void
+    + submitPlan(plan) : Result
+    + endPlans(now) : void
+  }
+  class "TrafficPlan" as TP <<domain>> {
+    - region : RegionId
+    - period : Period
+    - status : PlanStatus
+    - paths : PlannedPath[]
+    --
+    + addPath(train, steps) : void
+    + submit(otherActive) : Result
+    + endIfOver(now) : boolean
+  }
+  class "PlannedPath" as PP <<domain>> {
+    - train : TrainNumber
+    - steps : Step[]
+    --
+    + overlaps(other) : Section
+  }
+}
+interface "routing.PlanTraffic" as IP <<port>> {
+  + listPlans(region, period) : TrafficPlan[]
+  + startPlan(region, period) : TrafficPlan
+  + addPath(plan, train, steps) : void
+  + submitPlan(plan) : Result
+  + endPlans(now) : void
+}
+interface "routing.Network" as NW <<port>> {
+  + sectionsOf(region) : TrackSection[]
+  + isKnown(train) : boolean
+}
+interface "routing.Plans" as PL <<port>> {
+  + find(id) : TrafficPlan
+  + activePlans(region, period) : TrafficPlan[]
+  + save(plan) : void
+}
+class "api/routing" as DA <<driving adapter>> {
+  + post /regions/{id}/plans
+}
+class "railway/client" as RC <<driven adapter>> {
+  + sectionsOf(region)
+  + isKnown(train)
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + find(id)
+  + activePlans(region, period)
+  + save(plan)
+}
+
+RC ..|> NW : implements
+PG ..|> PL : implements
+SV ..|> IP : implements
+DA ..> IP : calls
+SV ..> TP : uses
+TP *-- PP
+SV ..> NW : needs
+SV ..> PL : needs
+@enduml

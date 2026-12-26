@@ -1,0 +1,33 @@
+@startuml collision-avoidance-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title collision-avoidance data model (draft)
+
+package "collision-avoidance (owns these)" {
+  entity "ca_threatened_collision" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * train_a : uuid
+    * train_b : uuid
+    * detected_at : timestamptz
+    * status : text
+  }
+  entity "ca_brake_command" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * collision_id : uuid <<FK>>
+    * train_id : uuid
+    * at : timestamptz
+  }
+  entity "ca_stop_order" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * collision_id : uuid <<FK>>
+    * train_id : uuid
+    * by : text
+    * at : timestamptz
+  }
+}
+T0 ||--o{ T1
+T0 ||--o{ T2
+@enduml

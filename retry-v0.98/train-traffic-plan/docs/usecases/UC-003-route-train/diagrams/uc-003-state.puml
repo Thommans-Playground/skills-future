@@ -1,0 +1,18 @@
+@startuml uc-003-state
+!include ../../../diagrams/_style.puml
+title UC-003 Route train: how it moves (draft)
+hide empty description
+
+state proposed <<draft>>
+state issued <<draft>>
+state completed <<draft>>
+state rejected <<draft>>
+state superseded <<draft>>
+
+[*] --> proposed : UC-003 step 3
+proposed --> issued : UC-003 step 5
+proposed --> rejected : UC-003 4a
+issued --> superseded : UC-003 *a
+issued --> completed : UC-003 step 6
+note right of proposed : 2a holds nothing; 4b leaves it where it was (AC-003-06)
+@enduml

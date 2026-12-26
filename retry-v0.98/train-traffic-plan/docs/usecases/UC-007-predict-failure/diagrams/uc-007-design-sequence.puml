@@ -1,0 +1,32 @@
+@startuml uc-007-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-007 Predict failure: design sequence (draft)
+participant "events/consumer" as EC <<driving adapter>>
+participant "health.OnRouteIssued" as IP <<port>>
+participant "PredictFailureService" as SV <<application>>
+participant "health.Network" as NW <<port>>
+participant "health.Store" as ST <<port>>
+participant "FailurePredictor" as PR <<domain>>
+participant "FailurePrediction" as FP <<domain>>
+participant "health.Events" as EV <<port>>
+
+EC -> IP : routeIssued(route.issued)
+activate EC
+IP -> SV : routeIssued(event)
+activate SV
+SV -> NW : systemsOf(train)
+loop each onboard system
+  SV -> ST : readings(train, system), history(train, system)
+  SV -> PR : 2. estimate(readings, history, until)
+  activate PR
+  PR --> SV : FailurePrediction
+  deactivate PR
+  SV -> FP : 4. aboveThreshold()
+  SV -> ST : 3. save(prediction)
+  opt above
+    SV -> EV : publish(failure.likely)
+  end
+end
+deactivate SV
+deactivate EC
+@enduml

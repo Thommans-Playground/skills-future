@@ -1,0 +1,22 @@
+@startuml uc-008-robustness
+title UC-008 Log maintenance: robustness (analysis) (draft)
+
+actor "Maintenance engineer" as A
+boundary "Maintenance screen" as B1
+control "Log maintenance" as C1
+entity "MaintenanceRecord" as E1
+entity "OnboardSystem" as E2
+boundary "Railway network" as B2
+
+A -- B1
+B1 -- C1 : 1, 4. recordMaintenance, listMaintenance
+C1 -- B2 : 2a. known?
+C1 -- E1 : 2. record
+E1 -- E2 : on
+
+note bottom of B1 : driving adapter + inbound port health.Maintenance
+note bottom of C1 : application service (core)
+note bottom of E1 : domain object (core)
+note bottom of E2 : domain object (core)
+note bottom of B2 : outbound port health.Network + driven adapter
+@enduml

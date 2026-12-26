@@ -1,0 +1,52 @@
+@startuml uc-005-analysis-class
+' Analysis: the words this use case needs, in the ontology's terms. Fields only.
+title UC-005 Avoid collision: the words (analysis) (draft)
+
+entity "ThreatenedCollision" as TC <<draft>> <<aggregate-root>> {
+  + trains : two train numbers
+  + status : detected | braking | resolved
+  + closest : yards
+}
+class "SafeSeparation" as SS <<draft>> <<value-object>> <<(V,white)>> {
+  + margin : yards
+  + braking : figures per train
+}
+class "BrakeCommand" as BC <<draft>> <<value-object>> <<(V,white)>> {
+  + train
+  + at : time
+}
+class "StopOrder" as SO <<draft>> <<value-object>> <<(V,white)>> {
+  + train
+  + by : dispatcher
+  + at : time
+}
+entity "TrackedTrain" as TT <<draft>> <<aggregate-root>> {
+  + train
+  + status
+}
+class "PositionFix" as PF <<draft>> <<value-object>> <<(V,white)>> {
+  + section
+  + offset
+  + speed
+}
+entity "Route" as RO <<draft>> <<aggregate-root>> {
+  + train
+  + steps
+}
+entity "Train" as TR <<draft>> <<aggregate-root>> {
+  + trainNumber
+  + braking figures
+}
+class "OnboardComputer" as OC <<external>> {
+}
+
+TC "0..*" --> "2" TT : between
+TC "1" --> "1" SS : judged by
+TC "1" *-- "0..*" BC : sent
+TC "1" *-- "0..*" SO : sent
+TT "1" --> "0..1" PF : has latest
+RO "0..*" --> "1" TR : is for
+BC "0..*" --> "1" OC : goes to
+note bottom of SS : RULE-010 (margin: OPEN-015)
+note bottom of TC : RULE-011, RULE-012
+@enduml

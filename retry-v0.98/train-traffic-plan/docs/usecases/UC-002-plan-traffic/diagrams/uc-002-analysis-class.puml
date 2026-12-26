@@ -1,0 +1,32 @@
+@startuml uc-002-analysis-class
+' Analysis: the words this use case needs, in the ontology's terms. Fields only.
+title UC-002 Plan traffic: the words (analysis) (draft)
+
+entity "TrafficPlan" as TP <<draft>> <<aggregate-root>> {
+  + region : Region id
+  + period : from, to
+  + status : draft | active | ended
+}
+entity "PlannedPath" as PP <<draft>> <<entity>> {
+  + train : train number
+  + steps : section and time, in order
+}
+entity "Region" as RG <<draft>> <<aggregate-root>> {
+  + regionId
+  + name
+}
+entity "TrackSection" as TS <<draft>> <<entity>> {
+  + sectionId
+  + status
+}
+entity "Train" as TR <<draft>> <<aggregate-root>> {
+  + trainNumber
+}
+
+TP "1..*" --> "1" RG : covers
+TP "1" *-- "0..*" PP : contains
+PP "0..*" --> "1" TR : is for
+PP "0..*" --> "1..*" TS : uses
+RG "1" *-- "1..*" TS : contains
+note bottom of TP : RULE-001: no two paths on one section at overlapping times
+@enduml

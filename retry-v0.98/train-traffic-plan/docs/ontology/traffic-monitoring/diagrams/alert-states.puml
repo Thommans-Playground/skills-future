@@ -1,0 +1,14 @@
+@startuml alert-states
+!include ../../../diagrams/_style.puml
+title Alert lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> raised : UC-004 5a a cause is reported
+raised -down-> cleared : UC-004 5b the cause ends
+legend right
+  | solid arrow: a use case makes this move; dashed: none yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml
