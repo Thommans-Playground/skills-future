@@ -1,0 +1,24 @@
+@startuml uc-009-robustness
+title UC-009 Record work spell: robustness (analysis) (draft)
+
+actor "Train crew member" as A
+actor "Payroll officer" as P
+boundary "Sign-on screen" as B1
+control "Record work spell" as C1
+entity "WorkSpell" as E1
+entity "StaffMember" as E2
+boundary "Clock" as B2
+
+A -- B1
+P -- B1
+B1 -- C1 : 1, 4, *b. signOn, signOff, closeSpell
+C1 -- B2 : now
+C1 -- E1 : 2, 5. open, close
+E1 -- E2 : is worked by
+
+note bottom of B1 : driving adapter + inbound port payroll.WorkSpells
+note bottom of C1 : application service (core)
+note bottom of E1 : domain object (core)
+note bottom of E2 : domain object (core)
+note bottom of B2 : outbound port payroll.Clock + driven adapter
+@enduml

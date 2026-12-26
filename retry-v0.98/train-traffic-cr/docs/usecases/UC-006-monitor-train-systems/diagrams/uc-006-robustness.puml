@@ -1,0 +1,27 @@
+@startuml uc-006-robustness
+title UC-006 Monitor train systems: robustness (analysis) (draft)
+
+actor "Onboard computer" as OC
+actor "Dispatcher" as A
+boundary "Onboard feed" as B1
+boundary "Onboard state screen" as B2
+control "Monitor train systems" as C1
+entity "OnboardReading" as E1
+entity "NormalRange" as E2
+boundary "Health announcements" as B3
+
+OC -- B1
+B1 -- C1 : 1. receiveReading
+A -- B2
+B2 -- C1 : 4. onboardState
+C1 -- E2 : 2. judge
+C1 -- E1 : 3. keep
+C1 -- B3 : 3a. announce
+
+note bottom of B1 : driving adapter + inbound port health.ReceiveOnboardReadings
+note bottom of B2 : driving adapter + inbound port health.Onboard
+note bottom of C1 : application service (core)
+note bottom of E1 : domain object (core)
+note bottom of E2 : domain object (core)
+note bottom of B3 : outbound port health.Events + driven adapter
+@enduml

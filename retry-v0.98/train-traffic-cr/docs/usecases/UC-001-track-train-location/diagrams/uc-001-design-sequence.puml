@@ -1,0 +1,52 @@
+@startuml uc-001-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-001 Track train location: design sequence (draft)
+participant "GPS or location sensor" as X <<external>>
+participant "feeds/gps, feeds/location-sensors" as FA <<driving adapter>>
+participant "tracking.ReceiveReadings" as IP <<port>>
+participant "TrackTrainService" as SV <<application>>
+participant "tracking.Network" as NW <<port>>
+participant "PositionEstimator" as PE <<domain>>
+participant "TrackedTrain" as TT <<domain>>
+participant "PositionFix" as PF <<domain>>
+participant "tracking.Store" as ST <<port>>
+participant "store/postgres" as PG <<driven adapter>>
+participant "tracking.Events" as EV <<port>>
+participant "events/broker" as BR <<driven adapter>>
+
+X -> FA : 1. reading, in the sensor's format
+activate FA
+FA -> IP : receiveReading(reading)
+IP -> SV : receiveReading(reading)
+activate SV
+SV -> NW : isKnown(train)
+alt known
+  SV -> ST : find(train)
+  ST -> PG : find(train)
+  activate PG
+  PG --> SV : TrackedTrain, recent readings
+  deactivate PG
+  SV -> PE : 2. estimate(readings)
+  activate PE
+  PE --> SV : PositionFix
+  deactivate PE
+  SV -> PF : 3. isAccurate()
+  alt accurate
+    SV -> TT : 4. record(fix)
+    activate TT
+    TT -> PF : usedGps()
+    TT --> SV : tracked, or degraded (4a)
+    deactivate TT
+    SV -> ST : save(trackedTrain, event)
+    ST -> PG : save in one transaction, with the outbox row
+    SV -> EV : 5. publish(position.determined)
+    EV -> BR : send after commit
+  else 3a. not accurate
+    SV --> FA : not used, logged
+  end
+else 2a. unknown train
+  SV --> FA : discarded, logged
+end
+deactivate SV
+deactivate FA
+@enduml

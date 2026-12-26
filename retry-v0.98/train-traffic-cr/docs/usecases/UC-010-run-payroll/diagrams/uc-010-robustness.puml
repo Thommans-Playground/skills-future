@@ -1,0 +1,26 @@
+@startuml uc-010-robustness
+title UC-010 Run payroll: robustness (analysis) (draft)
+
+actor "Payroll officer" as A
+boundary "Payroll screen" as B1
+control "Run payroll" as C1
+control "Work out pay" as C2
+entity "PayRun" as E1
+entity "PayLine" as E2
+entity "StaffMember" as E3
+entity "WorkSpell" as E4
+
+A -- B1
+B1 -- C1 : 1, 4, 5. start, show, release, discard
+C1 -- E4 : 2. any open?
+C1 -- C2 : 3. each person
+C2 -- E3 : terms
+C2 -- E4 : closed spells
+C1 -- E1 : 3, 6. calculated, released
+E1 -- E2 : contains
+
+note bottom of B1 : driving adapter + inbound port payroll.PayRuns
+note bottom of C1 : application service (core)
+note bottom of C2 : domain service PayCalculator (core)
+note bottom of E1 : domain object (core)
+@enduml

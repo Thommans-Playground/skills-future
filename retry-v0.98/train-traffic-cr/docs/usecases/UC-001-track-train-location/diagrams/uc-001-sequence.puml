@@ -1,0 +1,43 @@
+@startuml uc-001-sequence
+!include ../../../diagrams/_style.puml
+title UC-001 Track train location (draft)
+participant "GPS receiver or location sensor" as X <<external>>
+participant "Train traffic management system" as S
+participant "Other hexagons (UC-003, UC-004, UC-005)" as O
+
+X -> S : 1. reading for a train
+activate S
+alt the train is known
+  S -> S : 2. combine into a position fix
+  activate S
+  deactivate S
+  S -> S : 3. check errors within 10 yards and 1.5 mph (RULE-007)
+  activate S
+  deactivate S
+  alt the fix is accurate
+    alt the fix used GPS
+      S -> S : 4. record fix; train tracked
+    else 4a. no GPS reading
+      S -> S : record fix; train degraded (RULE-005)
+    end
+    S ->> O : 5. position.determined
+  else #FBE3D6 3a. error over 10 yards or 1.5 mph
+    S -[#B34A00]-> S : fix not used; previous position kept
+  end
+else #FBE3D6 2a. unknown train
+  S -[#B34A00]-> S : reading discarded and logged
+end
+deactivate S
+
+== *a. reporting interval passes ==
+S -> S : no fix within the interval: train lost (RULE-006)
+activate S
+S ->> O : position.lost
+deactivate S
+note over S #FFF4A8 : OPEN-003: the reporting interval
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

@@ -1,0 +1,35 @@
+@startuml railway-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title railway data model (draft)
+
+package "railway (owns these)" {
+  entity "rw_region" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * name : text
+  }
+  entity "rw_track_section" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * region_id : uuid <<FK>>
+    * length_yards : integer
+    * status : text
+  }
+  entity "rw_train" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * train_number : text
+    * kind : text
+    * max_speed_mph : integer
+  }
+  entity "rw_onboard_system" as T3 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * train_id : uuid <<FK>>
+    * kind : text
+  }
+}
+T0 ||--o{ T1
+T2 ||--o{ T3
+@enduml

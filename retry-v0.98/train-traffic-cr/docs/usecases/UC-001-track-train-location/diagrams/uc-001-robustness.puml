@@ -1,0 +1,34 @@
+@startuml uc-001-robustness
+title UC-001 Track train location: robustness (analysis) (draft)
+
+actor "Navstar GPS" as G
+actor "Location sensor" as LS
+boundary "Reading feed" as B1
+boundary "Reporting timer" as B3
+control "Track train location" as C1
+entity "TrackedTrain" as E1
+entity "PositionFix" as E2
+entity "SensorReading" as E3
+boundary "Position announcements" as B2
+boundary "Train register" as B4
+
+G -- B1
+LS -- B1
+B1 -- C1 : 1. receiveReading
+B3 -- C1 : *a. checkReporting
+C1 -- B4 : 2a. is the train known?
+C1 -- E3 : 2. collect readings
+C1 -- E2 : 2-3. make and judge the fix
+C1 -- E1 : 4. record the fix, set status
+E1 -- E2 : has latest
+C1 -- B2 : 5. announce
+
+note bottom of B1 : driving adapter + inbound port tracking.ReceiveReadings
+note bottom of B3 : driving adapter + inbound port tracking.CheckReporting
+note bottom of C1 : application service (core)
+note bottom of E1 : domain object (core)
+note bottom of E2 : domain object (core)
+note bottom of E3 : domain object (core)
+note bottom of B2 : outbound port tracking.Events + driven adapter
+note bottom of B4 : outbound port tracking.Network + driven adapter
+@enduml

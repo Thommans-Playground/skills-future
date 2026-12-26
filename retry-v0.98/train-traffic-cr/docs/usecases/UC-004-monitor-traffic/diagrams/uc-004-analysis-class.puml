@@ -1,0 +1,41 @@
+@startuml uc-004-analysis-class
+' Analysis: the words this use case needs, in the ontology's terms. Fields only.
+title UC-004 Monitor traffic: the words (analysis) (draft)
+
+entity "Alert" as AL <<draft>> <<aggregate-root>> {
+  + kind : off-plan | lost | collision | reading | failure
+  + train
+  + region
+  + status : raised | cleared
+}
+class "DeviationTolerance" as DT <<draft>> <<value-object>> <<(V,white)>> {
+  + distance : yards
+  + time : seconds
+}
+entity "TrackedTrain" as TT <<draft>> <<aggregate-root>> {
+  + train
+  + status
+}
+class "PositionFix" as PF <<draft>> <<value-object>> <<(V,white)>> {
+  + section
+  + offset
+  + speed
+  + at
+}
+entity "Route" as RO <<draft>> <<aggregate-root>> {
+  + train
+  + steps
+  + status
+}
+entity "PlannedPath" as PP <<draft>> <<entity>> {
+  + train
+  + steps
+}
+
+AL "0..*" --> "1" TT : about
+TT "1" --> "0..1" PF : has latest
+RO "0..*" --> "0..1" PP : follows
+AL "0..*" --> "1" DT : judged by
+note bottom of DT : RULE-009 (value: OPEN-013)
+note bottom of AL : RULE-008: to the train's region
+@enduml

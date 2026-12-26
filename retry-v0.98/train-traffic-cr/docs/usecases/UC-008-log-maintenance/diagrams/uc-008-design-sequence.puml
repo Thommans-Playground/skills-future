@@ -1,0 +1,28 @@
+@startuml uc-008-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-008 Log maintenance: design sequence (draft)
+actor "Maintenance engineer" as A
+participant "api/health" as DA <<driving adapter>>
+participant "health.Maintenance" as IP <<port>>
+participant "LogMaintenanceService" as SV <<application>>
+participant "health.Network" as NW <<port>>
+participant "MaintenanceRecord" as MR <<domain>>
+participant "health.Store" as ST <<port>>
+
+A -> DA : 1. record a job
+activate DA
+DA -> IP : recordMaintenance(train, system, job)
+IP -> SV : recordMaintenance(train, system, job)
+activate SV
+SV -> NW : hasSystem(train, system)
+alt known and valid
+  SV -> MR : 2. record(train, system, job, by)
+  SV -> ST : add(record)
+  SV --> DA : 3. the record
+else 2a, 2b
+  SV --> DA : Refused(train.not-found or request.invalid)
+end
+deactivate SV
+DA --> A : the answer
+deactivate DA
+@enduml

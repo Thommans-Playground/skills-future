@@ -1,0 +1,16 @@
+@startuml track-section-states
+!include ../../../diagrams/_style.puml
+title TrackSection lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down[dashed]-> available : FR-006 add to the layout
+available -down[dashed]-> unavailable : FR-006 close
+unavailable -down[dashed]-> available : FR-006 reopen
+note right of available #FFF4A8 : OPEN-016: what makes a track section unavailable, and who reopens it
+legend right
+  | solid arrow: a use case makes this move; dashed: none yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

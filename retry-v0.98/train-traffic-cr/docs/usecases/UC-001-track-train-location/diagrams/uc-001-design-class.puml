@@ -1,0 +1,81 @@
+@startuml uc-001-design-class
+title UC-001 Track train location: ports and adapters (design) (draft)
+
+package "core" {
+  class "TrackTrainService" as SV <<application>> {
+    --
+    + receiveReading(reading) : void
+    + checkReporting(now) : void
+  }
+  class "TrackedTrain" as TT <<domain>> {
+    - train : TrainNumber
+    - status : TrackingStatus
+    - lastFix : PositionFix
+    - reportingInterval : Duration
+    --
+    + record(fix) : TrackingStatus
+    + markLostIfSilent(now) : boolean
+  }
+  class "PositionFix" as PF <<domain>> {
+    - positionError : Yards
+    - speedError : Mph
+    - usedGps : boolean
+    --
+    + isAccurate() : boolean
+    + usedGps() : boolean
+  }
+  class "PositionEstimator" as PE <<domain>> {
+    --
+    + estimate(readings) : PositionFix
+  }
+}
+interface "tracking.ReceiveReadings" as IP <<port>> {
+  + receiveReading(reading) : void
+}
+interface "tracking.CheckReporting" as IT <<port>> {
+  + checkReporting(now) : void
+}
+interface "tracking.Network" as NW <<port>> {
+  + isKnown(train) : boolean
+}
+interface "tracking.Store" as ST <<port>> {
+  + find(train) : TrackedTrain
+  + save(trackedTrain, event) : void
+}
+interface "tracking.Events" as EV <<port>> {
+  + publish(event) : void
+}
+interface "tracking.Clock" as CL <<port>> {
+  + now() : Instant
+}
+class "timer/reporting" as TM <<driving adapter>> {
+  + tick() : void
+}
+class "railway/client" as RC <<driven adapter>> {
+  + isKnown(train) : boolean
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + find(train) : TrackedTrain
+  + save(trackedTrain, event) : void
+}
+class "clock/system" as SC <<driven adapter>> {
+  + now() : Instant
+}
+
+TM ..|> IT : implements
+RC ..|> NW : implements
+PG ..|> ST : implements
+SC ..|> CL : implements
+SV ..|> IP : implements
+SV ..|> IT : implements
+TM ..> IT : calls
+SV ..> TT : uses
+SV ..> PE : uses
+TT ..> PF : uses
+SV ..> NW : needs
+SV ..> ST : needs
+SV ..> EV : needs
+SV ..> CL : needs
+note bottom of IP : its adapter waits for an ADR (hexagons page, Choices still open)
+note bottom of EV : its adapter waits for an ADR (hexagons page, Choices still open)
+@enduml

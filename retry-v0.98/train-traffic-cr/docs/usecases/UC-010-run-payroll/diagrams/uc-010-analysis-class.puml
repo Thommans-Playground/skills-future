@@ -1,0 +1,33 @@
+@startuml uc-010-analysis-class
+title UC-010 Run payroll: the words (analysis) (draft)
+
+entity "PayRun" as PR <<draft>> <<aggregate-root>> {
+  + startedBy
+  + releasedBy
+}
+entity "PayLine" as PL <<draft>> <<entity>> {
+  + normalHours
+  + overtimeHours
+  + pay
+}
+entity "PayPeriod" as PP <<draft>> <<value-object>> {
+  + firstDay
+  + lastDay
+}
+entity "StaffMember" as SM <<draft>> <<aggregate-root>> {
+  + staffNumber
+  + kind
+  + normalHourlyRate
+}
+entity "WorkSpell" as WS <<draft>> <<aggregate-root>> {
+  + start
+  + end
+}
+
+PR "0..1" --> "1" PP : covers
+PR "1" *-- "0..*" PL : contains
+PL "0..*" --> "1" SM : pays
+WS "0..*" --> "1" SM : is worked by
+note bottom of PL : RULE-016: overtime beyond 8 a day or 40 a week, once
+note bottom of PR : RULE-017: one per period, each person once
+@enduml

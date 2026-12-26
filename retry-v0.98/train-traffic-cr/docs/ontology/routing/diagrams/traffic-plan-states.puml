@@ -1,0 +1,16 @@
+@startuml traffic-plan-states
+!include ../../../diagrams/_style.puml
+title TrafficPlan lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> draft : UC-002 step 2 start a plan
+draft -down-> active : UC-002 step 6 submit
+active -down-> ended : UC-002 *c period ends
+note right of draft #FFF4A8 : OPEN-010: the planning period and what a plan holds
+legend right
+  | solid arrow: a use case makes this move; dashed: none yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

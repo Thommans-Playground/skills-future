@@ -1,0 +1,46 @@
+@startuml uc-001-analysis-class
+' Analysis: the words this use case needs, in the ontology's terms. Fields only.
+title UC-001 Track train location: the words (analysis) (draft)
+
+entity "TrackedTrain" as TT <<draft>> <<aggregate-root>> {
+  + train : train number
+  + status : tracked | degraded | lost
+  + reportingInterval : seconds
+}
+class "PositionFix" as PF <<draft>> <<value-object>> <<(V,white)>> {
+  + section : section id
+  + offset : yards
+  + speed : mph
+  + at : time
+  + positionError : yards
+  + speedError : mph
+  + usedGps : yes | no
+}
+class "SensorReading" as SR <<draft>> <<value-object>> <<(V,white)>> {
+  + source : gps | trackside | onboard
+  + value : raw
+  + at : time
+}
+entity "Train" as TR <<draft>> <<aggregate-root>> {
+  + trainNumber : id
+}
+entity "PositionDetermined" as PD <<draft>> <<domain-event>> {
+  + train
+  + fix
+}
+entity "PositionLost" as PL <<draft>> <<domain-event>> {
+  + train
+  + lastFix
+}
+class "NavstarGps" as G <<external>> {
+}
+class "LocationSensor" as LS <<external>> {
+}
+
+TT "0..1" --> "1" TR : tracks
+TT "1" --> "0..1" PF : has latest
+SR "0..*" --> "1" LS : comes from
+G "1" --> "0..*" SR : provides
+note bottom of PF : RULE-007: a fix over 10 yards or 1.5 mph is not used
+note bottom of TT : RULE-005, RULE-006: degraded without GPS; lost after the interval
+@enduml

@@ -1,0 +1,13 @@
+@startuml uc-009-state
+!include ../../../diagrams/_style.puml
+title UC-009 Record work spell: how it moves (draft)
+hide empty description
+
+state open <<draft>>
+state closed <<draft>>
+
+[*] --> open : UC-009 step 2
+open --> closed : UC-009 step 5
+open --> closed : UC-009 *b
+note right of open : 2a, 4a and an end before the start leave it as it was (AC-009-03, AC-009-05)
+@enduml

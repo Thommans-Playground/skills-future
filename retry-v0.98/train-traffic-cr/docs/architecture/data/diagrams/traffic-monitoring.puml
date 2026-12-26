@@ -1,0 +1,30 @@
+@startuml traffic-monitoring-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title traffic-monitoring data model (draft)
+
+package "traffic-monitoring (owns these)" {
+  entity "tm_alert" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * kind : text
+    * train_id : uuid
+    * region_id : uuid
+    * cause_id : text
+    * status : text
+  }
+  entity "tm_deviation_tolerance" as T1 <<draft>> {
+    * region_id : uuid <<PK>>
+    --
+    * distance_yards : integer
+    * time_s : integer
+  }
+  entity "tm_region_picture" as T2 <<draft>> {
+    * train_id : uuid <<PK>>
+    --
+    * region_id : uuid
+    position : jsonb
+    route : jsonb
+  }
+}
+@enduml

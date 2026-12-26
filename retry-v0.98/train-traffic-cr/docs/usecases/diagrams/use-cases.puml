@@ -1,0 +1,60 @@
+@startuml use-cases
+' Syntax: https://plantuml.com/use-case-diagram
+!include ../../diagrams/_style.puml
+!include ../../diagrams/_legend.puml
+title Train traffic management use cases (UC-001 to UC-008 approved; UC-009, UC-010 draft)
+left to right direction
+
+actor "Traffic planner" as PL
+actor "Dispatcher" as DI
+actor "Maintenance engineer" as ME
+actor "Driver" as DR
+actor "Payroll officer" as PO
+actor "Train crew member" as CM
+actor "Navstar GPS" as GPS <<external>>
+actor "Location sensor" as LS <<external>>
+actor "Onboard computer" as OC <<external>>
+actor "Trackside equipment" as TE <<external>>
+
+rectangle "Train traffic management system" {
+  package "Train routing" {
+    usecase "UC-002\nPlan traffic" as UC002 <<approved>>
+    usecase "UC-003\nRoute train" as UC003 <<approved>>
+  }
+  package "Train tracking" {
+    usecase "UC-001\nTrack train location" as UC001 <<approved>>
+    usecase "UC-004\nMonitor traffic" as UC004 <<approved>>
+  }
+  package "Collision avoidance" {
+    usecase "UC-005\nAvoid collision" as UC005 <<approved>>
+  }
+  package "Train health" {
+    usecase "UC-006\nMonitor train systems" as UC006 <<approved>>
+    usecase "UC-007\nPredict failure" as UC007 <<approved>>
+    usecase "UC-008\nLog maintenance" as UC008 <<approved>>
+  }
+  package "Crew time and payroll (kept apart)" {
+    usecase "UC-009\nRecord work spell" as UC009 <<draft>>
+    usecase "UC-010\nRun payroll" as UC010 <<draft>>
+  }
+}
+
+PL --> UC002
+DI --> UC003
+DI --> UC004
+DI --> UC005
+DI --> UC006
+ME --> UC008
+ME --> UC006
+GPS --> UC001
+LS --> UC001
+OC --> UC006
+UC003 --> OC
+UC003 --> TE
+UC005 --> OC
+UC005 --> DR
+UC007 --> DI
+CM --> UC009
+PO --> UC009
+PO --> UC010
+@enduml

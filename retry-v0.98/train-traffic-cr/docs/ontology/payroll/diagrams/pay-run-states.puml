@@ -1,0 +1,16 @@
+@startuml pay-run-states
+!include ../../../diagrams/_style.puml
+title PayRun lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> calculated : UC-010 step 3 start the pay run
+calculated -down-> released : UC-010 step 6 release
+calculated -right-> discarded : UC-010 5a discard
+note right of released #FFF4A8 : OPEN-022: payment, payslips and reports after release
+legend right
+  | solid arrow: a use case makes this move; dashed: none yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

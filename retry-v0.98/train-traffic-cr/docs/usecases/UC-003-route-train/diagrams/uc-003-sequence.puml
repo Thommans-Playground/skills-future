@@ -1,0 +1,57 @@
+@startuml uc-003-sequence
+!include ../../../diagrams/_style.puml
+title UC-003 Route train (draft)
+actor "Dispatcher" as A
+participant "Train traffic management system" as S
+participant "Onboard computer" as OC <<external>>
+participant "Trackside equipment" as TE <<external>>
+
+A -> S : 1. ask for a route for a train
+activate S
+group within 1 second (AC-003-13)
+  alt own region and a free path
+    S -> S : 2. draw up the route (RULE-001, RULE-002, RULE-004)
+    activate S
+    deactivate S
+    S --> A : 3. proposed route, sections held
+  else #FBE3D6 1a. another region
+    S -[#B34A00]-> A : "You cannot do this for that region."
+  else #FBE3D6 2a. no free path
+    S -[#B34A00]-> A : "No free route to the destination now."
+    note over S : nothing held
+  end
+end
+deactivate S
+A -> S : 4. approve
+activate S
+alt proposed
+  S -> OC : 5. route
+  activate OC
+  S -> TE : route for each section
+  activate TE
+  TE --> S : set
+  deactivate TE
+  alt the train confirms
+    OC --> S : confirmed
+  else #FBE3D6 5a. no confirmation
+    S -[#B34A00]-> A : "IC 101 has not confirmed its route."
+  end
+  deactivate OC
+  S --> A : issued; route.issued announced
+else #FBE3D6 4a. rejected by the dispatcher
+  S -[#B34A00]-> A : rejected; sections released
+else #FBE3D6 4b. already issued or rejected
+  S -[#B34A00]-> A : refused; the route stays as it was
+end
+deactivate S
+== 6. later: the train arrives ==
+S -> S : position at the destination: completed, sections released
+== *a. a section on the route closes ==
+S -> A : a new proposed route around it (back to step 3)
+note over S #FFF4A8 : OPEN-017: how long to hold and to wait for confirmation
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

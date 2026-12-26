@@ -1,0 +1,45 @@
+@startuml payroll-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title payroll data model (draft)
+
+package "payroll (owns these; no traffic context reaches them)" {
+  entity "py_staff_member" as T0 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * staff_number : text
+    * kind : text
+    normal_hourly_rate : numeric
+    pay_terms : jsonb
+  }
+  entity "py_work_spell" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * staff_id : uuid <<FK>>
+    * status : text
+    * start_at : timestamptz
+    end_at : timestamptz
+    closed_by : text
+  }
+  entity "py_pay_run" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * period_first_day : date
+    * status : text
+    * started_by : text
+    released_by : text
+  }
+  entity "py_pay_line" as T3 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * pay_run_id : uuid <<FK>>
+    * staff_id : uuid <<FK>>
+    normal_hours : numeric
+    overtime_hours : numeric
+    * pay : numeric
+  }
+}
+T0 ||--o{ T1
+T2 ||--o{ T3
+T0 ||--o{ T3
+@enduml

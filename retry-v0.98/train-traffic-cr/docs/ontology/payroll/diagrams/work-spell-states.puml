@@ -1,0 +1,16 @@
+@startuml work-spell-states
+!include ../../../diagrams/_style.puml
+title WorkSpell lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> open : UC-009 step 2 sign on
+open -down-> closed : UC-009 step 5 sign off
+open -down-> closed : UC-009 *b payroll officer closes
+note right of open #FFF4A8 : OPEN-020: where and how crew sign on and off
+legend right
+  | solid arrow: a use case makes this move; dashed: none yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

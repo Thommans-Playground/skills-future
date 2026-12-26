@@ -1,0 +1,53 @@
+@startuml uc-009-design-class
+title UC-009 Record work spell: ports and adapters (design) (draft)
+
+package "core" {
+  class "RecordWorkSpellService" as SV <<application>> {
+    --
+    + signOn() : WorkSpell
+    + signOff() : WorkSpell
+    + closeSpell(spell, end) : WorkSpell
+  }
+  class "WorkSpell" as WS <<domain>> {
+    - staff : StaffId
+    - start : Time
+    - end : Time
+    - closedBy : PersonId
+    --
+    + open(staff, at) : WorkSpell
+    + close(at, by) : void
+    + hours() : Hours
+  }
+}
+interface "payroll.WorkSpells" as IP <<port>> {
+  + signOn() : WorkSpell
+  + signOff() : WorkSpell
+  + closeSpell(spell, end) : WorkSpell
+}
+interface "payroll.Clock" as CK <<port>> {
+  + now() : Time
+}
+interface "payroll.Store" as ST <<port>> {
+  + openSpellOf(staff) : WorkSpell
+  + save(spell) : void
+}
+class "api/payroll" as DA <<driving adapter>> {
+  + post /spells
+  + post /spells/current/sign-off
+  + post /spells/{id}/close
+}
+class "clock/system" as CS <<driven adapter>> {
+  + now
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + openSpellOf, save
+}
+
+CS ..|> CK : implements
+PG ..|> ST : implements
+SV ..|> IP : implements
+DA ..> IP : calls
+SV ..> WS : creates
+SV ..> CK : needs
+SV ..> ST : needs
+@enduml

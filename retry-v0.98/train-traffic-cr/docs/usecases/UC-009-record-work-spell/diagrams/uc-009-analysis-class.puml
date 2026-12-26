@@ -1,0 +1,16 @@
+@startuml uc-009-analysis-class
+title UC-009 Record work spell: the words (analysis) (draft)
+
+entity "WorkSpell" as WS <<draft>> <<aggregate-root>> {
+  + start : time
+  + end : time
+  + closedBy
+}
+entity "StaffMember" as SM <<draft>> <<aggregate-root>> {
+  + staffNumber
+  + kind : train crew | other
+}
+
+WS "0..*" --> "1" SM : is worked by
+note bottom of WS : at most one open spell per crew member
+@enduml
