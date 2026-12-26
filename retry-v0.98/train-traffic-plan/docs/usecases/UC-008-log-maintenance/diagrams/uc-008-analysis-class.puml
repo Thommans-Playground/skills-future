@@ -1,0 +1,24 @@
+@startuml uc-008-analysis-class
+' Analysis: the words this use case needs, in the ontology's terms. Fields only.
+title UC-008 Log maintenance: the words (analysis) (draft)
+
+entity "MaintenanceRecord" as MR <<draft>> <<aggregate-root>> {
+  + train
+  + system
+  + work : text
+  + by : engineer
+  + done : date
+  + corrects : record id
+}
+entity "OnboardSystem" as OS <<draft>> <<entity>> {
+  + name
+}
+entity "Train" as TR <<draft>> <<aggregate-root>> {
+  + trainNumber
+}
+
+MR "0..*" --> "1" OS : on
+TR "1" *-- "1..*" OS : has
+MR "0..1" --> "0..1" MR : corrects
+note bottom of MR : RULE-015: never changed
+@enduml

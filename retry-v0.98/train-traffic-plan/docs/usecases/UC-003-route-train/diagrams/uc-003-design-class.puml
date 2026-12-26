@@ -1,0 +1,106 @@
+@startuml uc-003-design-class
+title UC-003 Route train: ports and adapters (design) (draft)
+
+package "core" {
+  class "RouteTrainService" as SV <<application>> {
+    --
+    + drawRoute(train, destination) : Route
+    + approveRoute(route) : Result
+    + rejectRoute(route) : Result
+    + sectionClosed(section) : void
+    + positionDetermined(train, fix) : void
+  }
+  class "Router" as RT <<domain>> {
+    --
+    + draw(train, destination, sections, path, reservations) : Route
+  }
+  class "Route" as RO <<domain>> {
+    - train : TrainNumber
+    - steps : RouteStep[]
+    - status : RouteStatus
+    --
+    + propose(steps) : Route
+    + approve(dispatcher) : Result
+    + reject() : Result
+    + supersede() : void
+    + complete() : void
+  }
+  class "SectionReservation" as SR <<domain>> {
+    - section : SectionId
+    - slots : Slot[]
+    --
+    + hold(route, during) : Result
+    + release(route) : void
+  }
+}
+interface "routing.RouteTrains" as IP <<port>> {
+  + drawRoute(train, destination) : Route
+  + approveRoute(route) : Result
+  + rejectRoute(route) : Result
+}
+interface "routing.OnSectionClosed" as IC <<port>> {
+  + sectionClosed(section) : void
+}
+interface "routing.OnPositionDetermined" as IQ <<port>> {
+  + positionDetermined(train, fix) : void
+}
+interface "routing.Network" as NW <<port>> {
+  + availableSections(region) : TrackSection[]
+}
+interface "routing.Plans" as PL <<port>> {
+  + plannedPath(train) : PlannedPath
+}
+interface "routing.Reservations" as RS <<port>> {
+  + reservationsOn(sections, times) : SectionReservation[]
+  + save(reservations) : void
+}
+interface "routing.Routes" as RR <<port>> {
+  + find(route) : Route
+  + save(route) : void
+}
+interface "routing.TrainLink" as TL <<port>> {
+  + send(route) : Ack
+}
+interface "routing.TracksideLink" as KL <<port>> {
+  + send(route) : Ack
+}
+interface "routing.Events" as EV <<port>> {
+  + publish(event) : void
+}
+class "api/routing" as DA <<driving adapter>> {
+  + post /trains/{id}/routes
+  + post /routes/{id}/approve
+  + post /routes/{id}/reject
+}
+class "railway/client" as RC <<driven adapter>> {
+  + availableSections(region)
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + find, save
+}
+
+RC ..|> NW : implements
+PG ..|> PL : implements
+PG ..|> RS : implements
+PG ..|> RR : implements
+SV ..|> IP : implements
+SV ..|> IC : implements
+SV ..|> IQ : implements
+DA ..> IP : calls
+SV ..> RT : uses
+SV ..> RO : uses
+RT ..> RO : creates
+RT ..> SR : uses
+SV ..> NW : needs
+SV ..> PL : needs
+SV ..> RS : needs
+SV ..> RR : needs
+SV ..> TL : needs
+SV ..> KL : needs
+SV ..> EV : needs
+note bottom of IC : called by events/consumer, which waits for an ADR
+note bottom of IQ : called by events/consumer, which waits for an ADR
+note bottom of TL : its adapter waits for an ADR (hexagons page, Choices still open)
+note bottom of KL : its adapter waits for an ADR (hexagons page, Choices still open)
+note bottom of EV : its adapter waits for an ADR (hexagons page, Choices still open)
+@enduml

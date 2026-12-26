@@ -1,0 +1,50 @@
+@startuml uc-008-design-class
+title UC-008 Log maintenance: ports and adapters (design) (draft)
+
+package "core" {
+  class "LogMaintenanceService" as SV <<application>> {
+    --
+    + recordMaintenance(train, system, job) : MaintenanceRecord
+    + listMaintenance(train, system) : MaintenanceRecord[]
+  }
+  class "MaintenanceRecord" as MR <<domain>> {
+    - train : TrainNumber
+    - system : SystemName
+    - work : Text
+    - by : PersonId
+    - done : Date
+    - corrects : RecordId
+    --
+    + record(train, system, job, by) : MaintenanceRecord
+  }
+}
+interface "health.Maintenance" as IP <<port>> {
+  + recordMaintenance(train, system, job) : MaintenanceRecord
+  + listMaintenance(train, system) : MaintenanceRecord[]
+}
+interface "health.Network" as NW <<port>> {
+  + hasSystem(train, system) : boolean
+}
+interface "health.Store" as ST <<port>> {
+  + add(record) : void
+  + history(train, system) : MaintenanceRecord[]
+}
+class "api/health" as DA <<driving adapter>> {
+  + post /trains/{id}/maintenance
+  + get /trains/{id}/maintenance
+}
+class "railway/client" as RC <<driven adapter>> {
+  + hasSystem
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + add, history
+}
+
+RC ..|> NW : implements
+PG ..|> ST : implements
+SV ..|> IP : implements
+DA ..> IP : calls
+SV ..> MR : creates
+SV ..> NW : needs
+SV ..> ST : needs
+@enduml

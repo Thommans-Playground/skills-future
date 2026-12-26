@@ -1,0 +1,35 @@
+@startuml uc-006-sequence
+!include ../../../diagrams/_style.puml
+title UC-006 Monitor train systems (draft)
+participant "Onboard computer" as OC <<external>>
+participant "Train traffic management system" as S
+actor "Dispatcher" as A
+
+OC -> S : 1. reading of an onboard system
+activate S
+alt known train and system
+  S -> S : 2. check its normal range (RULE-013)
+  alt in range
+    S -> S : 3. keep as latest
+  else #FBE3D6 3a. out of range
+    S -[#B34A00]-> A : alert "IC 101: brake pressure out of range" (UC-004)
+  end
+else #FBE3D6 2a. unknown
+  S -[#B34A00]-> S : discarded and logged
+end
+deactivate S
+A -> S : 4. open the train's onboard state
+activate S
+alt allowed
+  S --> A : 5. each system's latest reading and range
+else #FBE3D6 4a. another region
+  S -[#B34A00]-> A : "You cannot do this for that region."
+end
+deactivate S
+note over S #FFF4A8 : OPEN-011: readings and their ranges
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

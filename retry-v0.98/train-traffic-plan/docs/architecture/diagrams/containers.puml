@@ -1,0 +1,37 @@
+@startuml containers
+!include ../../diagrams/_style.puml
+!include ../../diagrams/_legend.puml
+title Train traffic management system: containers (draft)
+actor "Dispatcher, planner, engineer" as U
+rectangle "Console (Next.js)" as C <<draft>>
+rectangle "Gateway" as GW <<draft>>
+rectangle "railway-service" as RW <<draft>>
+rectangle "routing-service" as RO <<draft>>
+rectangle "tracking-service" as TT <<draft>>
+rectangle "monitoring-service" as TM <<draft>>
+rectangle "collision-service" as CA <<draft>>
+rectangle "health-service" as TH <<draft>>
+queue "Message broker (not chosen)" as B <<proposed>>
+node "Trains, sensors, trackside" as X <<external>>
+U --> C
+C --> GW : HTTPS, WebSocket
+GW --> RO
+GW --> TM
+GW --> CA
+GW --> TH
+GW --> RW
+RO --> RW : network
+CA --> RW : geometry, braking
+TT --> RW : sections
+TH --> RW : trains
+RW ..> B : track-section.closed
+RO ..> B : route.issued
+TT ..> B : position.*
+CA ..> B : collision.*
+TH ..> B : reading.out-of-range, failure.likely
+B ..> TM : all events
+X --> TT : readings
+X --> TH : onboard readings
+CA --> X : brake commands
+RO --> X : routes
+@enduml

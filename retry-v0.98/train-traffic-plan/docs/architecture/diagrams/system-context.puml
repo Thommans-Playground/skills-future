@@ -1,0 +1,23 @@
+@startuml system-context
+!include ../../diagrams/_style.puml
+!include ../../diagrams/_legend.puml
+title Train traffic management system: system context (draft)
+actor "Traffic planner" as P
+actor "Dispatcher" as D
+actor "Maintenance engineer" as M
+rectangle "Train traffic management system" as S <<draft>>
+node "Onboard computer" as T <<external>>
+node "Trackside equipment" as W <<external>>
+cloud "Navstar GPS" as G <<external>>
+node "Neighbouring operators' systems" as N <<external>>
+P --> S : plans traffic
+D --> S : approves routes, watches, stops trains
+M --> S : records maintenance
+S --> T : routes, brake commands, alerts
+T --> S : position, readings
+S --> W : routes
+W --> S : location readings, faults
+G --> S : satellite readings
+N ..> S : trains at the boundary (planned)
+note right of N #FFF4A8 : OPEN-005: which neighbours, which interface
+@enduml

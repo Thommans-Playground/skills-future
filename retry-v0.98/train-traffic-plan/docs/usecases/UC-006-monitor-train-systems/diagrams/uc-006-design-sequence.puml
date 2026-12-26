@@ -1,0 +1,32 @@
+@startuml uc-006-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-006 Monitor train systems: design sequence (draft)
+participant "feeds/onboard" as FA <<driving adapter>>
+participant "health.ReceiveOnboardReadings" as IP <<port>>
+participant "MonitorOnboardService" as SV <<application>>
+participant "health.Network" as NW <<port>>
+participant "NormalRange" as NR <<domain>>
+participant "health.Store" as ST <<port>>
+participant "health.Events" as EV <<port>>
+
+FA -> IP : receiveReading(reading)
+activate FA
+IP -> SV : receiveReading(reading)
+activate SV
+SV -> NW : hasSystem(train, system)
+alt known
+  SV -> ST : rangeOf(measure)
+  SV -> NR : 2. contains(value)
+  activate NR
+  NR --> SV : in or out
+  deactivate NR
+  SV -> ST : 3. keep(reading, event?)
+  opt 3a. out of range
+    SV -> EV : publish(reading.out-of-range)
+  end
+else 2a. unknown
+  SV --> FA : discarded, logged
+end
+deactivate SV
+deactivate FA
+@enduml

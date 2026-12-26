@@ -1,0 +1,74 @@
+@startuml uc-004-design-class
+title UC-004 Monitor traffic: ports and adapters (design) (draft)
+
+package "core" {
+  class "MonitorTrafficService" as SV <<application>> {
+    --
+    + regionPicture(region) : Picture
+    + listAlerts(region) : Alert[]
+    + onEvent(event) : void
+  }
+  class "RegionPicture" as RP <<domain>> {
+    - region : RegionId
+    - trains : TrainRow[]
+    --
+    + update(train, fix) : void
+  }
+  class "DeviationTolerance" as DT <<domain>> {
+    - distance : Yards
+    - time : Duration
+    --
+    + isOffPlan(fix, plannedAt) : boolean
+  }
+  class "Alert" as AL <<domain>> {
+    - kind : AlertKind
+    - train : TrainNumber
+    - region : RegionId
+    - status : AlertStatus
+    --
+    + raise(train, region) : Alert
+    + clear() : void
+  }
+}
+interface "monitoring.RegionPicture" as IP <<port>> {
+  + regionPicture(region) : Picture
+}
+interface "monitoring.Alerts" as IA <<port>> {
+  + listAlerts(region) : Alert[]
+}
+interface "monitoring.OnEvents" as IE <<port>> {
+  + onEvent(event) : void
+}
+interface "monitoring.Store" as ST <<port>> {
+  + picture(region) : RegionPicture
+  + seen(event) : boolean
+  + save(picture, alert, eventId) : void
+}
+interface "monitoring.ConsolePush" as CP <<port>> {
+  + push(alert) : void
+}
+class "api/monitoring" as DA <<driving adapter>> {
+  + get /regions/{id}/picture
+  + get /regions/{id}/alerts
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + picture, seen, save
+}
+class "push/websocket" as WS <<driven adapter>> {
+  + push(alert)
+}
+
+PG ..|> ST : implements
+WS ..|> CP : implements
+SV ..|> IP : implements
+SV ..|> IA : implements
+SV ..|> IE : implements
+DA ..> IP : calls
+DA ..> IA : calls
+SV ..> RP : uses
+SV ..> DT : uses
+SV ..> AL : uses
+SV ..> ST : needs
+SV ..> CP : needs
+note bottom of IE : called by events/consumer, which waits for an ADR
+@enduml

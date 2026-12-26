@@ -1,0 +1,39 @@
+@startuml uc-004-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-004 Monitor traffic: design sequence (draft)
+participant "events/consumer" as EC <<driving adapter>>
+participant "monitoring.OnEvents" as IP <<port>>
+participant "MonitorTrafficService" as SV <<application>>
+participant "RegionPicture" as RP <<domain>>
+participant "DeviationTolerance" as DT <<domain>>
+participant "Alert" as AL <<domain>>
+participant "monitoring.Store" as ST <<port>>
+participant "monitoring.ConsolePush" as CP <<port>>
+participant "push/websocket" as WS <<driven adapter>>
+
+EC -> IP : onEvent(position.determined)
+activate EC
+IP -> SV : onEvent(event)
+activate SV
+SV -> ST : seen(event)?
+alt new
+  SV -> RP : 4. update(train, fix)
+  SV -> DT : 4. isOffPlan(fix, plannedAt)
+  activate DT
+  alt beyond the tolerance
+    DT --> SV : yes
+    SV -> AL : 5a. raise(train, region)
+    SV -> ST : save(picture, alert, event id)
+    SV -> CP : push(alert)
+    CP -> WS : to the region's consoles
+  else within
+    DT --> SV : no
+    SV -> ST : save(picture, event id)
+  end
+  deactivate DT
+else seen before
+  SV --> EC : dropped
+end
+deactivate SV
+deactivate EC
+@enduml

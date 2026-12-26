@@ -1,0 +1,45 @@
+@startuml uc-007-analysis-class
+' Analysis: the words this use case needs, in the ontology's terms. Fields only.
+title UC-007 Predict failure: the words (analysis) (draft)
+
+entity "FailurePrediction" as FP <<draft>> <<aggregate-root>> {
+  + train
+  + system
+  + until : time
+  + likelihood : percent or unknown
+  + made : time
+}
+class "FailureThreshold" as FT <<draft>> <<value-object>> <<(V,white)>> {
+  + system
+  + likelihood : percent
+}
+class "OnboardReading" as OR <<draft>> <<value-object>> <<(V,white)>> {
+  + system
+  + value
+  + at
+}
+entity "MaintenanceRecord" as MR <<draft>> <<aggregate-root>> {
+  + train
+  + system
+  + done : time
+}
+entity "OnboardSystem" as OS <<draft>> <<entity>> {
+  + name
+}
+entity "Route" as RO <<draft>> <<aggregate-root>> {
+  + train
+  + ends : time
+}
+entity "FailureLikely" as FL <<draft>> <<domain-event>> {
+  + train
+  + system
+  + likelihood
+}
+
+FP "0..*" --> "1" OS : about
+FP "0..*" --> "1" FT : judged by
+FP "0..*" --> "1" RO : up to the end of
+OR "0..*" --> "1" OS : of
+MR "0..*" --> "1" OS : on
+note bottom of FT : RULE-014 (values: OPEN-004)
+@enduml

@@ -1,0 +1,38 @@
+@startuml uc-005-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-005 Avoid collision: design sequence (draft)
+participant "events/consumer" as EC <<driving adapter>>
+participant "collision.OnTrainMoved" as IP <<port>>
+participant "AvoidCollisionService" as SV <<application>>
+participant "collision.Network" as NW <<port>>
+participant "CollisionDetector" as CD <<domain>>
+participant "ThreatenedCollision" as TC <<domain>>
+participant "collision.Store" as ST <<port>>
+participant "collision.TrainLink" as TL <<port>>
+participant "collision.Events" as EV <<port>>
+
+EC -> IP : trainMoved(position.determined)
+activate EC
+IP -> SV : trainMoved(event)
+activate SV
+SV -> NW : neighbours(train), brakingFigures(trains)
+SV -> CD : 2. judge(train, neighbours)
+activate CD
+alt breach ahead
+  CD --> SV : pair, closest distance
+  SV -> TC : 3. detect(pair)
+  SV -> TL : alertDrivers(pair)
+  SV -> ST : save(collision, event)
+  SV -> EV : publish(collision.threatened)
+  opt at braking point
+    SV -> TC : 4. brake(train)
+    SV -> TL : brake(train)
+    SV -> ST : save(collision)
+  end
+else 2a. no threat
+  CD --> SV : none
+end
+deactivate CD
+deactivate SV
+deactivate EC
+@enduml
