@@ -1,0 +1,28 @@
+@startuml uc-007-sequence
+!include ../../../diagrams/_style.puml
+title UC-007 Predict failure (draft)
+participant "Train traffic management system" as S
+actor "Dispatcher" as A
+
+== 1. a route is issued (UC-003) ==
+S -> S : 2. estimate each onboard system's likelihood of failing before the route ends
+activate S
+alt enough readings
+  S -> S : 3. record the predictions
+else #FBE3D6 2a. too few readings
+  S -[#B34A00]-> A : "IC 101: traction, too few readings to predict"
+end
+alt above its threshold (RULE-014)
+  S -> A : 4. alert "IC 101: traction likely to fail before 09:00" (UC-004)
+else #FBE3D6 4a. all below
+  S -> S : kept, no warning
+end
+deactivate S
+== *a. the prediction interval passes ==
+S -> S : predict again
+note over S #FFF4A8 : OPEN-004 thresholds; OPEN-018 method
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

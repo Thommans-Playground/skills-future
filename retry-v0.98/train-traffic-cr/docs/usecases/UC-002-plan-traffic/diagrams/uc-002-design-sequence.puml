@@ -1,0 +1,41 @@
+@startuml uc-002-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-002 Plan traffic: design sequence (draft)
+actor "Traffic planner" as A
+participant "api/routing" as DA <<driving adapter>>
+participant "routing.PlanTraffic" as IP <<port>>
+participant "PlanTrafficService" as SV <<application>>
+participant "routing.Network" as NW <<port>>
+participant "TrafficPlan" as TP <<domain>>
+participant "routing.Plans" as PL <<port>>
+participant "store/postgres" as PG <<driven adapter>>
+
+A -> DA : 4. submit
+activate DA
+DA -> IP : submitPlan(plan)
+IP -> SV : submitPlan(plan)
+activate SV
+SV -> SV : mayAct(person, plan, region)
+SV -> PL : find(plan)
+PL -> PG : find(plan)
+activate PG
+PG --> SV : TrafficPlan
+deactivate PG
+SV -> PL : activePlans(region, period)
+SV -> TP : 5. submit(otherActive)
+activate TP
+alt no conflict
+  TP --> SV : active
+  SV -> PL : save(plan)
+  SV --> DA : 6. active
+else 5a. conflict
+  TP --> SV : Refused(plan.conflict)
+  SV --> DA : refused, naming trains and section
+else 6a. another active plan
+  TP --> SV : Refused(plan.conflict)
+end
+deactivate TP
+deactivate SV
+DA --> A : the answer
+deactivate DA
+@enduml

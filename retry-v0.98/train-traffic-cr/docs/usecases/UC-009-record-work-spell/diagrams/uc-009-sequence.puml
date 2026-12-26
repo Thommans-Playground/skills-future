@@ -1,0 +1,39 @@
+@startuml uc-009-sequence
+!include ../../../diagrams/_style.puml
+title UC-009 Record work spell (draft)
+actor "Train crew member" as A
+participant "Train traffic management system (payroll)" as S
+actor "Payroll officer" as P
+
+A -> S : 1. sign on
+activate S
+alt train crew, no open spell
+  S -> S : 2. open a work spell, starting now
+  S --> A : 3. "Signed on at 06:02."
+else #FBE3D6 2a. already signed on
+  S -[#B34A00]-> A : "You are already signed on since 06:02."
+else #FBE3D6 2b. not train crew
+  S -[#B34A00]-> A : "Only train crew sign on here."
+end
+deactivate S
+... the spell of work ...
+A -> S : 4. sign off
+activate S
+alt an open spell
+  S -> S : 5. close the spell, ending now
+  S --> A : its hours
+else #FBE3D6 4a. not signed on
+  S -[#B34A00]-> A : "You are not signed on."
+end
+deactivate S
+opt *b. not signed off
+  P -> S : close the spell with the end reported
+  activate S
+  S --> P : closed, noted as closed by the payroll officer
+  deactivate S
+end
+note right of S #FFF4A8 : OPEN-020: where and how crew sign on and off
+legend right
+  |<#FBE3D6> failure path, numbered |
+endlegend
+@enduml

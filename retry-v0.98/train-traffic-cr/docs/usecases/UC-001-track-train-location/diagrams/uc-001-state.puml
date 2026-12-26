@@ -1,0 +1,17 @@
+@startuml uc-001-state
+!include ../../../diagrams/_style.puml
+title UC-001 Track train location: how it moves (draft)
+hide empty description
+
+state tracked <<draft>>
+state degraded <<draft>>
+state lost <<draft>>
+
+[*] --> tracked : UC-001 step 4
+tracked --> degraded : UC-001 4a
+degraded --> tracked : UC-001 4b
+tracked --> lost : UC-001 *a
+degraded --> lost : UC-001 *a
+lost --> tracked : UC-001 4b
+note right of tracked : 3a leaves it where it was (AC-001-06)
+@enduml

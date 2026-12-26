@@ -1,0 +1,46 @@
+@startuml uc-009-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-009 Record work spell: design sequence (draft)
+actor "Train crew member" as A
+participant "api/payroll" as DA <<driving adapter>>
+participant "payroll.WorkSpells" as IP <<port>>
+participant "RecordWorkSpellService" as SV <<application>>
+participant "payroll.Clock" as CK <<port>>
+participant "WorkSpell" as WS <<domain>>
+participant "payroll.Store" as ST <<port>>
+
+A -> DA : 1. sign on
+activate DA
+DA -> IP : signOn()
+IP -> SV : signOn()
+activate SV
+SV -> ST : openSpellOf(person)
+alt train crew, none open
+  SV -> CK : now()
+  SV -> WS : 2. open(person, now)
+  SV -> ST : save(spell)
+  SV --> DA : 3. the open spell
+else 2a, 2b
+  SV --> DA : Refused(spell.already-open or auth.forbidden)
+end
+deactivate SV
+DA --> A : the answer
+deactivate DA
+A -> DA : 4. sign off
+activate DA
+DA -> IP : signOff()
+IP -> SV : signOff()
+activate SV
+SV -> ST : openSpellOf(person)
+alt one open
+  SV -> CK : now()
+  SV -> WS : 5. close(now, person)
+  SV -> ST : save(spell)
+  SV --> DA : the closed spell and its hours
+else 4a
+  SV --> DA : Refused(spell.none-open)
+end
+deactivate SV
+DA --> A : the answer
+deactivate DA
+@enduml

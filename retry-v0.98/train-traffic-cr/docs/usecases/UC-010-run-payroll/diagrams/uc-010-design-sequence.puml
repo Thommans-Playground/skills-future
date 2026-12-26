@@ -1,0 +1,47 @@
+@startuml uc-010-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-010 Run payroll: design sequence (draft)
+actor "Payroll officer" as A
+participant "api/payroll" as DA <<driving adapter>>
+participant "payroll.PayRuns" as IP <<port>>
+participant "RunPayrollService" as SV <<application>>
+participant "payroll.Store" as ST <<port>>
+participant "PayCalculator" as PC <<domain>>
+participant "PayRun" as PR <<domain>>
+
+A -> DA : 1. start the pay run
+activate DA
+DA -> IP : startPayRun(period)
+IP -> SV : startPayRun(period)
+activate SV
+SV -> ST : runOf(period), openSpellsIn(period), staffWithoutTerms()
+alt 2. ready
+  loop each staff member
+    SV -> ST : spellsOf(staff, period)
+    SV -> PC : 3. line(staff, spells)
+  end
+  SV -> PR : calculate(period, lines)
+  SV -> ST : save(run)
+  SV --> DA : 4. the run
+else 1a, 2a, 2b, 2c
+  SV --> DA : Refused(auth.forbidden, payrun.already-run, payrun.open-spells, payrun.period-not-ended or payrun.no-rate)
+end
+deactivate SV
+DA --> A : the answer
+deactivate DA
+A -> DA : 5. release
+activate DA
+DA -> IP : releasePayRun(run)
+IP -> SV : releasePayRun(run)
+activate SV
+SV -> PR : release(by)
+alt calculated
+  SV -> ST : save(run)
+  SV --> DA : 6. released
+else *b
+  SV --> DA : Refused(payrun.released)
+end
+deactivate SV
+DA --> A : the answer
+deactivate DA
+@enduml

@@ -1,0 +1,36 @@
+@startuml uc-005-robustness
+title UC-005 Avoid collision: robustness (analysis) (draft)
+
+actor "Dispatcher" as A
+boundary "Position and route events" as B1
+boundary "Intervention screen" as B2
+control "Avoid collision" as C1
+control "CollisionDetector" as C2
+entity "ThreatenedCollision" as E1
+entity "SafeSeparation" as E2
+entity "TrackedTrain" as E3
+boundary "Train radio" as B3
+boundary "Collision announcements" as B4
+actor "Onboard computer" as OC
+
+B1 -- C1 : 1. trainMoved
+A -- B2
+B2 -- C1 : 5. orderStop
+C1 -- C2 : 2. judge pairs
+C2 -- E3 : positions
+C2 -- E2 : separation
+C1 -- E1 : 3-5. record, brake, resolve
+C1 -- B3 : 3, 4. alert drivers, brake
+C1 -- B4 : 3. collision.threatened
+B3 -- OC
+
+note bottom of B1 : driving adapter + inbound port collision.OnTrainMoved
+note bottom of B2 : driving adapter + inbound port collision.Intervene
+note bottom of C1 : application service (core)
+note bottom of C2 : domain service (core)
+note bottom of E1 : domain object (core)
+note bottom of E2 : domain object (core)
+note bottom of E3 : domain object (core)
+note bottom of B3 : outbound port collision.TrainLink + driven adapter
+note bottom of B4 : outbound port collision.Events + driven adapter
+@enduml

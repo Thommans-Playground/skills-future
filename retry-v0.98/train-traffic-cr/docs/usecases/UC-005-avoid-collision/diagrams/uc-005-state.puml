@@ -1,0 +1,15 @@
+@startuml uc-005-state
+!include ../../../diagrams/_style.puml
+title UC-005 Avoid collision: how it moves (draft)
+hide empty description
+
+state detected <<draft>>
+state braking <<draft>>
+state resolved <<draft>>
+
+[*] --> detected : UC-005 step 3
+detected --> braking : UC-005 step 4
+detected --> resolved : UC-005 4a
+braking --> resolved : UC-005 step 5
+note right of braking : *b refused: braking stands (AC-005-08)
+@enduml

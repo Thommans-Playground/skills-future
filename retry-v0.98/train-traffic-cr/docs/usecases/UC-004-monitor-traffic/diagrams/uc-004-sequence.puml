@@ -1,0 +1,31 @@
+@startuml uc-004-sequence
+!include ../../../diagrams/_style.puml
+title UC-004 Monitor traffic (draft)
+actor "Dispatcher" as A
+participant "Train traffic management system" as S
+
+A -> S : 1. open the region picture
+activate S
+alt own region
+  S --> A : 2. every train: position, speed, status, route (within 1 s)
+else #FBE3D6 1a. another region
+  S -[#B34A00]-> A : "You cannot do this for that region."
+end
+deactivate S
+== 3. a position is determined (UC-001) ==
+S -> S : 4. update the train; compare with its plan
+activate S
+alt within the tolerance
+  S -> A : 5. shown on time
+else #FBE3D6 5a. beyond the tolerance (RULE-009)
+  S -[#B34A00]-> A : alert "IC 101 is off its plan"
+end
+deactivate S
+== 3a. a position is lost ==
+S -[#B34A00]-> A : alert "IC 101: position lost"
+note over S #FFF4A8 : OPEN-013: the tolerance
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

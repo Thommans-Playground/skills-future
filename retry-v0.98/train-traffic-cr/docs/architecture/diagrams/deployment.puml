@@ -1,0 +1,33 @@
+@startuml deployment
+!include ../../diagrams/_style.puml
+!include ../../diagrams/_legend.puml
+title Train traffic management system: deployment target (draft)
+node "Control site A" as A {
+  rectangle "six services, instance 1" as A1 <<draft>>
+  database "Postgres primaries or standbys" as AD <<draft>>
+  queue "broker node 1" as AB <<proposed>>
+}
+node "Control site B" as Bs {
+  rectangle "six services, instance 2" as B1 <<draft>>
+  database "Postgres standbys or primaries" as BD <<draft>>
+  queue "broker node 2" as BB <<proposed>>
+}
+node "Payroll computers (a pair, apart)" as Ps {
+  rectangle "payroll-service, two instances" as P1 <<draft>>
+  database "payroll Postgres, primary and standby" as PD <<draft>>
+}
+node "Third site" as Cs {
+  queue "broker node 3" as CB <<proposed>>
+}
+node "Railway (radio, trackside, GPS)" as R <<external>>
+A1 --> AD
+B1 --> BD
+AD <..> BD : replication
+AB <..> BB
+BB <..> CB
+R --> A1 : feeds
+R --> B1 : feeds
+P1 --> PD
+note bottom of Ps #FFF4A8 : OPEN-026: own machines or own instances; no route to the control sites
+note bottom of R #FFF4A8 : OPEN-006: existing links and equipment
+@enduml

@@ -1,0 +1,64 @@
+@startuml uc-003-design-sequence
+!include ../../../diagrams/_style.puml
+title UC-003 Route train: design sequence (draft)
+actor "Dispatcher" as A
+participant "api/routing" as DA <<driving adapter>>
+participant "routing.RouteTrains" as IP <<port>>
+participant "RouteTrainService" as SV <<application>>
+participant "Router" as RT <<domain>>
+participant "SectionReservation" as SR <<domain>>
+participant "Route" as RO <<domain>>
+participant "routing.Network" as NW <<port>>
+participant "routing.Plans" as PL <<port>>
+participant "routing.Reservations" as RS <<port>>
+participant "routing.Routes" as RR <<port>>
+participant "routing.TrainLink" as TL <<port>>
+participant "routing.TracksideLink" as KL <<port>>
+participant "routing.Events" as EV <<port>>
+
+A -> DA : 1. ask for a route
+activate DA
+DA -> IP : drawRoute(train, destination)
+IP -> SV : drawRoute(train, destination)
+activate SV
+SV -> SV : mayAct(person, train, region)
+SV -> NW : availableSections(region)
+SV -> PL : plannedPath(train)
+SV -> RS : reservationsOn(sections, times)
+SV -> RT : 2. draw(train, destination, sections, path, reservations)
+activate RT
+alt a free path
+  RT -> SR : hold(route, during)
+  RT -> RO : propose(steps)
+  RT --> SV : Route
+  SV -> RS : save(reservations)
+  SV -> RR : save(route)
+  SV --> DA : 3. proposed route
+else 2a. no free path
+  RT --> SV : Refused(route.no-path)
+  SV --> DA : refused
+end
+deactivate RT
+deactivate SV
+A -> DA : 4. approve
+DA -> IP : approveRoute(route)
+IP -> SV : approveRoute(route)
+activate SV
+SV -> RR : find(route)
+SV -> RO : approve(dispatcher)
+activate RO
+alt proposed
+  RO --> SV : issued
+  SV -> RR : save(route)
+  SV -> TL : send(route)
+  SV -> KL : send(route)
+  SV -> EV : 5. publish(route.issued)
+else 4b. not proposed
+  RO --> SV : Refused(route.bad-state)
+end
+deactivate RO
+SV --> DA : the answer
+deactivate SV
+DA --> A : what the dispatcher sees
+deactivate DA
+@enduml

@@ -1,0 +1,28 @@
+@startuml uc-004-robustness
+title UC-004 Monitor traffic: robustness (analysis) (draft)
+
+actor "Dispatcher" as A
+boundary "Region picture screen" as B1
+boundary "Events in" as B2
+control "Monitor traffic" as C1
+entity "Alert" as E1
+entity "DeviationTolerance" as E2
+entity "TrackedTrain" as E3
+boundary "Console push" as B3
+
+A -- B1
+B1 -- C1 : 1, 5. regionPicture, listAlerts
+B2 -- C1 : 3. onEvent
+C1 -- E3 : 4. update the train
+C1 -- E2 : 4. judge
+C1 -- E1 : 5a, 5b. raise, clear
+C1 -- B3 : push
+
+note bottom of B1 : driving adapter + inbound ports monitoring.RegionPicture, monitoring.Alerts
+note bottom of B2 : driving adapter + inbound port monitoring.OnEvents
+note bottom of C1 : application service (core)
+note bottom of E1 : domain object (core)
+note bottom of E2 : domain object (core)
+note bottom of E3 : read model row (core)
+note bottom of B3 : outbound port monitoring.ConsolePush + driven adapter
+@enduml

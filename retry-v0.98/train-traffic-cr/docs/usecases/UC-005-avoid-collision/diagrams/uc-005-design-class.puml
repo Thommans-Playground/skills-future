@@ -1,0 +1,80 @@
+@startuml uc-005-design-class
+title UC-005 Avoid collision: ports and adapters (design) (draft)
+
+package "core" {
+  class "AvoidCollisionService" as SV <<application>> {
+    --
+    + trainMoved(event) : void
+    + orderStop(collision, train) : Result
+    + cancelBrake(collision) : Result
+  }
+  class "CollisionDetector" as CD <<domain>> {
+    --
+    + judge(train, neighbours) : Pair[]
+  }
+  class "ThreatenedCollision" as TC <<domain>> {
+    - trains : TrainNumber[2]
+    - status : CollisionStatus
+    - commands : Command[]
+    --
+    + detect(pair) : ThreatenedCollision
+    + brake(train) : BrakeCommand
+    + stop(train, dispatcher) : StopOrder
+    + cancelBrake() : Result
+    + resolve() : void
+  }
+  class "SafeSeparation" as SS <<domain>> {
+    - margin : Yards
+    --
+    + breached(a, b) : boolean
+  }
+}
+interface "collision.OnTrainMoved" as IP <<port>> {
+  + trainMoved(event) : void
+}
+interface "collision.Intervene" as II <<port>> {
+  + orderStop(collision, train) : Result
+  + cancelBrake(collision) : Result
+}
+interface "collision.Network" as NW <<port>> {
+  + neighbours(train) : Train[]
+  + brakingFigures(trains) : Figures[]
+}
+interface "collision.Store" as ST <<port>> {
+  + find(id) : ThreatenedCollision
+  + save(collision, event) : void
+}
+interface "collision.TrainLink" as TL <<port>> {
+  + alertDrivers(pair) : void
+  + brake(train) : Ack
+  + stop(train) : Ack
+}
+interface "collision.Events" as EV <<port>> {
+  + publish(event) : void
+}
+class "api/collision" as DA <<driving adapter>> {
+  + post /collisions/{id}/stop
+}
+class "railway/client" as RC <<driven adapter>> {
+  + neighbours, brakingFigures
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + find, save
+}
+
+RC ..|> NW : implements
+PG ..|> ST : implements
+SV ..|> IP : implements
+SV ..|> II : implements
+DA ..> II : calls
+SV ..> CD : uses
+CD ..> SS : uses
+SV ..> TC : uses
+SV ..> NW : needs
+SV ..> ST : needs
+SV ..> TL : needs
+SV ..> EV : needs
+note bottom of IP : called by events/consumer, which waits for an ADR
+note bottom of TL : its adapter waits for an ADR (hexagons page, Choices still open)
+note bottom of EV : its adapter waits for an ADR (hexagons page, Choices still open)
+@enduml

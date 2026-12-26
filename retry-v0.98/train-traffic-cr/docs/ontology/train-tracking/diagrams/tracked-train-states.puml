@@ -1,0 +1,19 @@
+@startuml tracked-train-states
+!include ../../../diagrams/_style.puml
+title TrackedTrain lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> tracked : UC-001 step 4 first fix with GPS
+tracked -down-> degraded : UC-001 4a fix without GPS
+degraded -down-> tracked : UC-001 4b fix with GPS
+tracked -down-> lost : UC-001 *a interval passes with no fix
+degraded -down-> lost : UC-001 *a interval passes with no fix
+lost -down-> tracked : UC-001 4b fix arrives
+note right of tracked #FFF4A8 : OPEN-003: the reporting interval and the oldest a position may be
+legend right
+  | solid arrow: a use case makes this move; dashed: none yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

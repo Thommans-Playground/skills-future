@@ -1,0 +1,42 @@
+@startuml uc-005-sequence
+!include ../../../diagrams/_style.puml
+title UC-005 Avoid collision (draft)
+participant "Train traffic management system" as S
+actor "Dispatchers of both regions" as D
+participant "Onboard computers of both trains" as OC <<external>>
+
+== 1. a position is determined ==
+S -> S : 2. will any pair breach its safe separation? (RULE-010, RULE-012)
+activate S
+alt breach ahead
+  group within 1 second of the fix (AC-005-01)
+    S -> D : 3. alert: threatened collision
+    S -> OC : 3. alert both drivers
+  end
+  alt a train reaches its braking point
+    S -> OC : 4. brake command (RULE-011)
+    alt confirmed
+      OC --> S : braking
+    else #FBE3D6 4b. not confirmed
+      S -[#B34A00]-> D : "IC 101 has not confirmed its brake command."
+    end
+  else #FBE3D6 4a. separation restored first
+    S -> S : resolved, no brake
+  end
+  S -> D : 5. resolved; alerts cleared
+else #FBE3D6 2a. no threat
+  S -> S : nothing
+end
+deactivate S
+== *a. a dispatcher orders a stop ==
+D -> S : stop IC 101
+activate S
+S -> OC : stop order
+deactivate S
+note over S #FFF4A8 : OPEN-015: margin and braking figures
+legend right
+  |<#FBE3D6> failure path, numbered |
+  |<#FFF4A8> open item, by its ID |
+  |<#E4E4E4> «external», not ours |
+endlegend
+@enduml

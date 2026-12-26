@@ -1,0 +1,17 @@
+@startuml route-states
+!include ../../../diagrams/_style.puml
+title Route lifecycle (draft)
+hide empty description
+skinparam nodesep 60
+skinparam ranksep 50
+
+[*] -down-> proposed : UC-003 step 3 draw up
+proposed -down-> issued : UC-003 step 5 approve
+proposed -down-> rejected : UC-003 4a reject
+issued -down-> superseded : UC-003 *a replace
+issued -down-> completed : UC-003 step 6 arrive
+legend right
+  | solid arrow: a use case makes this move; dashed: none yet |
+  |<#FFF4A8> open item, by its ID |
+endlegend
+@enduml

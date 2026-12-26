@@ -1,0 +1,30 @@
+@startuml dependency-graph
+title Use case dependencies: the order of work
+
+rectangle "Wave 1" as W1 {
+  usecase "UC-001\nTrack train location" as UC_001
+  usecase "UC-002\nPlan traffic" as UC_002
+  usecase "UC-006\nMonitor train systems" as UC_006
+  usecase "UC-008\nLog maintenance" as UC_008
+  usecase "UC-009\nRecord work spell" as UC_009
+}
+rectangle "Wave 2" as W2 {
+  usecase "UC-003\nRoute train" as UC_003
+  usecase "UC-010\nRun payroll" as UC_010
+}
+rectangle "Wave 3" as W3 {
+  usecase "UC-004\nMonitor traffic" as UC_004
+  usecase "UC-005\nAvoid collision" as UC_005
+  usecase "UC-007\nPredict failure" as UC_007
+}
+
+UC_001 --> UC_003 : then
+UC_001 --> UC_004 : then
+UC_003 --> UC_004 : then
+UC_001 --> UC_005 : then
+UC_003 --> UC_005 : then
+UC_006 --> UC_007 : then
+UC_003 --> UC_007 : then
+UC_009 --> UC_010 : then
+
+@enduml

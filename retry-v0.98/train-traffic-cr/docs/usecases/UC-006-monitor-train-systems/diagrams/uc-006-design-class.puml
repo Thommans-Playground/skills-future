@@ -1,0 +1,63 @@
+@startuml uc-006-design-class
+title UC-006 Monitor train systems: ports and adapters (design) (draft)
+
+package "core" {
+  class "MonitorOnboardService" as SV <<application>> {
+    --
+    + receiveReading(reading) : void
+    + onboardState(train) : Reading[]
+  }
+  class "NormalRange" as NR <<domain>> {
+    - measure : Measure
+    - low : Number
+    - high : Number
+    --
+    + contains(value) : boolean
+  }
+  class "OnboardReading" as OR <<domain>> {
+    - train : TrainNumber
+    - system : SystemName
+    - value : Number
+    - at : Instant
+  }
+}
+interface "health.ReceiveOnboardReadings" as IE <<port>> {
+  + receiveReading(reading) : void
+}
+interface "health.Onboard" as IO <<port>> {
+  + onboardState(train) : Reading[]
+}
+interface "health.Network" as NW <<port>> {
+  + hasSystem(train, system) : boolean
+}
+interface "health.Store" as ST <<port>> {
+  + rangeOf(measure) : NormalRange
+  + keep(reading, event) : void
+  + latest(train) : Reading[]
+}
+interface "health.Events" as EV <<port>> {
+  + publish(event) : void
+}
+class "api/health" as DA <<driving adapter>> {
+  + get /trains/{id}/onboard
+}
+class "railway/client" as RC <<driven adapter>> {
+  + hasSystem
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + rangeOf, keep, latest
+}
+
+RC ..|> NW : implements
+PG ..|> ST : implements
+SV ..|> IE : implements
+SV ..|> IO : implements
+DA ..> IO : calls
+SV ..> NR : uses
+SV ..> OR : creates
+SV ..> NW : needs
+SV ..> ST : needs
+SV ..> EV : needs
+note bottom of IE : called by feeds/onboard or events/consumer, which wait for an ADR
+note bottom of EV : its adapter waits for an ADR (hexagons page, Choices still open)
+@enduml

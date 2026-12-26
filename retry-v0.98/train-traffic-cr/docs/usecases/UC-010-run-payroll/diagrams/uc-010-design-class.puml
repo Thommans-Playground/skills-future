@@ -1,0 +1,55 @@
+@startuml uc-010-design-class
+title UC-010 Run payroll: ports and adapters (design) (draft)
+
+package "core" {
+  class "RunPayrollService" as SV <<application>> {
+    --
+    + startPayRun(period) : PayRun
+    + showPayRun(run) : PayRun
+    + releasePayRun(run) : PayRun
+    + discardPayRun(run) : PayRun
+  }
+  class "PayRun" as PR <<domain>> {
+    - period : PayPeriod
+    - lines : PayLine[]
+    - status
+    --
+    + calculate(period, lines) : PayRun
+    + release(by) : void
+    + discard(by) : void
+  }
+  class "PayCalculator" as PC <<domain>> {
+    --
+    + line(staff, spells) : PayLine
+  }
+}
+interface "payroll.PayRuns" as IP <<port>> {
+  + startPayRun(period) : PayRun
+  + showPayRun(run) : PayRun
+  + releasePayRun(run) : PayRun
+  + discardPayRun(run) : PayRun
+}
+interface "payroll.Store" as ST <<port>> {
+  + runOf(period) : PayRun
+  + openSpellsIn(period) : WorkSpell[]
+  + staffWithoutTerms() : StaffMember[]
+  + spellsOf(staff, period) : WorkSpell[]
+  + save(run) : void
+}
+class "api/payroll" as DA <<driving adapter>> {
+  + post /pay-runs
+  + get /pay-runs/{id}
+  + post /pay-runs/{id}/release
+  + post /pay-runs/{id}/discard
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + runOf, openSpellsIn, staffWithoutTerms, spellsOf, save
+}
+
+PG ..|> ST : implements
+SV ..|> IP : implements
+DA ..> IP : calls
+SV ..> PR : creates
+SV ..> PC : uses
+SV ..> ST : needs
+@enduml

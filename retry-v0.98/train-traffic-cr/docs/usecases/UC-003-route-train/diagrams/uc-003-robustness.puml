@@ -1,0 +1,44 @@
+@startuml uc-003-robustness
+title UC-003 Route train: robustness (analysis) (draft)
+
+actor "Dispatcher" as A
+boundary "Routing screen" as B1
+boundary "Railway and position events" as B5
+control "Route train" as C1
+control "Router" as C2
+entity "Route" as E1
+entity "SectionReservation" as E2
+entity "PlannedPath" as E3
+entity "RouteStep" as E4
+boundary "Railway network" as B2
+boundary "Train and trackside links" as B3
+boundary "Route announcements" as B4
+actor "Onboard computer" as OC
+actor "Trackside equipment" as TE
+
+A -- B1
+B1 -- C1 : 1, 4. drawRoute, approveRoute
+B5 -- C1 : 6, *a. positionDetermined, sectionClosed
+C1 -- C2 : 2. draw up
+C2 -- E3 : 2. planned path
+C2 -- E2 : 3. hold sections
+C2 -- E1 : 3. make the route
+E1 -- E4 : is made of
+C1 -- B2 : 2. sections
+C1 -- B3 : 5. send
+C1 -- B4 : 5. announce
+B3 -- OC
+B3 -- TE
+
+note bottom of B1 : driving adapter + inbound port routing.RouteTrains
+note bottom of B5 : driving adapter + inbound ports routing.OnSectionClosed, routing.OnPositionDetermined
+note bottom of C1 : application service (core)
+note bottom of C2 : domain service (core)
+note bottom of E1 : domain object (core)
+note bottom of E2 : domain object (core)
+note bottom of E3 : domain object (core)
+note bottom of E4 : domain object (core)
+note bottom of B2 : outbound port routing.Network + driven adapter
+note bottom of B3 : outbound ports routing.TrainLink, routing.TracksideLink + driven adapters
+note bottom of B4 : outbound port routing.Events + driven adapter
+@enduml

@@ -1,0 +1,37 @@
+@startuml uc-006-analysis-class
+' Analysis: the words this use case needs, in the ontology's terms. Fields only.
+title UC-006 Monitor train systems: the words (analysis) (draft)
+
+class "OnboardReading" as OR <<draft>> <<value-object>> <<(V,white)>> {
+  + train
+  + system
+  + measure
+  + value
+  + at : time
+  + outOfRange : yes | no
+}
+class "NormalRange" as NR <<draft>> <<value-object>> <<(V,white)>> {
+  + measure
+  + low
+  + high
+}
+entity "OnboardSystem" as OS <<draft>> <<entity>> {
+  + name
+}
+entity "Train" as TR <<draft>> <<aggregate-root>> {
+  + trainNumber
+}
+entity "ReadingOutOfRange" as RE <<draft>> <<domain-event>> {
+  + train
+  + system
+  + reading
+}
+class "OnboardComputer" as OC <<external>> {
+}
+
+OR "0..*" --> "1" OS : of
+TR "1" *-- "1..*" OS : has
+OR "0..*" --> "1" NR : judged by
+OC "1" --> "0..*" OR : sends
+note bottom of NR : RULE-013 (ranges: OPEN-011)
+@enduml

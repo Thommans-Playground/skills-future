@@ -1,0 +1,27 @@
+@startuml train-tracking-data
+!include ../../../diagrams/_style.puml
+!include ../../../diagrams/_legend.puml
+title train-tracking data model (draft)
+
+package "train-tracking (owns these)" {
+  entity "tt_tracked_train" as T0 <<draft>> {
+    * train_id : uuid <<PK>>
+    --
+    * status : text
+    last_fix : jsonb
+    * reporting_interval_s : numeric
+  }
+  entity "tt_position_fix" as T1 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * train_id : uuid
+    * fix : jsonb
+    * at : timestamptz
+  }
+  entity "tt_outbox" as T2 <<draft>> {
+    * id : uuid <<PK>>
+    --
+    * payload : jsonb
+  }
+}
+@enduml

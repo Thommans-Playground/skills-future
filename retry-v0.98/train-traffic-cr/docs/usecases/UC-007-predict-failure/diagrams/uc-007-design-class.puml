@@ -1,0 +1,55 @@
+@startuml uc-007-design-class
+title UC-007 Predict failure: ports and adapters (design) (draft)
+
+package "core" {
+  class "PredictFailureService" as SV <<application>> {
+    --
+    + routeIssued(event) : void
+    + repredict(now) : void
+  }
+  class "FailurePredictor" as PR <<domain>> {
+    --
+    + estimate(readings, history, until) : FailurePrediction
+  }
+  class "FailurePrediction" as FP <<domain>> {
+    - train : TrainNumber
+    - system : SystemName
+    - until : Instant
+    - likelihood : Percent
+    --
+    + aboveThreshold() : boolean
+  }
+}
+interface "health.OnRouteIssued" as IE <<port>> {
+  + routeIssued(event) : void
+  + repredict(now) : void
+}
+interface "health.Network" as NW <<port>> {
+  + systemsOf(train) : SystemName[]
+}
+interface "health.Store" as ST <<port>> {
+  + readings(train, system) : Reading[]
+  + history(train, system) : MaintenanceRecord[]
+  + save(prediction) : void
+}
+interface "health.Events" as EV <<port>> {
+  + publish(event) : void
+}
+class "railway/client" as RC <<driven adapter>> {
+  + systemsOf
+}
+class "store/postgres" as PG <<driven adapter>> {
+  + readings, history, save
+}
+
+RC ..|> NW : implements
+PG ..|> ST : implements
+SV ..|> IE : implements
+SV ..> PR : uses
+PR ..> FP : creates
+SV ..> NW : needs
+SV ..> ST : needs
+SV ..> EV : needs
+note bottom of IE : called by feeds/onboard or events/consumer, which wait for an ADR
+note bottom of EV : its adapter waits for an ADR (hexagons page, Choices still open)
+@enduml

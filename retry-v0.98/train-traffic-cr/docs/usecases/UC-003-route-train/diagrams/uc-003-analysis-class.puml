@@ -1,0 +1,54 @@
+@startuml uc-003-analysis-class
+' Analysis: the words this use case needs, in the ontology's terms. Fields only.
+title UC-003 Route train: the words (analysis) (draft)
+
+entity "Route" as RO <<draft>> <<aggregate-root>> {
+  + routeId
+  + train : train number
+  + status : proposed | issued | completed | rejected | superseded
+}
+class "RouteStep" as RS <<draft>> <<value-object>> <<(V,white)>> {
+  + section
+  + enter : time
+  + leave : time
+}
+entity "SectionReservation" as SR <<draft>> <<aggregate-root>> {
+  + section
+  + slots : from, to, route
+}
+entity "TrackSection" as TS <<draft>> <<entity>> {
+  + sectionId
+  + status : available | unavailable
+}
+entity "PlannedPath" as PP <<draft>> <<entity>> {
+  + train
+  + steps
+}
+entity "TrafficPlan" as TP <<draft>> <<aggregate-root>> {
+  + region
+  + period
+  + status
+}
+entity "Train" as TR <<draft>> <<aggregate-root>> {
+  + trainNumber
+}
+entity "RouteIssued" as RI <<draft>> <<domain-event>> {
+  + routeId
+  + train
+  + steps
+}
+class "OnboardComputer" as OC <<external>> {
+}
+class "TracksideEquipment" as TE <<external>> {
+}
+
+RO "0..*" --> "1" TR : is for
+RO "1" *-- "1..*" RS : is made of
+RO "0..*" --> "0..1" PP : follows
+RS "0..*" --> "1" TS : uses
+SR "1" --> "1" TS : reserves
+SR "0..*" --> "0..*" RO : holds time for
+TP "1" *-- "0..*" PP : contains
+note bottom of SR : RULE-001: no two slots of one section overlap
+note bottom of RO : RULE-002, RULE-003, RULE-004
+@enduml

@@ -1,0 +1,44 @@
+@startuml uc-010-sequence
+!include ../../../diagrams/_style.puml
+title UC-010 Run payroll (draft)
+actor "Payroll officer" as A
+participant "Train traffic management system (payroll)" as S
+
+A -> S : 1. start the pay run for an ended period
+activate S
+alt allowed and ready
+  group within 1 hour (AC-010-09)
+    S -> S : 2. check the period, earlier runs, open spells, pay terms
+    S -> S : 3. work out each person's pay once (RULE-016, RULE-017)
+  end
+  S --> A : 4. the run: total, each person's hours and pay
+else #FBE3D6 1a. not a payroll officer
+  S -[#B34A00]-> A : "Only payroll officers can run payroll."
+else #FBE3D6 2a. already run
+  S -[#B34A00]-> A : "Payroll for this period has already been run."
+else #FBE3D6 2b. spells still open
+  S -[#B34A00]-> A : "Close the open work spells first: C1, C7."
+else #FBE3D6 2c. not ended, or no pay terms
+  S -[#B34A00]-> A : "This pay period has not ended yet."
+end
+deactivate S
+A -> S : 5. release
+activate S
+alt calculated
+  S -> S : 6. released; no further change
+  S --> A : released
+else #FBE3D6 *b. already released
+  S -[#B34A00]-> A : "This pay run has already been released."
+end
+deactivate S
+opt 5a. a mistake found
+  A -> S : discard
+  activate S
+  S --> A : discarded; the period can be run again
+  deactivate S
+end
+note right of S #FFF4A8 : OPEN-022: payment and payslips after release
+legend right
+  |<#FBE3D6> failure path, numbered |
+endlegend
+@enduml

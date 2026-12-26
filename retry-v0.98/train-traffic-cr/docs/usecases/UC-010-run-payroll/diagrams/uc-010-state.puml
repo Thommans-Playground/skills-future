@@ -1,0 +1,14 @@
+@startuml uc-010-state
+!include ../../../diagrams/_style.puml
+title UC-010 Run payroll: how it moves (draft)
+hide empty description
+
+state calculated <<draft>>
+state released <<draft>>
+state discarded <<draft>>
+
+[*] --> calculated : UC-010 step 3
+calculated --> released : UC-010 step 6
+calculated --> discarded : UC-010 5a
+note right of released : *b leaves it released (AC-010-10)
+@enduml
